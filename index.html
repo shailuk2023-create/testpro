@@ -5437,6 +5437,37 @@ html #view-test, html #view-instructions{background-color:#ffffff!important;back
 .rg-adm-status{font-size:13px;font-weight:700;margin-top:8px}
 .rg-adm-status.ok{color:#15803d}
 .rg-adm-status.err{color:#dc2626}
+/* ---- Admin panel v117: compact rows + collapsible sub-sections ---- */
+.rg-adm-sub{border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:8px;overflow:hidden}
+.rg-adm-sub>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.rg-adm-sub>summary::-webkit-details-marker{display:none}
+.rg-adm-sub-t{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;color:var(--text-strong)}
+.rg-adm-sub-s{display:block;font-size:12px;font-weight:600;color:var(--muted2);margin-top:1px}
+.rg-adm-chev{font-size:15px;font-weight:800;color:var(--muted2);transition:transform .15s;flex:0 0 auto}
+.rg-adm-sub[open ]>summary .rg-adm-chev{transform:rotate(90deg)}
+.rg-adm-subbody{padding:2px 12px 12px}
+.rg-adm-mini{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.rg-adm-mini:first-child{border-top:0}
+.rg-adm-mini .rg-adm-t{flex:1 1 auto;min-width:0}
+.rg-adm-mini .rg-adm-t b{display:block;font-size:13.5px;color:var(--text-strong)}
+.rg-adm-mini .rg-adm-t span{font-size:12px;color:var(--muted2)}
+.rg-adm-mini input[type="date"]{padding:8px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;flex:0 0 auto}
+.rg-adm-mini label{font-size:13px;font-weight:600;color:var(--muted2);display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.rg-adm-mini label input{width:17px;height:17px;accent-color:var(--teal)}
+.rg-adm-in{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;box-sizing:border-box}
+textarea.rg-adm-in{resize:vertical;min-height:38px}
+.rg-adm-num{width:64px;flex:0 0 64px;text-align:center}
+.rg-adm-btn{padding:8px 14px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rg-adm-btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.rg-adm-btn.danger{background:#dc2626}
+.rg-adm-btn:disabled{opacity:.55;cursor:default}
+.rg-adm-list{margin-top:4px}
+.rg-adm-li{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--text)}
+.rg-adm-li:first-child{border-top:0}
+.rg-adm-li b{color:var(--text-strong)}
+.rg-adm-li-r{margin-left:auto;white-space:nowrap;color:var(--muted2);font-size:11.5px;flex:0 0 auto}
+.rg-adm-note{font-size:12px;font-weight:600;color:var(--muted2);margin-top:6px}
+.rg-adm-note.warn{color:#b45309}
 </style>
 
 </head>
@@ -5939,11 +5970,53 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
       </section>
 
       <section class="card set-card" id="rgAdminCard" style="display:none">
-        <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Exam dates (Admin)</h3>
-        <p class="set-acct-status">Sirf owner ke liye — official notice aate hi yahan se exam dates badlo. Ye dates sab users ke Roadmap me dikhengi.</p>
-        <div id="rgAdminRows"></div>
-        <button class="btn btn-teal" id="rgAdminSaveBtn" type="button">Save exam dates</button>
-        <p class="rg-adm-status" id="rgAdminStatus"></p>
+        <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Admin</h3>
+        <p class="set-acct-status">Sirf owner ke liye — yahan se announcements, target scores, coins reset aur reports manage karo.</p>
+        <details class="rg-adm-sub" id="rgAdmExamDet" open>
+          <summary><span class="rg-adm-sub-t">Exam dates<span class="rg-adm-sub-s">Official notice aate hi dates badlo — sab users ke Roadmap me dikhengi</span></span><span class="rg-adm-chev">&#8250;</span></summary>
+          <div class="rg-adm-subbody">
+            <div id="rgAdminRows"></div>
+            <button class="rg-adm-btn" id="rgAdminSaveBtn" type="button">Save exam dates</button>
+            <p class="rg-adm-status" id="rgAdminStatus"></p>
+          </div>
+        </details>
+        <details class="rg-adm-sub" id="rgAdmAnnDet">
+          <summary><span class="rg-adm-sub-t">Announce<span class="rg-adm-sub-s">Sab users ko notification bhejo</span></span><span class="rg-adm-chev">&#8250;</span></summary>
+          <div class="rg-adm-subbody">
+            <input class="rg-adm-in" id="rgAdmAnnTitle" type="text" placeholder="Title — jaise: Exam date update" maxlength="120" style="margin-bottom:8px">
+            <textarea class="rg-adm-in" id="rgAdmAnnBody" placeholder="Message likho…" rows="2" style="margin-bottom:8px"></textarea>
+            <button class="rg-adm-btn" id="rgAdmAnnSendBtn" type="button">Sabko bhejo</button>
+            <p class="rg-adm-status" id="rgAdmAnnStatus"></p>
+          </div>
+        </details>
+        <details class="rg-adm-sub" id="rgAdmTgtDet">
+          <summary><span class="rg-adm-sub-t">Target scores<span class="rg-adm-sub-s">GA / CA / Maths test-card target % (sab users ke liye)</span></span><span class="rg-adm-chev">&#8250;</span></summary>
+          <div class="rg-adm-subbody">
+            <div class="rg-adm-mini"><div class="rg-adm-t"><b>GA target</b><span>GA test cards par green/red line</span></div><input class="rg-adm-in rg-adm-num" id="rgAdmTgtGa" type="number" min="1" max="100" value="80" aria-label="GA target percent"></div>
+            <div class="rg-adm-mini"><div class="rg-adm-t"><b>CA target</b><span>Current Affairs test cards par</span></div><input class="rg-adm-in rg-adm-num" id="rgAdmTgtCa" type="number" min="1" max="100" value="75" aria-label="CA target percent"></div>
+            <div class="rg-adm-mini"><div class="rg-adm-t"><b>Maths target</b><span>Maths test cards par</span></div><input class="rg-adm-in rg-adm-num" id="rgAdmTgtMaths" type="number" min="1" max="100" value="85" aria-label="Maths target percent"></div>
+            <div style="margin-top:8px"><button class="rg-adm-btn" id="rgAdmTgtSaveBtn" type="button">Save target scores</button></div>
+            <p class="rg-adm-status" id="rgAdmTgtStatus"></p>
+          </div>
+        </details>
+        <details class="rg-adm-sub" id="rgAdmCoinsDet">
+          <summary><span class="rg-adm-sub-t">Coins reset<span class="rg-adm-sub-s">Kisi user ke leaderboard coins dobara banwao</span></span><span class="rg-adm-chev">&#8250;</span></summary>
+          <div class="rg-adm-subbody">
+            <p class="rg-adm-note warn">Is user ke leaderboard coins dobara banenge — agle server run par sahi total aayega.</p>
+            <div style="margin-top:8px"><button class="rg-adm-btn ghost" id="rgAdmCoinsLoadBtn" type="button">Users load karo</button></div>
+            <select id="rgAdmCoinsSel" class="rg-adm-in" style="margin-top:8px" hidden></select>
+            <div style="margin-top:8px"><button class="rg-adm-btn danger" id="rgAdmCoinsResetBtn" type="button" disabled>Coins reset karo</button></div>
+            <p class="rg-adm-status" id="rgAdmCoinsStatus"></p>
+          </div>
+        </details>
+        <details class="rg-adm-sub" id="rgAdmRepDet">
+          <summary><span class="rg-adm-sub-t">Pending reports<span class="rg-adm-sub-s">Users ki bheji hui reports — recent 20</span></span><span class="rg-adm-chev">&#8250;</span></summary>
+          <div class="rg-adm-subbody">
+            <button class="rg-adm-btn ghost" id="rgAdmRepLoadBtn" type="button">Reports load karo</button>
+            <div class="rg-adm-list" id="rgAdmRepList"></div>
+            <p class="rg-adm-status" id="rgAdmRepStatus"></p>
+          </div>
+        </details>
       </section>
 
       <section class="card set-card">
@@ -5967,6 +6040,7 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
         <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg></span>Notifications</h3>
         <div style="display:flex;align-items:center;gap:10px"><button class="fb-email-btn" id="setPushBtn" type="button" style="flex:1">Enable system notifications</button><label class="sm-push-toggle" id="setPushToggleWrap" for="setPushToggle"><input type="checkbox" id="setPushToggle" aria-label="System notifications on/off"><span class="sm-push-track"><span class="sm-push-knob"></span></span></label></div>
         <p class="set-acct-status" id="setPushStatus">Topper, streak aur report fix ki khabar phone par bhi pao — button dabakar on karo.</p>
+        <div class="rg-adm-mini"><div class="rg-adm-t"><b>Push status</b><span id="ntfDiagRow">Check ho raha hai…</span></div><button class="rg-adm-btn ghost" id="ntfDiagBtn" type="button">Check karo</button></div>
       </section>
 
     </div>
@@ -6956,9 +7030,7 @@ function tcxCard(o){
   var t = o.t, rec = o.rec;
   var att = !!(rec && rec.attempts > 0);
   var pct = att ? Math.max(0, Math.min(100, Math.round((rec.best / t.marks) * 100))) : 0;
-  var target = 85; /* per-series target (v14): GA 80, CA 75, Maths 85 (default) */
-  if (t && t.series === 'ga') target = 80;
-  else if (t && t.series === 'ca') target = 75;
+  var target = (typeof window !== 'undefined' && typeof window.rgGetTarget === 'function') ? window.rgGetTarget(t && t.series) : 85; /* per-series target (v14 defaults GA 80, CA 75, Maths 85; owner Admin > Target scores se badal sakta hai — Firebase meta/exam_dates.targets, offline fallback defaults) */
   var hi = pct >= target;
   var cls = 'test-card tcx' + (att ? (hi ? ' attempted-high' : ' attempted-low') : ' tcx-new');
   var h = '<div class="' + cls + '" data-test-id="' + t.id + '">';
@@ -7697,7 +7769,7 @@ var state = {
   sqSolOpen: false
 };
 
-var APP_VERSION = 116; /* must match version.txt - bump on every release */
+var APP_VERSION = 117; /* must match version.txt - bump on every release */
 var VIDEO_INLINE_TEST = true; /* v21 TESTING: inline video player - true = video app ke andar hi chalega, false = YouTube khulega (purana behavior). Feature pasand na aaye to false kar do ya v21-video wala block hata do. */
 var _viewAt = {0:'list'};   /* routeDepth -> view name (mirrors the browser history stack) */
 /* ================= v68-I — restore state after refresh =================
@@ -13051,7 +13123,23 @@ async function ntfEnsurePushSubscription(uid){
     var m = await withTimeout(fsMod(), 10000);
     if (!m || typeof m.setDoc !== 'function' || typeof m.doc !== 'function') return {ok: false, reason: 'no-firestore'};
     var devId = ntfDeviceId();
-    await withTimeout(m.setDoc(m.doc(fb.db, 'push_subscriptions', devId), {endpoint: k.endpoint, p256dh: k.p256dh, auth: k.auth, uid: uid, deviceId: devId, userAgent: (navigator.userAgent || '').slice(0, 300), updatedAt: Date.now()}, {merge: true}), 10000);
+    try {
+      await withTimeout(m.setDoc(m.doc(fb.db, 'push_subscriptions', devId), {endpoint: k.endpoint, p256dh: k.p256dh, auth: k.auth, uid: uid, deviceId: devId, userAgent: (navigator.userAgent || '').slice(0, 300), updatedAt: Date.now()}, {merge: true}), 10000);
+    } catch (se){
+      /* v117: Firestore save fail pehle sirf console.warn karta tha — user ko
+         pata hi nahi chalta tha ki server par subscription save nahi hua
+         (toggle ON dikhta tha). Ab Hindi toast + ek baar retry. */
+      try { console.warn('[ntf-push] sub save failed', (se && se.code) || se); } catch (e2) {}
+      if (!NTF._subSaveRetried){
+        NTF._subSaveRetried = true;
+        ntfPushToast('Push server par save nahi hua — dobara try ho raha hai. Na ho to toggle OFF karke phir ON karo.');
+        setTimeout(function(){ try { ntfEnsurePushSubscription(uid); } catch (e) {} }, 3000);
+      } else {
+        ntfPushToast('Push server par save nahi hua — toggle OFF karke phir ON karo.');
+      }
+      return {ok: false, reason: (se && se.code) || 'sub-save-failed'};
+    }
+    NTF._subSaveRetried = false;
     NTF.lastEndpoint = k.endpoint; NTF.lastUid = uid;
     try { localStorage.setItem('tp_push_subscribed', '1'); } catch (e) {}
     return {ok: true};
@@ -13125,22 +13213,56 @@ function ntfPushSetLabels(st){
 async function ntfRefreshPushBtns(){
   if (!ntfPushSupported()){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications unavailable', btnDisabled: true, status: 'Is browser me system notifications supported nahi hai.', dim: true, toggle: false, toggleDisabled: true});
+    try { ntfDiagRefresh('unsupported', false); } catch (e) {}
     return;
   }
   var perm = 'default';
   try { perm = Notification.permission || 'default'; } catch (e) {}
   if (perm === 'denied'){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications blocked', btnDisabled: false, status: 'Blocked hai — ek baar manually Allow karna hoga: Chrome me address bar ke lock icon > Site settings > Notifications > Allow (phone: Settings > Apps > TESTPRO/Chrome > Notifications ON), phir wapas aakar toggle dabao.', dim: false, toggle: false, toggleDisabled: false});
+    try { ntfDiagRefresh('denied', false); } catch (e) {}
     return;
   }
   var hasSub = false;
   try { hasSub = await ntfPushHasSub(); } catch (e) { hasSub = false; }
   if (perm === 'granted' && hasSub){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications', btnDisabled: false, status: 'System notifications ON hain — topper, streak aur report fix ki khabar phone par bhi milegi.', dim: false, toggle: true, toggleDisabled: false});
+    try { ntfDiagRefresh(perm, true); } catch (e) {}
     return;
   }
   ntfPushSetLabels({nav: 'System notifications', btn: 'Enable system notifications', btnDisabled: false, status: (perm === 'granted') ? 'Permission mil gayi hai — button dabakar subscribe karo.' : 'Topper, streak aur report fix ki khabar phone par bhi pao — button dabakar on karo.', dim: false, toggle: false, toggleDisabled: false});
+  try { ntfDiagRefresh(perm, hasSub); } catch (e) {}
 }
+/* v117 push-status diagnostic: Settings > Notifications me compact row —
+   permission / browser subscription / Firestore doc, teeno dikhata hai.
+   Toggle sirf browser subscription se ON dikhta tha, jabki server doc
+   missing ho sakta tha (24 Nov Clear Data ke baad wahi hua). Doc check
+   read-only hai (getDoc push_subscriptions/{deviceId}); fail hone par
+   'check nahi ho paya' dikhata hai, kabhi toggle state nahi badalta. */
+async function ntfDiagRefresh(perm, hasSub){
+  var row = document.getElementById('ntfDiagRow');
+  if (!row) return;
+  try { if (typeof perm !== 'string') perm = (typeof Notification !== 'undefined' && Notification.permission) || 'default'; } catch (e) { perm = 'default'; }
+  if (typeof hasSub !== 'boolean'){ try { hasSub = await ntfPushHasSub(); } catch (e) { hasSub = false; } }
+  var docSaved = null; /* null = check nahi ho paya */
+  try {
+    var fb = window.__fb;
+    if (fb && fb.db && typeof fsMod === 'function' && typeof withTimeout === 'function'){
+      var m = await withTimeout(fsMod(), 10000);
+      if (m && typeof m.getDoc === 'function' && typeof m.doc === 'function'){
+        var snap = await withTimeout(m.getDoc(m.doc(fb.db, 'push_subscriptions', ntfDeviceId())), 10000);
+        docSaved = !!(snap && snap.exists && snap.exists());
+      }
+    }
+  } catch (e) { docSaved = null; }
+  var txt = 'Permission: ' + ((perm === 'granted') ? 'granted' : perm) + ' · Browser: ' + (hasSub ? 'haan' : 'nahi') + ' · Server: ' + (docSaved === null ? 'check nahi ho paya' : (docSaved ? 'saved' : 'NOT saved'));
+  if (hasSub && docSaved === false){
+    txt += ' — Push ON dikh raha hai par server par save nahi hua — toggle OFF karke phir ON karo.';
+  }
+  row.textContent = txt;
+  row.style.color = (hasSub && docSaved === false) ? '#b45309' : '';
+}
+window.ntfDiagRefresh = ntfDiagRefresh;
 /* Unsubscribe this device from system push + remove its Firestore doc.
    Returns true when the browser subscription is gone (the doc delete is
    best-effort cleanup — a failed delete does not re-subscribe the device). */
@@ -13253,6 +13375,8 @@ async function ntfPushBtnTap(ev){
         t.addEventListener('change', ntfPushToggleChange);
       }
     });
+    var dg = document.getElementById('ntfDiagBtn');
+    if (dg) dg.addEventListener('click', function(){ try { ntfDiagRefresh(); } catch (e) {} });
     var pr = ntfRefreshPushBtns();
     if (pr && pr.catch) pr.catch(function(){});
   } catch (e) {}
@@ -19997,6 +20121,8 @@ var RG_OWNER_UID='VbViNkewJoeiPsFykW131j1XvIi2'; /* owner UID — only this acco
 var RG_FB_CACHE_KEY='rgExamDatesV1'; /* localStorage cache of the fetched config doc */
 var rgFbExams=null; /* last known Firebase exam dates {name:{date,official,note,updatedAt}} — null until read */
 var rgFbFetched=false; /* true once a fetch was actually attempted with a live db (at most once per launch) */
+var RG_TARGETS_DEFAULT={ga:80,ca:75,maths:85}; /* per-series target % defaults (v14) — owner Admin se badle ja sakte hain */
+var rgTargets={ga:80,ca:75,maths:85}; /* live targets: Firebase meta/exam_dates.targets se, warna defaults */
 /* Prototype defaults — the app has NO exam-date store, so the garden owns it. */
 var EXAMS={'RRB NTPC Graduate':{date:'2026-12-28',official:false},'RRB NTPC UG':{date:'2027-01-20',official:false},'RRB Group D':{date:'2027-02-15',official:false},'RRB ALP':{date:'2027-02-25',official:false}};
 var EXAM_ORDER=['RRB NTPC Graduate','RRB NTPC UG','RRB Group D','RRB ALP'];
@@ -20106,8 +20232,26 @@ function rgNormFbExams(raw){
   });
   return out;
 }
+function rgNormFbTargets(raw){
+  var out={}; if(!raw||typeof raw!=='object') return out;
+  ['ga','ca','maths'].forEach(function(k){ var v=Number(raw[k]); if(isFinite(v)&&v>=1&&v<=100) out[k]=Math.round(v); });
+  return out;
+}
+function rgApplyFbTargets(raw){
+  var norm=rgNormFbTargets(raw); if(!Object.keys(norm).length) return false;
+  rgTargets={ga:(norm.ga||RG_TARGETS_DEFAULT.ga),ca:(norm.ca||RG_TARGETS_DEFAULT.ca),maths:(norm.maths||RG_TARGETS_DEFAULT.maths)};
+  return true;
+}
+function rgGetTarget(series){
+  if(series==='ga') return rgTargets.ga||RG_TARGETS_DEFAULT.ga;
+  if(series==='ca') return rgTargets.ca||RG_TARGETS_DEFAULT.ca;
+  return rgTargets.maths||RG_TARGETS_DEFAULT.maths;
+}
+window.rgGetTarget=function(s){ try{ return rgGetTarget(s); }catch(e){ return 85; } };
+window.__rgGetTargets=function(){ try{ return JSON.parse(JSON.stringify(rgTargets)); }catch(e){ return {ga:80,ca:75,maths:85}; } };
 function rgReadFbCache(){ try{ var raw=localStorage.getItem(RG_FB_CACHE_KEY); if(!raw) return null; var c=JSON.parse(raw); return (c&&c.exams)?rgNormFbExams(c.exams):null; }catch(e){ return null; } }
-function rgWriteFbCache(exams){ try{ localStorage.setItem(RG_FB_CACHE_KEY,JSON.stringify({fetchedAt:Date.now(),exams:exams})); }catch(e){} }
+function rgReadFbCacheTargets(){ try{ var raw=localStorage.getItem(RG_FB_CACHE_KEY); if(!raw) return null; var c=JSON.parse(raw); return (c&&c.targets)?rgNormFbTargets(c.targets):null; }catch(e){ return null; } }
+function rgWriteFbCache(exams){ try{ localStorage.setItem(RG_FB_CACHE_KEY,JSON.stringify({fetchedAt:Date.now(),exams:exams,targets:rgTargets})); }catch(e){} }
 /* Apply a Firebase config map. A user's own manually-picked date (examCustom)
    is never auto-overwritten — the Firebase official date is offered in the
    setup modal instead (one tap to apply). Everything else adopts. */
@@ -20135,6 +20279,7 @@ var rgFbRetries=0; /* SDK-not-ready retries: at most 3, 5 s apart (a retry is no
 async function rgFetchExamDates(){
   if(rgFbFetched) return false;
   var cached=rgReadFbCache(); if(cached) rgApplyFbExams(cached);
+  var ct=rgReadFbCacheTargets(); if(ct) rgApplyFbTargets(ct);
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false) return false;
     var _fb=window.__fb; if(!_fb||!_fb.db){ if(rgFbRetries<3){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(e){} },5000); } return false; } /* SDK not ready yet — retry shortly; the pull hook also retries after login */
@@ -20146,6 +20291,7 @@ async function rgFetchExamDates(){
     if(!snap||!snap.exists||!snap.exists()) return false;
     var data=snap.data()||{};
     var norm=rgNormFbExams(data.exams||data);
+    rgApplyFbTargets(data.targets);
     if(!Object.keys(norm).length) return false;
     rgWriteFbCache(norm); rgApplyFbExams(norm); return true;
   }catch(e){ return false; }
@@ -20173,11 +20319,9 @@ function rgRefreshAdmin(){
   if(!rows.children.length){
     var h='';
     EXAM_ORDER.forEach(function(n,i){
-      h+='<div class="rg-adm-row"><b>'+rgEsc(EXAM_SHORT[n]||n)+'</b><input type="date" id="rgAdmDate'+i+'" aria-label="'+rgEsc(n)+' date"><label><input type="checkbox" id="rgAdmOff'+i+'">Official</label></div>';
+      h+='<div class="rg-adm-mini"><div class="rg-adm-t"><b>'+rgEsc(EXAM_SHORT[n]||n)+'</b><span>Roadmap me dikhegi</span></div><input type="date" id="rgAdmDate'+i+'" aria-label="'+rgEsc(n)+' date"><label><input type="checkbox" id="rgAdmOff'+i+'">Official</label></div>';
     });
     rows.innerHTML=h;
-    var sb=$('rgAdminSaveBtn');
-    if(sb&&!sb.getAttribute('data-bound')){ sb.setAttribute('data-bound','1'); sb.addEventListener('click',function(){ rgSaveExamDatesAdmin(); }); }
   }
   EXAM_ORDER.forEach(function(n,i){
     var src=(rgFbExams&&rgFbExams[n])||S.exams[n]||EXAMS[n]||{};
@@ -20185,6 +20329,22 @@ function rgRefreshAdmin(){
     if(di) di.value=src.date||'';
     if(oi) oi.checked=!!src.official;
   });
+  rgBindAdminOnce();
+  var tg={ga:$('rgAdmTgtGa'),ca:$('rgAdmTgtCa'),maths:$('rgAdmTgtMaths')};
+  if(tg.ga) tg.ga.value=rgTargets.ga||RG_TARGETS_DEFAULT.ga;
+  if(tg.ca) tg.ca.value=rgTargets.ca||RG_TARGETS_DEFAULT.ca;
+  if(tg.maths) tg.maths.value=rgTargets.maths||RG_TARGETS_DEFAULT.maths;
+}
+function rgBindAdminOnce(){
+  var bind=function(id,fn){ var el=$(id); if(el&&!el.getAttribute('data-bound')){ el.setAttribute('data-bound','1'); el.addEventListener('click',fn); } };
+  bind('rgAdminSaveBtn',function(){ rgSaveExamDatesAdmin(); });
+  bind('rgAdmAnnSendBtn',function(){ rgSendAnnounceAdmin(); });
+  bind('rgAdmTgtSaveBtn',function(){ rgSaveTargetsAdmin(); });
+  bind('rgAdmCoinsLoadBtn',function(){ rgLoadCoinsUsersAdmin(); });
+  bind('rgAdmCoinsResetBtn',function(){ rgResetCoinsAdmin(); });
+  bind('rgAdmRepLoadBtn',function(){ rgLoadReportsAdmin(); });
+  var sel=$('rgAdmCoinsSel');
+  if(sel&&!sel.getAttribute('data-bound')){ sel.setAttribute('data-bound','1'); sel.addEventListener('change',function(){ var rb=$('rgAdmCoinsResetBtn'); if(rb){ rb.disabled=!sel.value; rb.textContent='Coins reset karo'; } }); }
 }
 window.rgRefreshAdmin=function(){ try{ rgRefreshAdmin(); }catch(e){} };
 async function rgSaveExamDatesAdmin(){
@@ -20212,6 +20372,119 @@ async function rgSaveExamDatesAdmin(){
   }catch(e){ setSt('Save nahi hua — internet check karke dobara try karo.',false); return false; }
 }
 window.rgSaveExamDatesAdmin=function(){ return rgSaveExamDatesAdmin(); };
+/* ---- admin v117: announce / target scores / coins reset / pending reports ---- */
+var RG_RULE_MSG='Admin rule publish karna baaki hai — Firebase console se rule lagao.';
+function rgAdminFs(){
+  if(typeof fsMod!=='function'||typeof withTimeout!=='function') return null;
+  var fb=window.__fb; if(!fb||!fb.db) return null;
+  return fb;
+}
+function rgAdminSetSt(id,t,ok){ var st=$(id); if(!st) return; st.textContent=t; st.className='rg-adm-status '+(ok===true?'ok':(ok===false?'err':'')); }
+async function rgSendAnnounceAdmin(){
+  if(!rgIsOwner()){ rgAdminSetSt('rgAdmAnnStatus','Sirf owner announcement bhej sakta hai.',false); return false; }
+  var ti=$('rgAdmAnnTitle'),bi=$('rgAdmAnnBody');
+  var title=ti?ti.value.trim():'',body=bi?bi.value.trim():'';
+  if(!title||!body){ rgAdminSetSt('rgAdmAnnStatus','Title aur message dono likho.',false); return false; }
+  try{
+    var fb=rgAdminFs(); if(!fb) throw new Error('no db');
+    var m=await withTimeout(fsMod(),10000);
+    var ref=m.doc(m.collection(fb.db,'notifications'),'announce-'+Date.now());
+    await withTimeout(m.setDoc(ref,{type:'announcement',title:title,body:body,target:'all',createdAt:Date.now(),data:{}}),10000);
+    if(ti) ti.value=''; if(bi) bi.value='';
+    rgAdminSetSt('rgAdmAnnStatus','Announcement sab users ko bhej di gayi.',true);
+    return true;
+  }catch(e){ var code=(e&&e.code)||''; rgAdminSetSt('rgAdmAnnStatus',code==='permission-denied'?RG_RULE_MSG:'Announcement nahi bheji gayi — internet check karke dobara try karo.',false); return false; }
+}
+async function rgSaveTargetsAdmin(){
+  if(!rgIsOwner()){ rgAdminSetSt('rgAdmTgtStatus','Sirf owner target scores badal sakta hai.',false); return false; }
+  var read=function(id){ var el=$(id); var v=el?Number(el.value):NaN; return (isFinite(v)&&v>=1&&v<=100)?Math.round(v):NaN; };
+  var ga=read('rgAdmTgtGa'),ca=read('rgAdmTgtCa'),ma=read('rgAdmTgtMaths');
+  if(isNaN(ga)||isNaN(ca)||isNaN(ma)){ rgAdminSetSt('rgAdmTgtStatus','Target 1 se 100 ke beech me likho.',false); return false; }
+  try{
+    var fb=rgAdminFs(); if(!fb) throw new Error('no db');
+    var m=await withTimeout(fsMod(),10000);
+    await withTimeout(m.setDoc(m.doc(fb.db,'meta','exam_dates'),{targets:{ga:ga,ca:ca,maths:ma},updatedAt:Date.now()},{merge:true}),10000);
+    rgTargets={ga:ga,ca:ca,maths:ma};
+    if(rgFbExams) rgWriteFbCache(rgFbExams);
+    rgAdminSetSt('rgAdmTgtStatus','Target scores save ho gaye — GA '+ga+'%, CA '+ca+'%, Maths '+ma+'%.',true);
+    return true;
+  }catch(e){ var code=(e&&e.code)||''; rgAdminSetSt('rgAdmTgtStatus',code==='permission-denied'?RG_RULE_MSG:'Save nahi hua — internet check karke dobara try karo.',false); return false; }
+}
+var rgCoinsUsers=[]; /* [{uid,name,coins}] — leaderboard se load hote hain */
+function rgRenderCoinsSel(){
+  var sel=$('rgAdmCoinsSel'); if(!sel) return;
+  var h='<option value="">User chuno…</option>';
+  rgCoinsUsers.forEach(function(e){ h+='<option value="'+rgEsc(e.uid)+'">'+rgEsc(e.name||'Student')+' — '+((e.coins==null)?0:e.coins)+' coins</option>'; });
+  sel.innerHTML=h; sel.hidden=false; sel.value='';
+  var rb=$('rgAdmCoinsResetBtn'); if(rb){ rb.disabled=true; rb.textContent='Coins reset karo'; }
+}
+async function rgLoadCoinsUsersAdmin(){
+  if(!rgIsOwner()){ rgAdminSetSt('rgAdmCoinsStatus','Sirf owner coins reset kar sakta hai.',false); return false; }
+  var sel=$('rgAdmCoinsSel'); if(sel) sel.hidden=true;
+  var rb=$('rgAdmCoinsResetBtn'); if(rb) rb.disabled=true;
+  rgAdminSetSt('rgAdmCoinsStatus','Users load ho rahe hain…');
+  try{
+    var list=null;
+    if(typeof window.lbFetch==='function'){ try{ list=await window.lbFetch(); }catch(e){ list=null; } }
+    if(!list||!list.length){ try{ if(typeof lbLoadCache==='function'){ var c=lbLoadCache(); if(c&&c.list) list=c.list; } }catch(e){} }
+    if(!list||!list.length) throw new Error('no users');
+    rgCoinsUsers=list.filter(function(e){ return e&&e.uid; }).slice(0,300);
+    if(!rgCoinsUsers.length) throw new Error('no users');
+    rgRenderCoinsSel();
+    rgAdminSetSt('rgAdmCoinsStatus',rgCoinsUsers.length+' users mile — jiska reset karna hai use chuno.',true);
+    return true;
+  }catch(e){ rgAdminSetSt('rgAdmCoinsStatus','Users load nahi hue — internet check karke dobara try karo.',false); return false; }
+}
+var rgCoinsResetArm=null; /* {uid,at} — two-step confirm, 15 s window */
+async function rgResetCoinsAdmin(){
+  if(!rgIsOwner()){ rgAdminSetSt('rgAdmCoinsStatus','Sirf owner coins reset kar sakta hai.',false); return false; }
+  var sel=$('rgAdmCoinsSel'),rb=$('rgAdmCoinsResetBtn');
+  var uid=sel?sel.value:'';
+  if(!uid){ rgAdminSetSt('rgAdmCoinsStatus','Pehle user chuno.',false); return false; }
+  var now=Date.now();
+  if(!rgCoinsResetArm||rgCoinsResetArm.uid!==uid||now-rgCoinsResetArm.at>15000){
+    rgCoinsResetArm={uid:uid,at:now};
+    if(rb) rb.textContent='Pakka reset karna hai? Dobara dabao';
+    rgAdminSetSt('rgAdmCoinsStatus','Dobara dabao to is user ke coins reset ho jayenge.',false);
+    return false;
+  }
+  rgCoinsResetArm=null;
+  if(rb){ rb.textContent='Coins reset karo'; rb.disabled=true; }
+  try{
+    var fb=rgAdminFs(); if(!fb) throw new Error('no db');
+    var m=await withTimeout(fsMod(),10000);
+    await withTimeout(m.deleteDoc(m.doc(fb.db,'leaderboard',uid)),10000);
+    rgCoinsUsers=rgCoinsUsers.filter(function(e){ return e.uid!==uid; });
+    rgRenderCoinsSel();
+    rgAdminSetSt('rgAdmCoinsStatus','Coins reset ho gaye — agle server run par sahi total dobara banega.',true);
+    return true;
+  }catch(e){ var code=(e&&e.code)||''; rgAdminSetSt('rgAdmCoinsStatus',code==='permission-denied'?RG_RULE_MSG:'Reset nahi hua — internet check karke dobara try karo.',false); return false; }
+}
+async function rgLoadReportsAdmin(){
+  if(!rgIsOwner()){ rgAdminSetSt('rgAdmRepStatus','Sirf owner reports dekh sakta hai.',false); return false; }
+  var list=$('rgAdmRepList'); if(list) list.innerHTML='';
+  rgAdminSetSt('rgAdmRepStatus','Reports load ho rahi hain…');
+  try{
+    var fb=rgAdminFs(); if(!fb) throw new Error('no db');
+    var m=await withTimeout(fsMod(),10000);
+    var q=m.query(m.collection(fb.db,'reports'),m.orderBy('createdAt','desc'),m.limit(20));
+    var snap=await withTimeout(m.getDocs(q),15000);
+    var h='',n=0;
+    snap.forEach(function(d){
+      var r=d.data()||{}; n++;
+      var when=''; try{ if(r.createdAt) when=new Date(Number(r.createdAt)).toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(e){}
+      h+='<div class="rg-adm-li"><div><b>'+rgEsc(r.what||'report')+'</b> · Ch '+(r.chapter==null?'—':rgEsc(r.chapter))+' · Test '+(r.test==null?'—':rgEsc(r.test))+' · Q'+(r.qnum==null?'—':rgEsc(r.qnum))+'</div><span class="rg-adm-li-r">'+rgEsc(when)+'</span></div>';
+    });
+    if(list) list.innerHTML=h||'<div class="rg-adm-li">Koi pending report nahi hai.</div>';
+    rgAdminSetSt('rgAdmRepStatus',n?('Recent '+n+' reports dikh rahi hain.'):'Koi report nahi mili.',true);
+    return true;
+  }catch(e){ var code=(e&&e.code)||''; rgAdminSetSt('rgAdmRepStatus',code==='permission-denied'?RG_RULE_MSG:'Reports load nahi hui — internet check karke dobara try karo.',false); return false; }
+}
+window.rgSendAnnounceAdmin=function(){ return rgSendAnnounceAdmin(); };
+window.rgSaveTargetsAdmin=function(){ return rgSaveTargetsAdmin(); };
+window.rgLoadCoinsUsersAdmin=function(){ return rgLoadCoinsUsersAdmin(); };
+window.rgResetCoinsAdmin=function(){ return rgResetCoinsAdmin(); };
+window.rgLoadReportsAdmin=function(){ return rgLoadReportsAdmin(); };
 
 /* ============ TESTS-VIEW SUGGESTION STRIP ============ */
 /* COUNTING RULE (user, 27 Nov 11:07 IST; target dynamic since 27 Nov 14:33):
