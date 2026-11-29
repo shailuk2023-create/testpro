@@ -12644,7 +12644,6 @@ attachSwipe($('solScroll'),
     <div class="fb-modal-card" role="document">
       <button class="fb-modal-x" id="fbModalClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
 
-      <button type="button" class="fb-skip-btn" id="fbSkipBtn">Skip — continue without logging in</button>
       <div class="au-tabs" role="tablist" aria-label="Register or log in">
         <span class="au-tabpill" aria-hidden="true"></span>
         <button type="button" class="au-tab" data-au-tab="register" role="tab">Register</button>
@@ -12748,14 +12747,6 @@ attachSwipe($('solScroll'),
           </div>
           <div class="fb-auth-links au-x" style="justify-content:center;margin-top:4px">
             <a href="#" id="fbLoginToReg">New here? Register</a>
-          </div>
-          <div class="fb-divider"><span>or</span></div>
-          <div id="fbEmailLinkWrap">
-            <p class="fb-modal-sub" style="text-align:center;margin:2px 0 10px">Log in with an email link — no password needed</p>
-            <label class="au-f"><span class="au-lb">Email</span>
-              <span class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><input id="fbLinkSendEmail" type="email" placeholder="you@example.com" autocomplete="email"></span>
-            </label>
-            <button class="fb-email-btn" id="fbLinkSendBtn">Send link</button>
           </div>
         </div>
         <p class="fb-modal-note" id="fbModalNote">Log in to open the app. Internet is required the first time.</p>
@@ -19488,7 +19479,87 @@ window.tpSqSolHTML=tpSqSolHTML;
       colors: ['#fef08a', '#2dd4bf', '#0d9488', '#78350f'], modelType: 'oak',
       role: 'Teal-emerald canopy with warm glowing paper lanterns — the teal/gold evening accent.',
       cfg: { foliage: [0x2dd4bf, 0x0d9488, 0x115e59], trunk: 0x6b3e1e, lanterns: true } }
+    ,
+    { id: 'candy_floss', name: 'Cotton Candy Tree', hi: 'कॉटन कैंडी वृक्ष', emoji: '🍭',
+      colors: ['#ec4899', '#0ea5e9', '#eab308', '#b45309'], modelType: 'oak',
+      role: 'Pink / sky / sun-yellow cloud crown — playful candy accent.',
+      cfg: { foliage: [0xf472b6, 0x38bdf8, 0xfacc15], trunk: 0xb45309, blossoms: 0xffffff } },
+    { id: 'midnight_sakura', name: 'Twilight Magnolia', hi: 'गोधूलि मैग्नोलिया', emoji: '🪻',
+      colors: ['#d946ef', '#a21caf', '#701a75', '#312e81'], modelType: 'oak',
+      role: 'Deep magenta-violet blossom crown with fallen petals.',
+      cfg: { foliage: [0xd946ef, 0xa21caf, 0x86198f], trunk: 0x312e81, blossoms: 0xfef08a, fallen: 0xd946ef } },
+    { id: 'crystal_frost', name: 'Crystal Frost Tree', hi: 'क्रिस्टल फ्रॉस्ट वृक्ष', emoji: '❄️',
+      colors: ['#67e8f9', '#06b6d4', '#0e7490', '#155e75'], modelType: 'crystal',
+      role: 'Faceted glacier spire with floating ice prisms.',
+      cfg: { crystal: [0x67e8f9, 0x06b6d4, 0x0e7490], trunk: 0x155e75 } },
+    { id: 'ancient_bonsai', name: 'Zen Bonsai', hi: 'ज़ेन बोनसाई', emoji: '🪴',
+      colors: ['#84cc16', '#65a30d', '#3f6212', '#78350f'], modelType: 'bonsai',
+      role: 'Potted S-curved bonsai with sculpted cloud pads.',
+      cfg: { foliage: [0x84cc16, 0x65a30d, 0x3f6212], trunk: 0x78350f, pot: 0x334155 } },
+    { id: 'velvet_rose', name: 'Velvet Rose Bush', hi: 'गुलाब की झाड़ी', emoji: '🌹',
+      colors: ['#e11d48', '#16a34a', '#14532d', '#fda4af'], modelType: 'bush',
+      role: 'Dense green bush covered in velvet red roses.',
+      cfg: { foliage: [0x22c55e, 0x16a34a, 0x14532d], blooms: 0xe11d48 } },
+    { id: 'lavender_spire', name: 'Lavender Spire', hi: 'लैवेंडर', emoji: '💐',
+      colors: ['#c084fc', '#9333ea', '#7e22ce', '#15803d'], modelType: 'lavender',
+      role: 'Violet flower spires — soft purple vertical accent.',
+      cfg: { blooms: [0xc084fc, 0x9333ea, 0x7e22ce], stem: 0x15803d } },
+    { id: 'golden_sunflower', name: 'Golden Sunflower', hi: 'सूरजमुखी', emoji: '🌻',
+      colors: ['#eab308', '#451a03', '#15803d', '#16a34a'], modelType: 'sunflower',
+      role: 'Tall golden sunflower heads on green stems.',
+      cfg: { petal: 0xeab308, center: 0x451a03, stem: 0x15803d } },
+    { id: 'sunny_tulip', name: 'Sunny Tulip Bouquet', hi: 'ट्यूलिप', emoji: '🌷',
+      colors: ['#ea580c', '#dc2626', '#eab308', '#15803d'], modelType: 'tulip',
+      role: 'Orange / red / yellow tulip bouquet.',
+      cfg: { petals: [0xea580c, 0xdc2626, 0xeab308], stem: 0x15803d } },
+    { id: 'rainbow_hibiscus', name: 'Rainbow Hibiscus', hi: 'इंद्रधनुषी गुड़हल', emoji: '🌺',
+      colors: ['#e11d48', '#f97316', '#eab308', '#a855f7'], modelType: 'hibiscus',
+      role: 'Six-petal multicolour hibiscus bloom.',
+      cfg: { rainbow: true, center: 0xeab308, stem: 0x15803d } },
+    { id: 'cowboy_cactus', name: 'Cowboy Cactus', hi: 'काउबॉय कैक्टस', emoji: '🌵',
+      colors: ['#16a34a', '#15803d', '#92400e', '#eab308'], modelType: 'cactus',
+      role: 'Ribbed saguaro with arms and a cowboy hat.',
+      cfg: { body: 0x16a34a, hat: 0x92400e } },
+    { id: 'aloe_vera', name: 'Aloe Vera Crown', hi: 'एलोवेरा', emoji: '🪻',
+      colors: ['#22c55e', '#16a34a', '#166534', '#14532d'], modelType: 'aloe',
+      role: 'Spiky green rosette of aloe leaves.',
+      cfg: { foliage: [0x22c55e, 0x16a34a, 0x166534], sharp: true } },
+    { id: 'pastel_succulent', name: 'Echeveria Rose', hi: 'सक्यूलेंट', emoji: '🌱',
+      colors: ['#14b8a6', '#0d9488', '#db2777', '#0f766e'], modelType: 'aloe',
+      role: 'Teal-and-rose succulent rosette.',
+      cfg: { foliage: [0x14b8a6, 0x0d9488, 0xdb2777], sharp: false } },
+    { id: 'spooky_pumpkin', name: 'Harvest Pumpkin', hi: 'कद्दू', emoji: '🎃',
+      colors: ['#ea580c', '#f97316', '#15803d', '#eab308'], modelType: 'pumpkin',
+      role: 'Glowing carved harvest pumpkin.',
+      cfg: { body: 0xea580c, stem: 0x15803d } }
   ];
+
+
+  /* v118: deeper colours — pale/pastel foliage is pushed to rich, saturated tones. */
+  function deepHex(n) {
+    var r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, sat = 0, d = mx - mn;
+    if (d > 0) {
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    l = l > 0.8 ? 0.56 : (l > 0.45 ? l * 0.84 : l * 0.95);
+    sat = Math.min(1, Math.max(sat, 0.55) * 1.08);
+    var q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, pp = 2 * l - q;
+    function f(t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return pp + (q - pp) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return pp + (q - pp) * (2 / 3 - t) * 6; return pp; }
+    var R = Math.round(f(h + 1 / 3) * 255), Gc = Math.round(f(h) * 255), B = Math.round(f(h - 1 / 3) * 255);
+    return (R << 16) | (Gc << 8) | B;
+  }
+  function deepStr(x) { return '#' + ('000000' + deepHex(parseInt(x.slice(1), 16)).toString(16)).slice(-6); }
+  TREE_SPECIES.forEach(function (sp) {
+    var c = sp.cfg || {};
+    ['foliage', 'vineColor', 'stalk', 'leaf'].forEach(function (k) {
+      if (c[k] == null) return;
+      c[k] = Array.isArray(c[k]) ? c[k].map(deepHex) : deepHex(c[k]);
+    });
+    if (sp.colors) sp.colors = sp.colors.map(function (x, i) { return i === sp.colors.length - 1 ? x : deepStr(x); });
+  });
 
   /* ------------------------------------------------------------------------
    * 2. Deterministic picker — same n always gives the same species.
@@ -19998,6 +20069,213 @@ window.tpSqSolHTML=tpSqSolHTML;
         }
       }
 
+      } else if (type === 'bonsai') {
+        // Glazed ceramic bonsai pot with feet
+        var potMat = stdMat(c.pot || 0x475569, 0.25, 0.2);
+        add(new THREE.BoxGeometry(1.9, 0.36, 1.3), potMat, 0, -1.12, 0);
+        add(new THREE.BoxGeometry(2.04, 0.09, 1.44), stdMat(0x64748b, 0.3, 0.15), 0, -0.92, 0);
+        [[-0.75, -0.45], [0.75, -0.45], [-0.75, 0.45], [0.75, 0.45]].forEach(p => {
+          add(new THREE.BoxGeometry(0.24, 0.14, 0.22), potMat, p[0], -1.34, p[1]);
+        });
+        // Mossy soil mound
+        add(blob(0.75, 2, 0.1), stdMat(0x4d7c0f, 0.85), 0, -0.92, 0, 0, 0, 0, 1.15, 0.22, 0.78);
+
+        // S-curved gnarled trunk
+        var sCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.15, -0.92, 0),
+          new THREE.Vector3(-0.55, -0.42, 0.12),
+          new THREE.Vector3(0.25, 0.12, -0.1),
+          new THREE.Vector3(-0.08, 0.72, 0.05)
+        ]);
+        add(new THREE.TubeGeometry(sCurve, 18, 0.15, 10, false), barkMat(c.trunk || 0x78350f));
+        // Side branches
+        var b1 = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.42, -0.25, 0.08), new THREE.Vector3(-0.88, -0.05, 0.18)]);
+        var b2 = new THREE.CatmullRomCurve3([new THREE.Vector3(0.22, 0.12, -0.08), new THREE.Vector3(0.85, 0.28, -0.15)]);
+        add(new THREE.TubeGeometry(b1, 8, 0.075, 8, false), barkMat(c.trunk || 0x78350f));
+        add(new THREE.TubeGeometry(b2, 8, 0.075, 8, false), barkMat(c.trunk || 0x78350f));
+
+        // Flat-sculpted cloud foliage pads
+        var fCols = c.foliage || [0x84cc16, 0x65a30d, 0x3f6212];
+        [[-0.9, 0.08, 0.18, 0.56], [0.85, 0.42, -0.15, 0.58], [-0.05, 0.88, 0.05, 0.72], [0.22, 0.78, 0.28, 0.45]].forEach((p, idx) => {
+          add(
+            blob(p[3], 2, 0.12),
+            stdMat(fCols[idx % fCols.length], 0.65),
+            p[0], p[1], p[2], 0, 0, 0, 1.25, 0.48, 1.05
+          );
+        });
+
+      } else if (type === 'crystal') {
+        var cCols = c.crystal || [0xa5f3fc, 0x22d3ee, 0x0891b2];
+        var makeCrystalMat = (col) => cachedMat(THREE, 'crys|' + col, function () { return new THREE.MeshStandardMaterial({
+          color: col, roughness: 0.12, metalness: 0.35, flatShading: true, emissive: col, emissiveIntensity: 0.22 }); });
+        add(new THREE.CylinderGeometry(0.18, 0.34, 1.3, 6), makeCrystalMat(c.trunk || 0x0e7490), 0, -0.58, 0);
+        // Main faceted glacier spire + surrounding shards
+        add(new THREE.OctahedronGeometry(0.92, 0), makeCrystalMat(cCols[1]), 0, 0.62, 0, 0, 0.3, 0, 0.78, 1.35, 0.78);
+        for (var k = 0; k < 6; k++) {
+          var ang = (k / 6) * Math.PI * 2;
+          var r = 0.62;
+          add(
+            new THREE.OctahedronGeometry(0.42 + (k % 2) * 0.12, 0),
+            makeCrystalMat(cCols[k % cCols.length]),
+            Math.cos(ang) * r, 0.22 + (k % 2) * 0.18, Math.sin(ang) * r,
+            Math.sin(ang) * 0.35, ang, -Math.cos(ang) * 0.35,
+            0.65, 1.45, 0.65
+          );
+        }
+        // Floating ice prisms
+        for (var f = 0; f < 5; f++) {
+          var a = (f / 5) * Math.PI * 2;
+          add(new THREE.OctahedronGeometry(0.11, 0), makeCrystalMat(0xecfeff), Math.cos(a) * 1.15, 0.75 + (f % 2) * 0.45, Math.sin(a) * 1.15);
+        }
+
+      } else if (type === 'cactus') {
+        // Fluted ribbed saguaro column
+        var makeRibbedCylinder = (r, h) => {
+          var geo = new THREE.CylinderGeometry(r, r * 1.04, h, 24, 6);
+          var pos = geo.attributes.position;
+          var v = new THREE.Vector3();
+          for (var i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i);
+            var ang = Math.atan2(v.z, v.x);
+            var rib = 1 + Math.sin(ang * 10) * 0.11;
+            v.x *= rib; v.z *= rib;
+            pos.setXYZ(i, v.x, v.y, v.z);
+          }
+          geo.computeVertexNormals();
+          return geo;
+        };
+        var gMat = stdMat(c.body || 0x22c55e, 0.58);
+        add(makeRibbedCylinder(0.32, 2.05), gMat, 0, -0.18, 0);
+        add(new THREE.SphereGeometry(0.32, 18, 16), gMat, 0, 0.84, 0);
+
+        // Curved saguaro arms
+        var leftArm = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.26, -0.05, 0), new THREE.Vector3(-0.78, -0.05, 0.05), new THREE.Vector3(-0.82, 0.78, 0.05)]);
+        var rightArm = new THREE.CatmullRomCurve3([new THREE.Vector3(0.26, -0.32, 0), new THREE.Vector3(0.78, -0.32, -0.05), new THREE.Vector3(0.82, 0.48, -0.05)]);
+        add(new THREE.TubeGeometry(leftArm, 14, 0.19, 12, false), gMat);
+        add(new THREE.SphereGeometry(0.19, 12, 12), gMat, -0.82, 0.78, 0.05);
+        add(new THREE.TubeGeometry(rightArm, 14, 0.18, 12, false), gMat);
+        add(new THREE.SphereGeometry(0.18, 12, 12), gMat, 0.82, 0.48, -0.05);
+
+        // Detailed Cowboy Hat with curved brim & gold hatband
+        var hatMat = stdMat(c.hat || 0x92400e, 0.72);
+        add(new THREE.CylinderGeometry(0.76, 0.82, 0.07, 24), hatMat, 0, 1.06, 0, 0.08, 0, -0.08);
+        add(new THREE.CylinderGeometry(0.34, 0.44, 0.48, 18), hatMat, 0, 1.3, 0, 0.08, 0, -0.08);
+        add(new THREE.CylinderGeometry(0.43, 0.45, 0.09, 18), stdMat(0xfacc15, 0.35, 0.3), 0, 1.13, 0, 0.08, 0, -0.08);
+
+      } else if (type === 'aloe') {
+        var fCols = c.foliage || [0x4ade80, 0x22c55e, 0x15803d];
+        var total = 24;
+        for (var k = 0; k < total; k++) {
+          var layer = Math.floor(k / 8); // 0 inner, 1 mid, 2 outer
+          var ang = k * 2.39996; // Golden angle Fibonacci phyllotaxis
+          var tilt = 0.28 + layer * 0.42;
+          var len = c.sharp ? (1.25 - layer * 0.1) : (0.72 + layer * 0.22);
+          var width = c.sharp ? 0.16 : 0.28;
+          var geo = c.sharp
+            ? new THREE.ConeGeometry(width, len, 6)
+            : new THREE.SphereGeometry(width, 12, 12);
+          var dist = 0.12 + layer * 0.32;
+          add(
+            geo,
+            stdMat(fCols[layer % fCols.length], 0.42),
+            Math.cos(ang) * dist,
+            -0.88 + (c.sharp ? len * 0.38 : 0.18 - layer * 0.06),
+            Math.sin(ang) * dist,
+            Math.sin(ang) * tilt,
+            ang,
+            -Math.cos(ang) * tilt,
+            1, c.sharp ? 1 : 0.45, c.sharp ? 0.55 : 1.55
+          );
+        }
+
+      } else if (type === 'tulip' || type === 'sunflower' || type === 'hibiscus') {
+        var stemMat = stdMat(c.stem || 0x16a34a, 0.55);
+        // Broad arching leaves at base
+        for (var l = 0; l < 4; l++) {
+          var a = (l / 4) * Math.PI * 2 + 0.4;
+          add(new THREE.ConeGeometry(0.18, 0.92, 6), stdMat(0x22c55e, 0.55), Math.cos(a) * 0.36, -0.78, Math.sin(a) * 0.36, Math.sin(a) * 0.85, a, -Math.cos(a) * 0.85, 1, 1, 0.35);
+        }
+
+        if (type === 'tulip') {
+          var specs = [[0, 1.55, 0, 0], [-0.45, 1.15, 0.25, 1], [0.45, 1.2, -0.2, 2]];
+          specs.forEach(s => {
+            var sc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -1.18, 0), new THREE.Vector3(s[0] * 0.6, -0.35, s[2] * 0.6), new THREE.Vector3(s[0], -1.18 + s[1], s[2])]);
+            add(new THREE.TubeGeometry(sc, 10, 0.055, 8, false), stemMat);
+            var pMat = stdMat(c.petals[s[3]], 0.38);
+            var topY = -1.18 + s[1] + 0.18;
+            for (var p = 0; p < 5; p++) {
+              var pa = (p / 5) * Math.PI * 2;
+              add(new THREE.SphereGeometry(0.24, 14, 14), pMat, s[0] + Math.cos(pa) * 0.14, topY, s[2] + Math.sin(pa) * 0.14, Math.sin(pa) * 0.25, pa, -Math.cos(pa) * 0.25, 0.72, 1.35, 0.42);
+            }
+          });
+        } else if (type === 'sunflower') {
+          var buildHead = (hx, hy, hz, sc) => {
+            add(new THREE.CylinderGeometry(0.06 * sc, 0.08 * sc, hy + 1.2, 10), stemMat, hx, (hy - 1.2) / 2, hz);
+            add(new THREE.SphereGeometry(0.36 * sc, 18, 18), stdMat(c.center, 0.85), hx, hy, hz + 0.05, 0, 0, 0, 1, 1, 0.45);
+            var pMat = stdMat(c.petal, 0.42);
+            for (var p = 0; p < 16; p++) {
+              var a = (p / 16) * Math.PI * 2;
+              add(new THREE.SphereGeometry(0.14 * sc, 10, 10), pMat, hx + Math.cos(a) * 0.48 * sc, hy + Math.sin(a) * 0.48 * sc, hz, 0, 0, a, 1.6, 0.65, 0.3);
+            }
+          };
+          buildHead(0.12, 0.65, 0, 1.0);
+          buildHead(-0.55, -0.05, 0.25, 0.62);
+        } else {
+          // Rainbow Hibiscus
+          add(new THREE.CylinderGeometry(0.065, 0.085, 1.55, 10), stemMat, 0, -0.42, 0);
+          var rCols = [0xf43f5e, 0xfb923c, 0xfacc15, 0x34d399, 0x38bdf8, 0xa855f7];
+          for (var p = 0; p < 6; p++) {
+            var a = (p / 6) * Math.PI * 2;
+            add(new THREE.SphereGeometry(0.38, 16, 16), stdMat(rCols[p], 0.38), Math.cos(a) * 0.48, 0.48 + Math.sin(a) * 0.48, 0.05, 0, 0, a, 1.15, 0.82, 0.25);
+          }
+          add(new THREE.SphereGeometry(0.24, 16, 16), stdMat(c.center, 0.35), 0, 0.48, 0.16);
+        }
+
+      } else if (type === 'lavender') {
+        var stemMat = stdMat(c.stem || 0x15803d, 0.6);
+        var cols = c.blooms || [0xe9d5ff, 0xc084fc, 0x9333ea];
+        var spires = [[0, 0, 1.0], [-0.36, 0.25, 0.8], [0.38, 0.2, 0.85], [-0.25, -0.35, 0.78], [0.28, -0.32, 0.75]];
+        spires.forEach((sp, si) => {
+          var h = 2.1 * sp[2];
+          add(new THREE.CylinderGeometry(0.035, 0.05, h * 0.65, 8), stemMat, sp[0], -1.2 + h * 0.32, sp[1]);
+          for (var b = 0; b < 7; b++) {
+            var f = b / 6;
+            add(
+              blob(0.22 * (1 - f * 0.55), 1, 0.18),
+              stdMat(cols[(b + si) % cols.length], 0.5),
+              sp[0], -1.2 + h * 0.48 + f * (h * 0.56), sp[1]
+            );
+          }
+        });
+
+      } else if (type === 'bush') {
+        var fCols = c.foliage || [0x22c55e, 0x16a34a, 0x14532d];
+        [[0, -0.35, 0, 0.78], [-0.58, -0.58, 0.35, 0.56], [0.58, -0.58, -0.25, 0.56], [0.15, -0.55, -0.52, 0.52], [-0.2, -0.55, 0.55, 0.52]].forEach((p, i) => {
+          add(blob(p[3], 2, 0.15), stdMat(fCols[i % fCols.length], 0.65), p[0], p[1], p[2]);
+        });
+        // Layered velvet roses
+        var rMat = stdMat(c.blooms || 0xf43f5e, 0.38);
+        [[0, 0.32, 0.48], [-0.62, -0.18, 0.62], [0.64, -0.15, 0.48], [0.32, 0.25, -0.55], [-0.45, 0.15, -0.5], [0, -0.45, 0.85]].forEach(rp => {
+          add(new THREE.DodecahedronGeometry(0.22, 1), rMat, rp[0], rp[1], rp[2]);
+          add(new THREE.TorusGeometry(0.14, 0.055, 8, 14), stdMat(0xfda4af, 0.4), rp[0], rp[1] + 0.04, rp[2] + 0.04);
+        });
+
+      } else if (type === 'pumpkin') {
+        var pMat = stdMat(c.body || 0xf97316, 0.42);
+        // 10 deeply sculpted pumpkin ribs
+        for (var k = 0; k < 10; k++) {
+          var a = (k / 10) * Math.PI * 2;
+          add(new THREE.SphereGeometry(0.62, 18, 18), pMat, Math.cos(a) * 0.34, -0.52, Math.sin(a) * 0.34, 0, a, 0, 0.85, 1.05, 0.68);
+        }
+        // Twisted stem
+        var stCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.05, 0), new THREE.Vector3(0.06, 0.38, 0.04), new THREE.Vector3(0.28, 0.54, 0.12)]);
+        add(new THREE.TubeGeometry(stCurve, 10, 0.09, 8, false), stdMat(c.stem || 0x16a34a, 0.65));
+        // Warm glowing carved face
+        var glow = stdMat(0xfef08a, 0.1, 0, 0xfacc15, 1.0);
+        add(new THREE.ConeGeometry(0.14, 0.18, 3), glow, -0.32, -0.36, 0.86, 0, 0, 0);
+        add(new THREE.ConeGeometry(0.14, 0.18, 3), glow, 0.32, -0.36, 0.86, 0, 0, 0);
+        add(new THREE.TorusGeometry(0.32, 0.06, 8, 16, Math.PI), glow, 0, -0.56, 0.84, 0, 0, Math.PI);
+
     } else {
       throw new Error('GardenTrees.buildTree: unsupported modelType "' + type + '" for species ' + species.id);
     }
@@ -20062,7 +20340,20 @@ window.tpSqSolHTML=tpSqSolHTML;
     snow_berry_pine:   { height: 3.320, minY: -0.050, maxY: 3.270, meshCount: 25 },
     rainbow_prism:     { height: 3.156, minY: -0.097, maxY: 3.059, meshCount: 37 },
     starlight_tree:    { height: 3.223, minY: -0.098, maxY: 3.125, meshCount: 36 },
-    amber_lantern_tree:{ height: 3.211, minY: -0.096, maxY: 3.114, meshCount: 31 }
+    amber_lantern_tree:{ height: 3.211, minY: -0.096, maxY: 3.114, meshCount: 31 },
+    candy_floss:       { height: 3.320, minY: -0.098, maxY: 3.222, meshCount: 37 },
+    midnight_sakura:   { height: 3.300, minY: -0.098, maxY: 3.202, meshCount: 40 },
+    crystal_frost:     { height: 2.600, minY: 0.020,  maxY: 2.620, meshCount: 13 },
+    ancient_bonsai:    { height: 2.650, minY: -0.210, maxY: 2.440, meshCount: 15 },
+    velvet_rose:       { height: 1.900, minY: 0.000,  maxY: 1.900, meshCount: 17 },
+    lavender_spire:    { height: 2.350, minY: 0.000,  maxY: 2.350, meshCount: 40 },
+    golden_sunflower:  { height: 2.450, minY: 0.000,  maxY: 2.450, meshCount: 42 },
+    sunny_tulip:       { height: 2.450, minY: 0.000,  maxY: 2.450, meshCount: 25 },
+    rainbow_hibiscus:  { height: 2.150, minY: 0.000,  maxY: 2.150, meshCount: 12 },
+    cowboy_cactus:     { height: 3.100, minY: 0.020,  maxY: 3.120, meshCount: 13 },
+    aloe_vera:         { height: 1.350, minY: 0.000,  maxY: 1.350, meshCount: 24 },
+    pastel_succulent:  { height: 0.900, minY: 0.000,  maxY: 0.900, meshCount: 24 },
+    spooky_pumpkin:    { height: 1.550, minY: 0.000,  maxY: 1.550, meshCount: 15 }
   };
 
   /* ------------------------------------------------------------------------
@@ -21132,7 +21423,7 @@ function rgPlantTree(testId,d,ts){
   /* ONE TEST = ONE TREE (user rule, 28 Nov 2026): ek test dobara kisi bhi din
      do to naya ped nahi — dedup sirf testId se, (din, testId) se nahi. */
   if((S.trees||[]).some(function(tr){ return tr.testId===testId; })) return null;
-  var sp=GardenTrees.pickSpecies(S.trees.length); /* deterministic rotation, period 18 */
+  var sp=GardenTrees.pickSpecies(S.trees.length); /* deterministic rotation, period = species count */
   var tr={sp:sp.id,d:t,testId:testId,ts:(typeof ts==='number'?ts:Date.now()),ex:S.exam};
   S.trees.push(tr); return tr;
 }
