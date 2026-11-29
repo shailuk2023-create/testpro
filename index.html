@@ -12679,8 +12679,7 @@ attachSwipe($('solScroll'),
           <div class="fb-auth-links au-x" style="justify-content:center;margin-top:4px">
             <a href="#" id="fbRegToLogin">Already have an account? Log in</a>
           </div>
-          <div class="fb-divider"><span>or</span></div>
-          <button class="fb-email-btn" id="fbRegLinkBtn">Register with an email link</button>
+
         </div>
         <div id="fbPwSetWrap" hidden>
           <div class="fb-modal-user">
@@ -16400,26 +16399,7 @@ async function forgotPassword(which, ev){
    updateProfile after the link sign-in. A link opened on another
    device/browser has no stored email — the prompt wrap asks for it. */
 var FB_LINK_URL = 'https://shailuk2023-create.github.io/testpro/';
-async function sendEmailLink(which){
-  var emEl = $(which === 'register' ? 'fbRegEmail' : 'fbLinkSendEmail');
-  var errEl = $(which === 'register' ? 'fbRegErr' : 'fbAuthErr');
-  var btn = $(which === 'register' ? 'fbRegLinkBtn' : 'fbLinkSendBtn');
-  var email = ((emEl && emEl.value) || '').trim();
-  var name = '';
-  if (which === 'register') name = (( $('fbRegName') && $('fbRegName').value) || '').trim();
-  if (errEl){ errEl.textContent = ''; errEl.hidden = true; errEl.classList.remove('ok'); }
-  if (which === 'register' && !name){ showErr(errEl, 'Enter your name'); return; }
-  if (!validEmail(email)){ showErr(errEl, 'Enter a valid email address'); return; }
-  if (!fb || !F){ showErr(errEl, 'No internet — check your connection'); setStatus('offline'); return; }
-  if (btn) btn.disabled = true;
-  try {
-    try { localStorage.setItem('emailForSignIn', email); } catch(e){}
-    try { if (name) localStorage.setItem('nameForSignIn', name); else localStorage.removeItem('nameForSignIn'); } catch(e){}
-    await F.sendSignInLinkToEmail(fb.auth, email, {url: FB_LINK_URL, handleCodeInApp: true});
-    showErr(errEl, 'Link sent — check your email; click it to log in', true);
-  } catch(e){ showErr(errEl, emailErrorText(e && e.code)); }
-  finally { if (btn) btn.disabled = false; }
-}
+
 function clearEmailLinkUrl(){
   /* v48: the link URL still carries the (now used) oobCode — strip the
      query string after a successful completion, or the next reload would
@@ -17256,8 +17236,6 @@ function wireModal(){
   var psb = $('fbPwSetBtn'); if (psb) psb.addEventListener('click', submitPasswordSet);
   
   var lb = $('fbLinkBtn'); if (lb) lb.addEventListener('click', submitGoogleLink);
-  var llb = $('fbLinkSendBtn'); if (llb) llb.addEventListener('click', function(){ sendEmailLink('login'); });
-  var rlb = $('fbRegLinkBtn'); if (rlb) rlb.addEventListener('click', function(){ sendEmailLink('register'); });
   
   var lo = $('fbLogoutBtn'); if (lo) lo.addEventListener('click', function(){ signOut(); closeFbModal(); });
   var eb = $('fbEmailBtn'); if (eb) eb.addEventListener('click', function(){ submitEmailAuth('modal'); });
