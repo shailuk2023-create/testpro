@@ -3,9 +3,10 @@
    TESTPRO — automatic notifications (GitHub Actions + Firestore + Web Push)
    ----------------------------------------------------------------------------
    Runs on a schedule (see .github/workflows/notifications.yml) and sends:
-     1. Inactivity — a user with no attempt in the last 2 days gets a nudge
-        (target = their uid). At most once per user per 3 days, and only if
-        their last attempt was within the last 30 days (no nagging quitters).
+     1. Inactivity — a user with no attempt in the last 2 days gets a daily
+        escalating nudge (target = their uid): day 2 says "2 din se attempt
+        nahi kiya", day 3 says "3 din se", and so on, once per day, and only
+        if their last attempt was within the last 30 days (no nagging quitters).
      2. Topper change — a DIFFERENT user became #1 vs meta/topper.
         The same user staying #1 (even with more coins) sends nothing;
         only the meta baseline is updated.
@@ -317,17 +318,20 @@ async function main() {
         if (lastTs == null) continue; /* never attempted — do not nag */
         var lastDate = istDate(lastTs);
 
-        /* inactivity: no attempt in the last 2 days, last attempt within 30 days */
+        /* inactivity: daily escalating nudge from day 2 (last attempt within 30 days).
+           Day 2 says "2 din se", day 3 says "3 din se", and so on — once per day. */
         if (lastDate <= twoDaysAgo && lastDate >= thirtyDaysAgo) {
           var inRef = db.doc('notifications_meta/inactivity-' + uid);
           var inSnap = await inRef.get();
           var inData = inSnap.exists ? (inSnap.data() || {}) : {};
           var lastSent = inData.lastSent || '';
-          if (!lastSent || lastSent <= shiftDate(today, -3)) {
+          var daysInactive = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(lastDate + 'T00:00:00Z')) / DAY_MS);
+          if (daysInactive < 2) daysInactive = 2;
+          if ((!lastSent || lastSent < today) && daysInactive >= 2) {
             var lbName = 'Student';
             for (var li = 0; li < entries.length; li++) { if (entries[li].uid === uid) { lbName = entries[li].name; break; } }
-            var iTitle = '2 din se attempt nahi kiya \uD83D\uDE14';
-            var iBody = lbName + ', 2 din ho gaye \u2014 ek chhota sa quiz attempt karo, wapas track par aao! \uD83D\uDCAA';
+            var iTitle = daysInactive + ' din se attempt nahi kiya \uD83D\uDE14';
+            var iBody = lbName + ', ' + daysInactive + ' din ho gaye \u2014 ek chhota sa quiz attempt karo, wapas track par aao! \uD83D\uDCAA';
             var iId = 'inactivity-' + uid + '-' + today;
             var iWrote = await writeNotif(iId, {
               type: 'inactivity', title: iTitle, body: iBody, target: uid,
