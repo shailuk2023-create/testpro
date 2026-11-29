@@ -14631,9 +14631,10 @@ notifEnsure();
        before, then divided by 10 — all coin values carry exactly 1 decimal
        (e.g. 833 -> 83.3, per-question 8 -> 0.8). Guards, re-attempt factor 0.5,
        Fastest gate and the home-page per-question time basis are UNCHANGED.
-     accPct = best attempt's accuracy field (computed correct/(correct+wrong)
-       * 100 when the field is missing); accuracy coins: acc <= 30% -> 0,
-       acc = 100% -> 25, between -> round((acc - 30) / 70 * 250) / 10 (max 25).
+     accPct (v117, COIN accuracy) = correct / TOTAL questions * 100 — NOT
+       correct / attempted (display accuracy still uses attempted);
+       accuracy coins: acc <= 30% -> 0, acc = 100% -> 25, between ->
+       round((acc - 30) / 70 * 250) / 10 (max 25).
      time coins (max 25, capped): PER-QUESTION, attempted questions only
        (skipped earn 0 — a skipped question is recorded with sel: null, see
        submitTest). GK/CA series (test id starts with 'ca-'): <= 10s -> 1,
@@ -15034,7 +15035,8 @@ function coinTimePerQ(secs, isCA){
    test -> 0): (a) RUSH — marks >= 25
    AND timeTaken <= 150s AND accPct < 50% (only below 50% accuracy, so
    a fast + accurate attempt keeps its time coins); (b) accPct < 30%
-   (STRICT less-than, any test, any time). */
+   (STRICT less-than, any test, any time). v117: accPct is the COIN
+   accuracy (correct / total questions). */
 function coinsTimeCoins(correct, wrong, marks, timeTaken, accPct, qs, testId){
   if (accPct < 30) return 0;
   if (marks >= 25 && (+timeTaken || 0) <= 150 && accPct < 50) return 0;
@@ -15073,8 +15075,12 @@ function coinsFromParts(score, correct, wrong, marks, timeTaken, accOverride, qs
      engagement coins are UNCHANGED. */
   var f = marks / 25;
   var scoreC = Math.max(0, Math.round((+score || 0) / marks * 100 * f * 10) / 10); /* v103: max 100f */
-  var att = (+correct || 0) + (+wrong || 0);
-  var accPct = (accOverride != null && !isNaN(+accOverride)) ? +accOverride : (att > 0 ? (+correct || 0) / att * 100 : 0);
+  /* v117: COIN accuracy = correct / TOTAL questions (marks), NOT correct /
+     attempted. Display accuracy (result screen, leaderboard acc field) still
+     uses correct / attempted — accOverride is kept for signature
+     compatibility but no longer drives coin maths. Before this, a 1-question
+     attempt (1/1 = 100% display accuracy) earned full 25f accuracy coins. */
+  var accPct = marks > 0 ? (+correct || 0) / marks * 100 : 0;
   var accC = 0;
   if (accPct > 30) accC = Math.min(25 * f, Math.round((accPct - 30) / 70 * 250 * f) / 10); /* v103: max 25f */
   var timeC = coinsTimeCoins(correct, wrong, marks, timeTaken, accPct, qs, testId);
