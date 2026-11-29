@@ -1006,5 +1006,20 @@
   },
   "fixedSummary": "Modern 2 Q8 image removed as reporter asked (hata do)",
   "sent": false
+ },
+ {
+  "responseId": "ACYDBNidSS-HSzuh2O2o78GJsoCVSJezGUsL1VJb0kYAm7W065MAY1u4zq_5yT_fLTUyAUQ",
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: GA – Polity • Polity 3 • Q17 (GA Test Q17) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1795940940733,
+  "data": {
+   "chapter": "GA – Polity",
+   "test": "Polity 3",
+   "qnum": "Q17 (GA Test Q17)"
+  },
+  "fixedSummary": "Polity 3 Q17 image replaced with reporter-supplied OCI card photo (rep-ga-polity-3-q17.jpg)",
+  "sent": false
  }
 ]
