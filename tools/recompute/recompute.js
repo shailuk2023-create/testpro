@@ -122,16 +122,19 @@ function coinsTimeCoins(correct, wrong, marks, timeTaken, accPct, qs, testId){
    v103 LENGTH SCALING: factor f = marks/25 (25-question test = 1).
    score coins = max(0, round(score/marks*100*f*10)/10) (max 100f).
    accuracy coins: acc <= 30% -> 0, acc = 100% -> 25f, between ->
-   min(25f, round((acc-30)/70*250*f)/10). accPct is the attempt's accuracy
-   field when present, else correct/(correct+wrong)*100. Time coins max
+   min(25f, round((acc-30)/70*250*f)/10). accPct (v117) is the COIN accuracy = correct/total*100, NOT the attempt's display accuracy field. Time coins max
    25f (cap = marks). Total max 150f. */
 function coinsFromParts(score, correct, wrong, marks, timeTaken, accOverride, qs, testId){
   marks = +marks || 0;
   if (!marks) return {score: 0, accuracy: 0, time: 0, total: 0};
   var scaleF = marks / 25;
   var scoreC = Math.max(0, r1((+score || 0) / marks * 100 * scaleF)); /* v103: max 100f */
-  var att = (+correct || 0) + (+wrong || 0);
-  var accPct = (accOverride != null && !isNaN(+accOverride)) ? +accOverride : (att > 0 ? (+correct || 0) / att * 100 : 0);
+  /* v117: COIN accuracy = correct / TOTAL questions (marks), NOT correct /
+     attempted. Display accuracy (result screen, leaderboard acc field) still
+     uses correct / attempted — accOverride is kept for signature
+     compatibility but no longer drives coin maths. Before this, a 1-question
+     attempt (1/1 = 100% display accuracy) earned full 25f accuracy coins. */
+  var accPct = marks > 0 ? (+correct || 0) / marks * 100 : 0;
   var accC = 0;
   if (accPct > ACCURACY_FLOOR) accC = Math.min(MAX_ACCURACY * scaleF, Math.round((accPct - ACCURACY_FLOOR) / 70 * 250 * scaleF) / 10); /* v103: max 25f — NOTE: round the 250-scale value to an integer FIRST, then /10 (NOT a 1-decimal round of the 250-scale value) */
   var timeC = coinsTimeCoins(correct, wrong, marks, timeTaken, accPct, qs, testId);
