@@ -108,7 +108,7 @@ var PRECACHE = [
    'index.html' and 'v107' for 'manifest.json' — see header comment). */
 var PRECACHE_REV = {
   'index.html': 'v110',
-  'manifest.json': 'v107',
+  'manifest.json': 'v117',
   'icon-192.png': 'f6ba28916a1c',
   'icon-512.png': '5755abd73ea3',
   'images/ui-001.webp': 'c3d41dbadbea',
