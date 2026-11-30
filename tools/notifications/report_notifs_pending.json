@@ -1036,5 +1036,20 @@
   "responseId": "ACYDBNgbxzvnVtgLMY-TvCvFd_Hy-dmsibnux6SqY5cAbsgTTq_l6zKy2-dL1e7S-56hJEE",
   "fixedSummary": "February Test 3 Q59 image replaced: National Diet Building photo -> reporter-supplied Sanae Takaichi photo (images/rep-ca-feb2026-test3-q9.jpg)",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: CA – July 2026 • July Test 6 • Q143 (CA Test Q18) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796039439975,
+  "data": {
+   "chapter": "CA – July 2026",
+   "test": "July Test 6",
+   "qnum": "Q143 (CA Test Q18)"
+  },
+  "responseId": "ACYDBNiWX6eJQbT36PCbXw-GyL4da2dKrWm6pL6iXSKpJ5WLwXC6r9fG7oKv56iVG-iQyqk",
+  "fixedSummary": "CA July Test 6 Q143 image replaced with reporter's ThePrint image (Modi–Parmelin, AI Summit) as images/rep-ca-jul2026-q143.png",
+  "sent": false
  }
 ]
