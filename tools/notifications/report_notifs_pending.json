@@ -1021,5 +1021,20 @@
   },
   "fixedSummary": "Polity 3 Q17 image replaced with reporter-supplied OCI card photo (rep-ga-polity-3-q17.jpg)",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: CA – February 2026 • February Test 3 • Q59 (CA Test Q9) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796015899824,
+  "data": {
+   "chapter": "CA – February 2026",
+   "test": "February Test 3",
+   "qnum": "Q59 (CA Test Q9)"
+  },
+  "responseId": "ACYDBNgbxzvnVtgLMY-TvCvFd_Hy-dmsibnux6SqY5cAbsgTTq_l6zKy2-dL1e7S-56hJEE",
+  "fixedSummary": "February Test 3 Q59 image replaced: National Diet Building photo -> reporter-supplied Sanae Takaichi photo (images/rep-ca-feb2026-test3-q9.jpg)",
+  "sent": false
  }
 ]
