@@ -1051,5 +1051,35 @@
   "responseId": "ACYDBNiWX6eJQbT36PCbXw-GyL4da2dKrWm6pL6iXSKpJ5WLwXC6r9fG7oKv56iVG-iQyqk",
   "fixedSummary": "CA July Test 6 Q143 image replaced with reporter's ThePrint image (Modi–Parmelin, AI Summit) as images/rep-ca-jul2026-q143.png",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: CA – July 2026 • July Test 6 • Q144 (CA Test Q19) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796040169986,
+  "data": {
+   "chapter": "CA – July 2026",
+   "test": "July Test 6",
+   "qnum": "Q144 (CA Test Q19)"
+  },
+  "responseId": "ACYDBNgKYZRiWnlCqT5--nyvKS722mnWg1DuEaET6Nf6Xi1_qcvSwTfceOgkkUFzTkEJY0I",
+  "fixedSummary": "CA July Test 6 Q144 image replaced with reporter-supplied Victoria University image (images/rep-ca-jul2026-q144.jpg)",
+  "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: CA – July 2026 • July Test 6 • Q145 (CA Test Q20) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796040169986,
+  "data": {
+   "chapter": "CA – July 2026",
+   "test": "July Test 6",
+   "qnum": "Q145 (CA Test Q20)"
+  },
+  "responseId": "ACYDBNi5nhscZivIbVRe5YBw2IUgMVs2-OgwM6GJ6Mw3RTu8RE-RV-qTT7Hrn7ftiEvYsE4",
+  "fixedSummary": "CA July Test 6 Q145 image replaced with reporter-supplied Miyawaki Ahmedabad Guinness image (images/rep-ca-jul2026-q145.jpg)",
+  "sent": false
  }
 ]
