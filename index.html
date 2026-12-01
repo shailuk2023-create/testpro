@@ -6049,7 +6049,6 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
         <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg></span>Notifications</h3>
         <div style="display:flex;align-items:center;gap:10px"><button class="fb-email-btn" id="setPushBtn" type="button" style="flex:1">Enable system notifications</button><label class="sm-push-toggle" id="setPushToggleWrap" for="setPushToggle"><input type="checkbox" id="setPushToggle" aria-label="System notifications on/off"><span class="sm-push-track"><span class="sm-push-knob"></span></span></label></div>
         <p class="set-acct-status" id="setPushStatus">Topper, streak aur report fix ki khabar phone par bhi pao — button dabakar on karo.</p>
-        <div class="rg-adm-mini"><div class="rg-adm-t"><b>Push status</b><span id="ntfDiagRow">Check ho raha hai…</span></div><button class="rg-adm-btn ghost" id="ntfDiagBtn" type="button">Check karo</button></div>
       </section>
 
     </div>
@@ -13324,56 +13323,22 @@ function ntfPushSetLabels(st){
 async function ntfRefreshPushBtns(){
   if (!ntfPushSupported()){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications unavailable', btnDisabled: true, status: 'Is browser me system notifications supported nahi hai.', dim: true, toggle: false, toggleDisabled: true});
-    try { ntfDiagRefresh('unsupported', false); } catch (e) {}
     return;
   }
   var perm = 'default';
   try { perm = Notification.permission || 'default'; } catch (e) {}
   if (perm === 'denied'){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications blocked', btnDisabled: false, status: 'Blocked hai — ek baar manually Allow karna hoga: Chrome me address bar ke lock icon > Site settings > Notifications > Allow (phone: Settings > Apps > TESTPRO/Chrome > Notifications ON), phir wapas aakar toggle dabao.', dim: false, toggle: false, toggleDisabled: false});
-    try { ntfDiagRefresh('denied', false); } catch (e) {}
     return;
   }
   var hasSub = false;
   try { hasSub = await ntfPushHasSub(); } catch (e) { hasSub = false; }
   if (perm === 'granted' && hasSub){
     ntfPushSetLabels({nav: 'System notifications', btn: 'System notifications', btnDisabled: false, status: 'System notifications ON hain — topper, streak aur report fix ki khabar phone par bhi milegi.', dim: false, toggle: true, toggleDisabled: false});
-    try { ntfDiagRefresh(perm, true); } catch (e) {}
     return;
   }
   ntfPushSetLabels({nav: 'System notifications', btn: 'Enable system notifications', btnDisabled: false, status: (perm === 'granted') ? 'Permission mil gayi hai — button dabakar subscribe karo.' : 'Topper, streak aur report fix ki khabar phone par bhi pao — button dabakar on karo.', dim: false, toggle: false, toggleDisabled: false});
-  try { ntfDiagRefresh(perm, hasSub); } catch (e) {}
 }
-/* v117 push-status diagnostic: Settings > Notifications me compact row —
-   permission / browser subscription / Firestore doc, teeno dikhata hai.
-   Toggle sirf browser subscription se ON dikhta tha, jabki server doc
-   missing ho sakta tha (24 Nov Clear Data ke baad wahi hua). Doc check
-   read-only hai (getDoc push_subscriptions/{deviceId}); fail hone par
-   'check nahi ho paya' dikhata hai, kabhi toggle state nahi badalta. */
-async function ntfDiagRefresh(perm, hasSub){
-  var row = document.getElementById('ntfDiagRow');
-  if (!row) return;
-  try { if (typeof perm !== 'string') perm = (typeof Notification !== 'undefined' && Notification.permission) || 'default'; } catch (e) { perm = 'default'; }
-  if (typeof hasSub !== 'boolean'){ try { hasSub = await ntfPushHasSub(); } catch (e) { hasSub = false; } }
-  var docSaved = null; /* null = check nahi ho paya */
-  try {
-    var fb = window.__fb;
-    if (fb && fb.db && typeof fsMod === 'function' && typeof withTimeout === 'function'){
-      var m = await withTimeout(fsMod(), 10000);
-      if (m && typeof m.getDoc === 'function' && typeof m.doc === 'function'){
-        var snap = await withTimeout(m.getDoc(m.doc(fb.db, 'push_subscriptions', ntfDeviceId())), 10000);
-        docSaved = !!(snap && snap.exists && snap.exists());
-      }
-    }
-  } catch (e) { docSaved = null; }
-  var txt = 'Permission: ' + ((perm === 'granted') ? 'granted' : perm) + ' · Browser: ' + (hasSub ? 'haan' : 'nahi') + ' · Server: ' + (docSaved === null ? 'check nahi ho paya' : (docSaved ? 'saved' : 'NOT saved'));
-  if (hasSub && docSaved === false){
-    txt += ' — Push ON dikh raha hai par server par save nahi hua — toggle OFF karke phir ON karo.';
-  }
-  row.textContent = txt;
-  row.style.color = (hasSub && docSaved === false) ? '#b45309' : '';
-}
-window.ntfDiagRefresh = ntfDiagRefresh;
 /* Unsubscribe this device from system push + remove its Firestore doc.
    Returns true ONLY when both steps succeed: (1) the browser subscription
    is actually unsubscribed (or none existed), and (2) the
@@ -13490,8 +13455,6 @@ async function ntfPushBtnTap(ev){
         t.addEventListener('change', ntfPushToggleChange);
       }
     });
-    var dg = document.getElementById('ntfDiagBtn');
-    if (dg) dg.addEventListener('click', function(){ try { ntfDiagRefresh(); } catch (e) {} });
     var pr = ntfRefreshPushBtns();
     if (pr && pr.catch) pr.catch(function(){});
   } catch (e) {}
@@ -14209,13 +14172,14 @@ function renderOverall(){
   return h;
 }
 /* fr-rw: fresh series-card category-toppers markup (data logic unchanged). */
+/* v118b: a hidden series topper keeps the name (topper exception); the value is masked. */
 function seriesCatsHTML(key){
   var t = seriesCatToppers(key);
   if (!t || (!t.score && !t.accuracy && !t.time)) return '';
   var h = '<div class="fr-rw-sc-cats">';
-  if (t.score) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">SCORE</span><span class="fr-rw-sc-nm">' + esc(t.score.e.name) + '</span><span class="fr-rw-sc-vl">' + r1(t.score.val).toFixed(1) + '%</span></div>';
-  if (t.accuracy) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">ACCURACY</span><span class="fr-rw-sc-nm">' + esc(t.accuracy.e.name) + '</span><span class="fr-rw-sc-vl">' + r1(t.accuracy.val).toFixed(1) + '%</span></div>';
-  if (t.time) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">FASTEST</span><span class="fr-rw-sc-nm">' + esc(t.time.e.name) + '</span><span class="fr-rw-sc-vl">' + r1(t.time.val).toFixed(1) + 's</span></div>';
+  if (t.score) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">SCORE</span><span class="fr-rw-sc-nm">' + esc(t.score.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.score.e.hm && !isMe(t.score.e) ? '\u2014' : r1(t.score.val).toFixed(1) + '%</span></div>');
+  if (t.accuracy) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">ACCURACY</span><span class="fr-rw-sc-nm">' + esc(t.accuracy.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.accuracy.e.hm && !isMe(t.accuracy.e) ? '\u2014' : r1(t.accuracy.val).toFixed(1) + '%</span></div>');
+  if (t.time) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">FASTEST</span><span class="fr-rw-sc-nm">' + esc(t.time.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.time.e.hm && !isMe(t.time.e) ? '\u2014' : r1(t.time.val).toFixed(1) + 's</span></div>');
   return h + '</div>';
 }
 /* fr-rw: fresh series-card markup (data logic unchanged: topper + own
@@ -14243,16 +14207,28 @@ function renderSeriesTab(){
 function renderSeriesDetail(key){
   var title = key === 'ca' ? 'Current Affairs' : (key === 'ga' ? 'General Awareness' : 'Math Super 1000+');
   var rows = [];
-  LB.list.forEach(function(e){ var st = seriesStats(e, key); if (!st) return; rows.push({e: e, s: st}); });
+  LB.list.forEach(function(e){ var st = seriesStats(e, key); if (!st) return; rows.push({e: e, s: st, hidden: !!e.hm, me: isMe(e)}); });
   rows.sort(function(a, b){ return (b.s.avgScore - a.s.avgScore) || (b.s.n - a.s.n) || a.e.name.localeCompare(b.e.name); });
+  /* v118b: hidden users (not the viewer) are excluded from the series rank
+     list; the hidden topper still appears by name, with values masked. */
+  var topper = rows[0] || null;
+  var vis = rows.filter(function(x){ return x.me || !x.hidden; });
+  var show = vis.slice();
+  if (topper && topper.hidden && !topper.me) show.unshift(topper);
   var h = '<div class="fr-rw-detail"><div class="fr-rw-detail-h"><button type="button" class="fr-rw-detail-back" data-lb-back>\u2190 Back</button><div><b>' + title + '</b><small>' + rows.length + ' players \u00b7 ranked by avg score</small></div></div>';
   if (!rows.length){
     h += '<div class="lb-empty"><b>No one has attempted a test in this series yet</b><p>Attempt a test and become the first topper.</p></div>';
+  } else if (!show.length){
+    h += '<div class="lb-empty"><b>No visible players in this series yet</b><p>Players in this series have hidden their marks.</p></div>';
   } else {
     h += '<div class="fr-rw-dtbl-wrap"><table class="fr-rw-dtbl"><thead><tr><th>#</th><th>Player</th><th>Avg score</th><th>Avg accuracy</th><th>Avg time</th></tr></thead><tbody>';
-    rows.forEach(function(x, i){
+    show.forEach(function(x, i){
       var e = x.e, st = x.s;
-      h += '<tr class="' + (isMe(e) ? 'fr-rw-me' : '') + '" style="--i:' + Math.min(i, 5) + '"><td><span class="fr-rw-drk">' + (i + 1) + '</span></td><td><span class="fr-rw-dpl">' + avImg(e, 32) + '<b>' + esc(e.name) + '</b>' + (isMe(e) ? ' <span class="fr-rw-you">You</span>' : '') + '</span></td><td>' + r1(st.avgScore).toFixed(1) + '%</td><td>' + r1(st.avgAcc).toFixed(1) + '%</td><td>' + r1(st.avgSecs).toFixed(1) + 's</td></tr>';
+      var masked = !!(x.hidden && !x.me);
+      var vScore = masked ? '\u2014' : r1(st.avgScore).toFixed(1) + '%';
+      var vAcc = masked ? '\u2014' : r1(st.avgAcc).toFixed(1) + '%';
+      var vTime = masked ? '\u2014' : r1(st.avgSecs).toFixed(1) + 's';
+      h += '<tr class="' + (isMe(e) ? 'fr-rw-me' : '') + '" style="--i:' + Math.min(i, 5) + '"><td><span class="fr-rw-drk">' + (i + 1) + '</span></td><td><span class="fr-rw-dpl">' + avImg(e, 32) + '<b>' + esc(e.name) + '</b>' + (isMe(e) ? ' <span class="fr-rw-you">You</span>' : '') + '</span></td><td>' + vScore + '</td><td>' + vAcc + '</td><td>' + vTime + '</td></tr>';
     });
     h += '</tbody></table></div>';
   }
