@@ -60,7 +60,7 @@
  */
 'use strict';
 
-var CACHE = 'testpro-v117';
+var CACHE = 'testpro-v118';
 
 /* Full precache URL list (37 entries). Revisions live in
    precache-list.json and are mirrored in PRECACHE_REV below. */
