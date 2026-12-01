@@ -6035,6 +6035,12 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
         </label>
       </section>
       <section class="card set-card">
+        <h3><span class="set-ic ic-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-2.9 3.9M6.6 6.6A16.6 16.6 0 0 0 2 12s3 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>Privacy</h3>
+        <label class="set-row"><span class="set-row-t"><b>Hide your marks</b><small>ON karne par aapke marks aur details dusro ko test analysis me nahi dikhenge — aapko sab kuch dikhta rahega.</small></span>
+          <span class="switch"><input type="checkbox" id="setHideMarksToggle"><span class="slider"></span></span>
+        </label>
+      </section>
+      <section class="card set-card">
         <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>Avatar</h3>
         <div class="av-grid" id="avatarGrid"></div>
       </section>
@@ -7773,7 +7779,7 @@ var state = {
   sqSolOpen: false
 };
 
-var APP_VERSION = 117; /* must match version.txt - bump on every release */
+var APP_VERSION = 118; /* must match version.txt - bump on every release */
 var VIDEO_INLINE_TEST = true; /* v21 TESTING: inline video player - true = video app ke andar hi chalega, false = YouTube khulega (purana behavior). Feature pasand na aaye to false kar do ya v21-video wala block hata do. */
 var _viewAt = {0:'list'};   /* routeDepth -> view name (mirrors the browser history stack) */
 /* ================= v68-I — restore state after refresh =================
@@ -7955,6 +7961,7 @@ function setView(name){
   _viewAt[state.routeDepth] = name;
   window.scrollTo(0, 0);
   if (_anaMap){ try { anaEnter(); } catch(e){} }
+  if (name === 'list'){ try { ntfScheduleFirstPrompt(); } catch(e){} }
 }
 function appBack(fallback){
   if (state.routeDepth > 0){
@@ -9695,6 +9702,27 @@ function toggleDark(){
   storeSet(store);
   applyTheme();
 }
+/* v118: Hide your marks — privacy toggle. Mirrors toggleDark (v114 D1):
+   the flag lives in store.profile.hideMarks so it rides the existing
+   profile push/pull/listener machinery (survives Clear Data + login,
+   same on every device). The leaderboard doc carries it as `hm` (see
+   myEntry / lbPublish / cleanEntry) so other users' apps can mask this
+   user's marks in analysis views. The checkbox itself is the source of
+   truth — no Save button needed. */
+function hideMarksToggleChange(ev){
+  var tg = (ev && ev.target) || document.getElementById('setHideMarksToggle');
+  if (!tg) return;
+  var on = !!tg.checked;
+  var store = storeGet();
+  if (!store.profile) store.profile = {name: 'Student', exam: 'RRB NTPC', target: 91};
+  store.profile.hideMarks = on;
+  if (window.__fb && window.__fb.user) touchProfileLocal(store);
+  storeSet(store);
+  /* Force a leaderboard republish NOW so other users' apps learn the
+     flag at once (myEntry carries hm, so the publish sig changes). */
+  try { if (typeof lbPublish === 'function'){ var _p = lbPublish(true); if (_p && _p.catch) _p.catch(function(){}); } } catch(e){}
+  try { if (typeof toast === 'function') toast(on ? 'Marks hidden — ab dusro ko aapke marks test analysis me nahi dikhenge.' : 'Marks visible — ab dusre aapke marks test analysis me dekh sakte hain.'); } catch(e){}
+}
 /* v114 (D2): language is a persisted setting — every in-memory switch also
    writes store.lang + the profile mirror (so it survives reload AND Clear
    Data + login via the profile push/pull machinery). storeSet's pushSoon
@@ -9828,6 +9856,7 @@ function openSettings(){
   $('setTarget').value = (p.target != null ? p.target : 91);
   $('setLang').value = state.lang || 'hi';
   var dt = $('setDarkToggle'); if (dt) dt.checked = !!store.dark;
+  var hmt = $('setHideMarksToggle'); if (hmt) hmt.checked = !!(store.profile && store.profile.hideMarks);
   try { if (window.rgRefreshAdmin) window.rgRefreshAdmin(); } catch(e){}
   showView('settings');
 }
@@ -9860,6 +9889,7 @@ async function saveSettings(){
   /* v114 (D1-D3): keep the synced mirrors across the wholesale rebuild. */
   if (store.profile && store.profile.dark !== undefined) _np.dark = store.profile.dark;
   if (store.profile && store.profile.topperCelebrated) _np.topperCelebrated = store.profile.topperCelebrated;
+  if (store.profile && store.profile.hideMarks) _np.hideMarks = true;
   /* v114 (D2): language persists — into the store + profile BEFORE storeSet. */
   _np.lang = $('setLang').value || 'hi';
   store.lang = _np.lang;
@@ -9899,6 +9929,7 @@ async function saveSettings(){
 (function wireV2(){
   var dt = $('darkToggle'); if (dt) dt.addEventListener('click', toggleDark);
   var sdt = $('setDarkToggle'); if (sdt) sdt.addEventListener('change', toggleDark);
+  var hmt2 = $('setHideMarksToggle'); if (hmt2) hmt2.addEventListener('change', hideMarksToggleChange);
   var ss = $('setSaveBtn'); if (ss) ss.addEventListener('click', saveSettings);
   var sb = $('setBackBtn'); if (sb) sb.addEventListener('click', function(){ appBack('list'); });
   var sbt = $('setBackTop'); if (sbt) sbt.addEventListener('click', function(){ appBack('list'); });
@@ -9938,6 +9969,7 @@ function anaLbTestScores(tid){
   var out = [];
   list.forEach(function(en){
     if (!en || !en.t) return;
+    if (en.hm) return; /* v118: hidden users stay out of the analysis graphs */
     var r = en.t[tid];
     if (!Array.isArray(r) || r.length < 4) return;
     var marks = anaNum(r[3], 0); if (marks <= 0) return;
@@ -10316,13 +10348,13 @@ function anaScores(t){
       var r = e.t[t.id];
       if (!r) return;
       if (String(e.uid) === String(meUid)) return; /* me added below, viewed attempt */
-      rows.push({uid: e.uid, name: e.name || 'Student', avatar: e.avatar, score: +r[0] || 0, correct: +r[1] || 0, wrong: +r[2] || 0, marks: +r[3] || 0, time: +r[4] || 0, me: false});
+      rows.push({uid: e.uid, name: e.name || 'Student', avatar: e.avatar, score: +r[0] || 0, correct: +r[1] || 0, wrong: +r[2] || 0, marks: +r[3] || 0, time: +r[4] || 0, me: false, hidden: !!e.hm});
     });
   }
   var st = state.lastResult || {score: 0, correct: 0, wrong: 0, attempted: 0, skipped: 0, accuracy: 0};
   var meName = 'You', meAv = null;
   try { var meE = window.myEntry ? window.myEntry() : null; if (meE){ if (meE.name) meName = meE.name; meAv = meE.avatar; } } catch(e){}
-  rows.push({uid: meUid || 'me', name: meName, avatar: meAv, score: +st.score || 0, correct: +st.correct || 0, wrong: +st.wrong || 0, marks: t.marks, time: state.timeTaken || 0, me: true});
+  rows.push({uid: meUid || 'me', name: meName, avatar: meAv, score: +st.score || 0, correct: +st.correct || 0, wrong: +st.wrong || 0, marks: t.marks, time: state.timeTaken || 0, me: true, hidden: false});
   rows.sort(function(a, b){ return (b.score - a.score) || (a.time - b.time) || String(a.name).localeCompare(String(b.name)); });
   return {rows: rows, fromCache: fromCache, live: !!(!fromCache && entries)};
 }
@@ -10358,13 +10390,21 @@ function frAnaRow(r, rank, delay){
   var badge;
   if (rank <= 3) badge = frAnaMedal(rank);
   else badge = '<span class="fr-ana-pill' + ((rank === 4 || r.me) ? ' fr-ana-pill-teal' : ' fr-ana-pill-grey') + '">' + rank + '</span>';
+  /* v118: hidden users (not the viewer) show no numbers in analysis —
+     name/avatar stay, marks + stats read "Hidden". */
+  var masked = !!(r.hidden && !r.me);
+  var statsHTML = masked ? '<span>Hidden</span>' : '<span>' + r.correct + ' <span class="fr-ana-ok">\u2713</span></span> \u00b7 <span>' + r.wrong + ' <span class="fr-ana-bad">\u2717</span></span> \u00b7 <span>' + fmtMMSS(r.time) + '</span>';
+  var scoreHTML = masked ? '<b>\u2014</b><small>Hidden</small>' : '<b>' + r.score.toFixed(2) + '</b><small> / ' + (r.marks || '') + '</small>';
   return '<div class="' + cls + '" style="animation-delay:' + delay + 'ms"><span class="fr-ana-badge-slot">' + badge + '</span>' + frAnaAv(r) +
     '<div class="fr-ana-mid"><div class="fr-ana-name">' + esc(r.name) + (r.me ? ' <span class="fr-ana-you">You</span>' : '') + '</div>' +
-    '<div class="fr-ana-stats"><span>' + r.correct + ' <span class="fr-ana-ok">\u2713</span></span> \u00b7 <span>' + r.wrong + ' <span class="fr-ana-bad">\u2717</span></span> \u00b7 <span>' + fmtMMSS(r.time) + '</span></div></div>' +
-    '<div class="fr-ana-score"><b>' + r.score.toFixed(2) + '</b><small> / ' + (r.marks || '') + '</small></div></div>';
+    '<div class="fr-ana-stats">' + statsHTML + '</div></div>' +
+    '<div class="fr-ana-score">' + scoreHTML + '</div></div>';
 }
 function anaRankersHTML(rows, me){
-  var top = rows.slice(0, 5);
+  /* v118: hidden users are excluded from the Top Rankers list (except the
+     viewer themself, whose own row always stays visible); the next
+     non-hidden users fill the list back to 5. */
+  var top = rows.filter(function(r){ return r.me || !r.hidden; }).slice(0, 5);
   var h = '<div class="fr-ana-title"><span class="fr-ana-bar"></span><h3>Top Rankers</h3></div>';
   top.forEach(function(r, i){ h += frAnaRow(r, i + 1, 50 + i * 100); });
   var myRank = anaRankOf(me.score, rows);
@@ -10436,9 +10476,12 @@ function anaRender(){
   if (!me) return;
   var myRank = anaRankOf(me.score, rows);
   var pct = total < 2 ? null : Math.round((total - myRank) / total * 1000) / 10;
+  /* v118: the displayed average uses visible rows only (non-hidden + me),
+     so a hidden user's score can never be recovered from the average. */
+  var visRows = rows.filter(function(r){ return r.me || !r.hidden; });
   var sum = 0;
-  rows.forEach(function(r){ sum += r.score; });
-  var avg = total ? sum / total : 0;
+  visRows.forEach(function(r){ sum += r.score; });
+  var avg = visRows.length ? sum / visRows.length : 0;
   $('anaStats').innerHTML =
     anaStatCard(ANA_IC.rank, 't-rose', myRank + ' / ' + total, 'Rank') +
     anaStatCard(ANA_IC.score, 't-violet', st.score.toFixed(2) + ' / ' + marks, 'Score') +
@@ -10448,6 +10491,12 @@ function anaRender(){
   var gap = '', gapCls = 'fr-gp-first';
   if (total < 2) { gapCls = 'fr-gp-first'; gap = '<b>You are the first to attempt this test!</b><p>Rank and percentile will appear once other students attempt it.</p>'; }
   else if (topper.me) { gapCls = 'fr-gp-win'; gap = '<b>You are the topper of this test!</b><p>Your score ' + me.score.toFixed(2) + ' is the highest among ' + total + ' takers. Average score is ' + avg.toFixed(2) + '.</p>'; }
+  else if (topper.hidden) {
+    /* v118: hidden topper — the name stays (topper exception), but the
+       score gap is hidden (it would reveal the topper's marks). */
+    gapCls = 'fr-gp-mid';
+    gap = '<b>Topper: ' + esc(topper.name) + '</b><p>Topper ne apne marks hide kiye hain \u00b7 Average: ' + avg.toFixed(2) + ' \u00b7 ' + total + ' takers.</p>';
+  }
   else {
     var diff = Math.round((topper.score - me.score) * 100) / 100;
     gapCls = (diff <= 2 || diff <= marks * 0.10) ? 'fr-gp-mid' : 'fr-gp-sad';
@@ -13176,6 +13225,53 @@ async function ntfEnablePush(){
   if (perm !== 'granted') return {ok: false, reason: 'not-granted'};
   return ntfEnsurePushSubscription(ntfFbUid());
 }
+/* v118: FIRST-RUN notification permission prompt — ONE time only.
+   When the app opens on Home and Notification.permission is still
+   'default', the system prompt appears on its own so the user can turn
+   notifications ON directly. Rules:
+   - Once ever: tracked by a localStorage flag (per device). Existing
+     users get it too the first time they open Home after this update
+     (flag-based first run, NOT install-time).
+   - Only when permission === 'default': granted/denied never auto-prompt;
+     denied keeps the existing Settings-guidance behaviour.
+   - Only on the home view ('list') — never on login, tests or other tabs.
+   - Reuses ntfEnablePush() — no duplicate permission logic. The flag is
+     set BEFORE prompting, so an Allow OR a dismiss/deny never re-prompts.
+   - If permission is already granted but the subscription save failed
+     (e.g. Firebase not ready yet), the login/auth hook silently
+     re-subscribes via ntfEnsurePushSubscription — nothing is lost. */
+var NTF_FIRST_PROMPT_KEY = 'tp_notif_first_prompt_done';
+var _ntfFirstPromptTimer = null;
+function ntfFirstPromptDone(){
+  try { return localStorage.getItem(NTF_FIRST_PROMPT_KEY) === '1'; } catch (e) { return false; }
+}
+function ntfMarkFirstPromptDone(){
+  try { localStorage.setItem(NTF_FIRST_PROMPT_KEY, '1'); } catch (e) {}
+}
+function ntfMaybeFirstPrompt(){
+  try {
+    if (ntfFirstPromptDone()) return false;
+    if (!ntfPushSupported()) return false;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'default') return false;
+    if (!window.state || state.view !== 'list') return false;
+    ntfMarkFirstPromptDone();
+    var p = ntfEnablePush();
+    if (p && typeof p.then === 'function'){
+      p.then(function(res){
+        try { if (typeof ntfRefreshPushBtns === 'function'){ var r = ntfRefreshPushBtns(); if (r && r.catch) r.catch(function(){}); } } catch (e) {}
+        try { if (res && res.ok && typeof toast === 'function') toast('System notifications ON ho gayi!'); } catch (e) {}
+      }, function(){});
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function ntfScheduleFirstPrompt(){
+  if (_ntfFirstPromptTimer) return;
+  _ntfFirstPromptTimer = setTimeout(function(){
+    _ntfFirstPromptTimer = null;
+    try { ntfMaybeFirstPrompt(); } catch (e) {}
+  }, 2500);
+}
 /* ---- System-notification enable buttons (sidebar bottom + slide-in menu + Settings) ----
    One shared state helper for #navPush / #smPush / #setPushBtn. Uses
    Notification.permission + a live pushManager.getSubscription() check.
@@ -13548,12 +13644,12 @@ function myEntry(){
      hota hai. (B31b pin: avg exactly 100 -> unchanged.) */
   var avg = r1(tn ? sumPct / tn : 0);
   var vol = Math.min(100, q / totalPool() * 100);
-  return {uid: myUid(), name: myName(), avatar: myAvatarId(), q: q, att: att, tn: tn, avg: avg, rating: r1(0.6 * avg + 0.4 * vol), coins: (window.CoinSystem ? window.CoinSystem.total() : 0), acc: r1(tn ? sumAcc / tn : 0), t: t};
+  return {uid: myUid(), name: myName(), avatar: myAvatarId(), q: q, att: att, tn: tn, avg: avg, rating: r1(0.6 * avg + 0.4 * vol), coins: (window.CoinSystem ? window.CoinSystem.total() : 0), acc: r1(tn ? sumAcc / tn : 0), t: t, hm: (s.profile && s.profile.hideMarks) ? 1 : 0};
 }
 function cleanEntry(x, uid){
   if (!x || typeof x !== 'object') return null;
   var e = {uid: uid || x.uid, name: String(x.name || 'Student').slice(0, 24), avatar: avValid(x.avatar) ? x.avatar : avFromName(x.name, uid || x.uid),
-    q: +x.q || 0, att: +x.att || 0, tn: +x.tn || 0, avg: +x.avg || 0, rating: +x.rating || 0, coins: (x.coins == null ? undefined : (+x.coins || 0)), acc: (x.acc == null ? undefined : (+x.acc || 0)), t: (x.t && typeof x.t === 'object') ? x.t : {}};
+    q: +x.q || 0, att: +x.att || 0, tn: +x.tn || 0, avg: +x.avg || 0, rating: +x.rating || 0, coins: (x.coins == null ? undefined : (+x.coins || 0)), acc: (x.acc == null ? undefined : (+x.acc || 0)), t: (x.t && typeof x.t === 'object') ? x.t : {}, hm: x.hm ? 1 : 0};
   return e.tn > 0 ? e : null;
 }
 async function lbPublish(force){
@@ -13569,7 +13665,7 @@ async function lbPublish(force){
   if (sig === LB.lastSig) return true;
   try {
     var m = await withTimeout(fsMod(), 10000);
-    var data = {name: e.name, avatar: e.avatar, q: e.q, att: e.att, tn: e.tn, avg: e.avg, rating: e.rating, coins: e.coins, acc: e.acc, t: e.t, u: Date.now()};
+    var data = {name: e.name, avatar: e.avatar, q: e.q, att: e.att, tn: e.tn, avg: e.avg, rating: e.rating, coins: e.coins, acc: e.acc, t: e.t, hm: e.hm ? 1 : 0, u: Date.now()};
     await withTimeout(m.setDoc(m.doc(fb.db, 'leaderboard', fb.user.uid), data), 10000);
     LB.lastSig = sig; LB.pubErr = '';
     return true;
@@ -14371,6 +14467,11 @@ window.lbUseLocalMe = lbUseLocalMe; window.lbSaveCache = lbSaveCache;
 window.r2 = r2;
 
 window.openLeaderboard = openLeaderboard;
+/* v118: export the first-run prompt entry points (setView in another
+   script block calls ntfScheduleFirstPrompt) + cleanEntry for debugging. */
+window.ntfMaybeFirstPrompt = ntfMaybeFirstPrompt;
+window.ntfScheduleFirstPrompt = ntfScheduleFirstPrompt;
+window.cleanEntry = cleanEntry;
 })();
 </script>
 <script id="tp-notif">
@@ -16835,7 +16936,7 @@ async function pullAndMerge(){
        profile — never inside it, or the JSON diff would always differ. */
     var prevShadowSaved = (shadow && shadow.saved) ? shadow.saved.slice() : [];
     var _sp = null;
-    if (cloudProfile){ _sp = {name: cloudProfile.name, exam: cloudProfile.exam, target: cloudProfile.target}; if (cloudProfile.avatar) _sp.avatar = cloudProfile.avatar; if (cloudProfile.dark !== undefined) _sp.dark = cloudProfile.dark; if (cloudProfile.lang) _sp.lang = cloudProfile.lang; if (cloudProfile.topperCelebrated) _sp.topperCelebrated = cloudProfile.topperCelebrated; }
+    if (cloudProfile){ _sp = {name: cloudProfile.name, exam: cloudProfile.exam, target: cloudProfile.target}; if (cloudProfile.avatar) _sp.avatar = cloudProfile.avatar; if (cloudProfile.dark !== undefined) _sp.dark = cloudProfile.dark; if (cloudProfile.lang) _sp.lang = cloudProfile.lang; if (cloudProfile.topperCelebrated) _sp.topperCelebrated = cloudProfile.topperCelebrated; if (cloudProfile.hideMarks !== undefined) _sp.hideMarks = !!cloudProfile.hideMarks; }
     shadow = {attempts: cloudAttempts, saved: cloudSaved.slice(), profile: _sp,
               profileUpdatedAt: (cloudProfile && cloudProfile.updatedAt) || 0};
     Object.keys(cloudAttempts).forEach(function(id){
@@ -16897,6 +16998,9 @@ async function pullAndMerge(){
       else if (_oldProf.lang){ store.profile.lang = _oldProf.lang; store.lang = _oldProf.lang; }
       if (cloudProfile.topperCelebrated){ store.profile.topperCelebrated = cloudProfile.topperCelebrated; store.topperCelebrated = cloudProfile.topperCelebrated; }
       else if (_oldProf.topperCelebrated){ store.profile.topperCelebrated = _oldProf.topperCelebrated; store.topperCelebrated = _oldProf.topperCelebrated; }
+      /* v118: Hide your marks mirror (same pattern as dark above). */
+      if (cloudProfile.hideMarks !== undefined){ store.profile.hideMarks = !!cloudProfile.hideMarks; }
+      else if (_oldProf.hideMarks !== undefined) store.profile.hideMarks = _oldProf.hideMarks;
       if (!store._fbMeta) store._fbMeta = {};
       store._fbMeta.profileUpdatedAt = cloudProfile.updatedAt;
       changed = true;
@@ -17046,6 +17150,9 @@ function applyCloudProfileSnap(snap){
     else if (_oldProf2.lang){ store.profile.lang = _oldProf2.lang; store.lang = _oldProf2.lang; }
     if (cp.topperCelebrated){ store.profile.topperCelebrated = cp.topperCelebrated; store.topperCelebrated = cp.topperCelebrated; }
     else if (_oldProf2.topperCelebrated){ store.profile.topperCelebrated = _oldProf2.topperCelebrated; store.topperCelebrated = _oldProf2.topperCelebrated; }
+    /* v118: Hide your marks mirror (same pattern as dark above). */
+    if (cp.hideMarks !== undefined){ store.profile.hideMarks = !!cp.hideMarks; }
+    else if (_oldProf2.hideMarks !== undefined) store.profile.hideMarks = _oldProf2.hideMarks;
     if (!store._fbMeta) store._fbMeta = {};
     store._fbMeta.profileUpdatedAt = cp.updatedAt;
     if (shadow){
@@ -17054,6 +17161,7 @@ function applyCloudProfileSnap(snap){
       if (cp.dark !== undefined) _sp2.dark = cp.dark;
       if (cp.lang) _sp2.lang = cp.lang;
       if (cp.topperCelebrated) _sp2.topperCelebrated = cp.topperCelebrated;
+      if (cp.hideMarks !== undefined) _sp2.hideMarks = !!cp.hideMarks;
       shadow.profile = _sp2; shadow.profileUpdatedAt = cp.updatedAt || 0;
     }
     saveLocal(store);
