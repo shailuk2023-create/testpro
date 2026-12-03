@@ -3184,6 +3184,7 @@ html:not([data-theme="dark"]) .qa-btn{color:#0f172a!important}
 #view-list .series-card .fc-bar{background:linear-gradient(90deg,#0EA5A5,#0d9488)}
 #view-list [data-ca-series] .fc-bar{background:linear-gradient(90deg,#FFB020,#FF7A59)}
 #view-list [data-ga-series] .fc-bar{background:linear-gradient(90deg,#22C55E,#12B5A5)}
+#view-list [data-series="top100"] .fc-bar,#view-list [data-top100-series] .fc-bar{background:linear-gradient(90deg,#8b5cf6,#5b21b6)}
 /* ---- cards, topbar, quick actions ---- */
 #view-list .panel{border-radius:24px}
 #view-list .resume-card{border-radius:20px}
@@ -20712,7 +20713,7 @@ var SP=[
  {n:'Marigold',e:'🏵️',leaf:0x55c243,lw:.7,ll:.9,ls:.9,ft:'pom',fc:[0xff9800,0xffb300,0xff6f00],core:0xe65100,fn:5,fs:.62,st:.05,stem:0x4e8f3a,hs:.8,bend:.45,lean:0,tilt:.4},
  {n:'Exotic Bonsai',e:'🌳',leaf:0x44b84d,lw:.6,ll:.6,ls:.7,ft:'blossom',fc:[0xffffff,0xffe0ec],core:0xffe066,fn:5,fs:.4,st:.12,stem:0x5a3e2b,hs:.7,bend:.3,lean:.9,tilt:.3}
 ];
-var spIdx = function(s){ return Math.floor(Date.parse(s)/864e5)%SP.length; };
+var spIdx = function(s){ var _d=Date.parse(s); if(!isFinite(_d)) return 0; return Math.floor(_d/864e5)%SP.length; };
 
 /* ============ STATE ============ */
 var S={target:6,today:0,date:'',streak:0,exam:'RRB NTPC Graduate',exams:JSON.parse(JSON.stringify(EXAMS)),history:[],layout:{},trees:[],treeLayout:{},counted:{date:'',ids:[]},revSeen:{},plan:null,setupDone:false,examCustom:{},introSeen:false,updatedAt:0};
@@ -20731,11 +20732,12 @@ if(!S.updatedAt) S.updatedAt=0;
    one the pull rebuilt from Firebase). Runs before the first save() so a
    stale local S can never overwrite the synced copy. */
 try{ var _st0=storeGet(); if(_st0&&_st0.roadmap) rgRestoreRoadmap(_st0); }catch(e){}
+sync();
 try{ rgFetchExamDates(); }catch(e){} /* non-blocking config read; silent fallback to baked-in dates */
 function derived(){ var prog=clamp(S.today/S.target);
   return {prog:prog,ex:clamp((S.today-S.target)/S.target),health:1}; } /* health hata diya gaya — ped hamesha healthy; payload shape ke liye health:1 constant */
 function saveKey(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
-  var st=Object.assign({},S,derived(),{species:SP[spIdx(S.date)].n}); delete st.history; delete st.layout; delete st.exams; delete st.trees; delete st.treeLayout; /* trees list plant:change payload me nahi jaati — sirf count/count summary */
+  var st=Object.assign({},S,derived(),{species:(SP[spIdx(S.date)]||SP[0]).n}); delete st.history; delete st.layout; delete st.exams; delete st.trees; delete st.treeLayout; /* trees list plant:change payload me nahi jaati — sirf count/count summary */
   try{ window.dispatchEvent(new CustomEvent('plant:change',{detail:st}));
   if(window.parent!==window) window.parent.postMessage({type:'plant:change',state:st},'*'); }catch(e){} }
 /* Every S mutation persists to the synced app store (store.roadmap) so the
@@ -20866,9 +20868,9 @@ window.rgApplyFbExams=function(x){ try{ return rgApplyFbExams(x); }catch(e){ ret
 var rgFbRetries=0; /* SDK-not-ready retries: at most 3, 5 s apart (a retry is not a refresh) */
 async function rgFetchExamDates(){
   if(rgFbFetched) return false;
-  var cached=rgReadFbCache(); if(cached) rgApplyFbExams(cached);
-  var ct=rgReadFbCacheTargets(); if(ct) rgApplyFbTargets(ct);
-  var cb=rgReadFbCacheBufferDays(); if(cb!=null) rgApplyFbBufferDays(cb);
+  try{ var cached=rgReadFbCache(); if(cached) rgApplyFbExams(cached); }catch(e){}
+  try{ var ct=rgReadFbCacheTargets(); if(ct) rgApplyFbTargets(ct); }catch(e){}
+  try{ var cb=rgReadFbCacheBufferDays(); if(cb!=null) rgApplyFbBufferDays(cb); }catch(e){}
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false) return false;
     var _fb=window.__fb; if(!_fb||!_fb.db){ if(rgFbRetries<3){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(e){} },5000); } return false; } /* SDK not ready yet — retry shortly; the pull hook also retries after login */
