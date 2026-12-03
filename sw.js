@@ -107,7 +107,7 @@ var PRECACHE = [
 /* url -> revision (git blob SHA, first 12 chars; 'v108' for
    'index.html' and 'v107' for 'manifest.json' — see header comment). */
 var PRECACHE_REV = {
-  'index.html': 'v120b',
+  'index.html': 'v120c',
   'manifest.json': 'v117',
   'icon-192.png': 'f6ba28916a1c',
   'icon-512.png': '5755abd73ea3',
