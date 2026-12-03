@@ -1081,5 +1081,20 @@
   "responseId": "ACYDBNi5nhscZivIbVRe5YBw2IUgMVs2-OgwM6GJ6Mw3RTu8RE-RV-qTT7Hrn7ftiEvYsE4",
   "fixedSummary": "CA July Test 6 Q145 image replaced with reporter-supplied Miyawaki Ahmedabad Guinness image (images/rep-ca-jul2026-q145.jpg)",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: GA – Static GK • Static GK 2 • Q10 (GA Test Q10) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796274199885,
+  "data": {
+   "chapter": "GA – Static GK",
+   "test": "Static GK 2",
+   "qnum": "Q10 (GA Test Q10)"
+  },
+  "responseId": "ACYDBNgDBolRdeE4ZCdUHs17u8d-id6F-IgoUaZvLEMFwR-7LgkZNp5JHw21pxYGAgb83UA",
+  "fixedSummary": "GA Static GK 2 Q10 image replaced with reporter-supplied Salman Rushdie / Midnight's Children photo (images/rep-ga-staticgk2-q10.jpg)",
+  "sent": false
  }
 ]
