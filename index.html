@@ -5179,19 +5179,27 @@ html #view-test, html #view-instructions{background-color:#ffffff!important;back
 .ga-hard-badge{display:inline-block;vertical-align:middle;margin:0 0 2px 6px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:#dc2626;border:1px solid #b91c1c;border-radius:999px;padding:2px 8px;line-height:1.5}
 [data-theme="dark"] .ga-hard-badge{color:#fff;background:#ef4444;border-color:#dc2626}
 /* v119b: NTPC GR Top 150 hero card + coverage note (series page). Purple family, same language as .ga-hard-badge/.series-card. */
-.t100-hero{position:relative;overflow:hidden;border-radius:18px;padding:18px;margin:2px 0 12px;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(124,58,237,.05) 55%,var(--surface));border:1px solid rgba(124,58,237,.38);box-shadow:var(--shadow)}
-.t100-hero-bg{position:absolute;right:8px;bottom:-20px;font-size:74px;font-weight:800;line-height:1;color:rgba(124,58,237,.12);pointer-events:none}
-.t100-hero-title{position:relative;font-size:20px;font-weight:800;color:var(--text-strong);line-height:1.25}
-.t100-hero-sub{position:relative;font-size:13.5px;color:var(--muted);margin-top:4px}
+/* v120: Top 150 hero in January .ca-month-hero language — full gradient, white text, deep shadow. */
+.t100-hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;margin:2px 0 12px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);border:1px solid rgba(91,33,182,.45);box-shadow:0 14px 30px -16px rgba(91,33,182,.55);color:#fff}
+.t100-hero-bg{position:absolute;right:8px;bottom:-20px;font-size:74px;font-weight:800;line-height:1;color:rgba(255,255,255,.14);pointer-events:none}
+.t100-hero-title{position:relative;font-size:27px;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,20,40,.25)}
+.t100-hero-sub{position:relative;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88);margin-top:8px}
 .t100-hero-stats{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.t100-hero-stat{font-size:12px;font-weight:800;color:#5b21b6;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.3);border-radius:999px;padding:5px 10px;line-height:1.4}
-[data-theme="dark"] .t100-hero-stat{color:#c4b5fd;background:rgba(124,58,237,.22);border-color:rgba(167,139,250,.4)}
-.t100-note{border-radius:16px;padding:14px 16px;margin:0 0 14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
-.t100-note-h{font-size:14.5px;font-weight:800;color:var(--text-strong);margin-bottom:6px}
-.t100-note p{font-size:13.5px;line-height:1.6;color:var(--text);margin:6px 0}
-.t100-note p b{color:var(--text-strong)}
+.t100-hero-stat{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 10px;line-height:1.4}
+@media (max-width:560px){.t100-hero{padding:22px 20px;border-radius:18px}.t100-hero-title{font-size:23px}}
+.t100-mtile{background:linear-gradient(135deg,#5b21b6,#8b5cf6);font-size:16px}
+/* v120: coverage note in January style language — soft purple wash, accent heading, highlighted stat numbers. */
+.t100-note{border-radius:16px;padding:16px 16px 14px;margin:0 0 14px;background:linear-gradient(180deg,rgba(124,58,237,.08),var(--surface) 62%);border:1px solid rgba(124,58,237,.32);box-shadow:var(--shadow)}
+.t100-note-h{font-size:15px;font-weight:800;color:var(--text-strong);margin-bottom:8px;padding-left:10px;border-left:3px solid #7c3aed}
+.t100-note p{font-size:13.5px;line-height:1.65;color:var(--text);margin:8px 0}
+.t100-note p b{color:#5b21b6;background:rgba(124,58,237,.12);border-radius:6px;padding:0 5px}
+[data-theme="dark"] .t100-note p b{color:#ddd6fe;background:rgba(139,92,246,.22)}
 .t100-moto{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(124,58,237,.05));border:1px solid rgba(124,58,237,.3);font-size:13.5px;font-weight:800;color:#5b21b6;line-height:1.5}
 [data-theme="dark"] .t100-moto{color:#c4b5fd}
+/* v120: January .ca-mtile language on the Top 150 home card (purple gradient tile + ring) + NEW badge pinned top-right on home card + hero. */
+.series-card[data-series="top100"] .sc-ico,.series-card[data-top100-series] .sc-ico{background:linear-gradient(135deg,#8b5cf6,#5b21b6)!important;box-shadow:0 10px 20px -8px rgba(91,33,182,.55)}
+.series-card[data-series="top100"] .sc-ico::after,.series-card[data-top100-series] .sc-ico::after{border-color:rgba(139,92,246,.65)}
+.series-card[data-series="top100"] .ga-new-badge,.series-card[data-top100-series] .ga-new-badge,.t100-hero .ga-new-badge{position:absolute;top:10px;right:10px;z-index:2}
 </style>
 <style id="roadmap-garden">
 /* AI Roadmap & Study Garden v2 - app tokens, line icons, modern motion */
@@ -5876,8 +5884,8 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
               </div>
               <svg class="i sc-chev" aria-hidden="true"><use href="#i-chev-r"/></svg>
             </div>
-            <div class="series-card" data-series="top100" role="button" tabindex="0" aria-label="Open NTPC GR Top 150 test series">
-              <div class="sc-ico"><img class="rd-png" src="images/ui-003.webp" alt="" aria-hidden="true"></div>
+            <div class="series-card" data-series="top100" role="button" tabindex="0" aria-label="Open NTPC GR Top 150 test series"><span class="ga-new-badge" id="spTop100NewBadge" style="display:none">NEW</span>
+              <div class="ca-mtile t100-mtile" aria-hidden="true">150</div>
               <div class="fc-body">
                 <div class="fc-title">NTPC GR Top 150</div>
                 <div class="fc-sub" id="spTop100Sub">5 Tests • 150 Questions</div>
@@ -5973,6 +5981,7 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
         <section class="adm-panel on" data-p="exam">
           <header><h3>Exam dates</h3><p>Official notice aate hi dates badlo — sab users ke Roadmap me dikhengi.</p></header>
           <div id="rgAdminRows"></div>
+          <div class="rg-adm-mini"><div class="rg-adm-t"><b>Buffer days</b><span>Exam se kitne din pehle sab tests khatam karne hain (0–30)</span></div><input class="rg-adm-in rg-adm-num" id="rgAdmBufDays" type="number" min="0" max="30" step="1" value="10" aria-label="Buffer days"></div>
           <div class="adm-actions"><button class="rg-adm-btn" id="rgAdminSaveBtn" type="button">Save exam dates</button></div>
           <p class="rg-adm-status" id="rgAdminStatus"></p>
         </section>
@@ -7354,7 +7363,7 @@ function renderTOP100SeriesCard(){
   var tot = top100Totals();
   var badge = top100NewBadgeVisible() ? '<span class="ga-new-badge" aria-hidden="true">NEW</span>' : '';
   var html = '<div class="series-card anim" style="--d:.24s" role="button" tabindex="0" data-top100-series aria-label="Open NTPC GR Top 150 test series">' + badge +
-    '<div class="sc-ico"><img class="rd-png" src="images/ui-003.webp" alt="" aria-hidden="true"></div>' +
+    '<div class="ca-mtile t100-mtile" aria-hidden="true">150</div>' +
     '<div class="fc-body">' +
     '<div class="fc-title">NTPC GR Top 150</div>' +
     '<div class="fc-sub">' + tot.tests + ' Tests • ' + tot.totalQ + ' Questions</div>' +
@@ -7485,9 +7494,7 @@ function renderTOP100Page(){
   if (state.top100View === 'list'){
     var tot = top100Totals();
     var html = '<div class="ca-page anim">' +
-      '<div class="ca-page-top"><button class="ca-back" type="button" data-top100-back="home">\u2190 Home</button>' +
-      '<div><div class="ca-page-title">NTPC GR Top 150</div>' +
-      '<div class="ca-page-sub">' + tot.tests + ' Tests • ' + tot.totalQ + ' Questions</div></div></div>' +
+      '<div class="ca-page-top"><button class="ca-back" type="button" data-top100-back="home">\u2190 Home</button></div>' +
       '<div class="t100-hero anim">' +
       (top100NewBadgeVisible() ? '<span class="ga-new-badge" aria-hidden="true">NEW</span>' : '') +
       '<div class="t100-hero-bg" aria-hidden="true">150</div>' +
@@ -7981,7 +7988,7 @@ var state = {
   sqSolOpen: false
 };
 
-var APP_VERSION = 119; /* must match version.txt - bump on every release */
+var APP_VERSION = 120; /* must match version.txt - bump on every release */
 var VIDEO_INLINE_TEST = true; /* v21 TESTING: inline video player - true = video app ke andar hi chalega, false = YouTube khulega (purana behavior). Feature pasand na aaye to false kar do ya v21-video wala block hata do. */
 var _viewAt = {0:'list'};   /* routeDepth -> view name (mirrors the browser history stack) */
 /* ================= v68-I — restore state after refresh =================
@@ -14567,6 +14574,7 @@ function syncSeriesPicker(){
   st.style.display = show ? 'none' : '';
   fillSeriesToppers();
   var nb = $('spGaNewBadge'); if (nb) nb.style.display = gaNewBadgeVisible() ? '' : 'none';
+  var nb2 = $('spTop100NewBadge'); if (nb2) nb2.style.display = top100NewBadgeVisible() ? '' : 'none';
   if (!show) return;
   var store = storeGet(), att = 0;
   TESTS.forEach(function(t){ var rec = store.tests[t.id]; if (rec && rec.attempts > 0) att++; });
@@ -20691,6 +20699,7 @@ var rgFbExams=null; /* last known Firebase exam dates {name:{date,official,note,
 var rgFbFetched=false; /* true once a fetch was actually attempted with a live db (at most once per launch) */
 var RG_TARGETS_DEFAULT={ga:80,ca:75,maths:85}; /* per-series target % defaults (v14) — owner Admin se badle ja sakte hain */
 var rgTargets={ga:80,ca:75,maths:85}; /* live targets: Firebase meta/exam_dates.targets se, warna defaults */
+var rgBufferDays=10; /* live buffer (din): Firebase meta/exam_dates.bufferDays se, warna default 10 */
 /* Prototype defaults — the app has NO exam-date store, so the garden owns it. */
 var EXAMS={'RRB NTPC Graduate':{date:'2026-12-28',official:false},'RRB NTPC UG':{date:'2027-01-20',official:false},'RRB Group D':{date:'2027-02-15',official:false},'RRB ALP':{date:'2027-02-25',official:false}};
 var EXAM_ORDER=['RRB NTPC Graduate','RRB NTPC UG','RRB Group D','RRB ALP'];
@@ -20810,6 +20819,16 @@ function rgApplyFbTargets(raw){
   rgTargets={ga:(norm.ga||RG_TARGETS_DEFAULT.ga),ca:(norm.ca||RG_TARGETS_DEFAULT.ca),maths:(norm.maths||RG_TARGETS_DEFAULT.maths)};
   return true;
 }
+function rgNormFbBufferDays(raw){
+  var v=Number(raw); if(!isFinite(v)) return null;
+  v=Math.round(v); if(v<0||v>30) return null; return v;
+}
+function rgApplyFbBufferDays(raw){
+  var v=rgNormFbBufferDays(raw); if(v==null) return false;
+  if(v===rgBufferDays) return false;
+  rgBufferDays=v; S.plan=null; save(); ui(); return true;
+}
+window.__rgGetBufferDays=function(){ try{ return rgBufferDays; }catch(e){ return 10; } };
 function rgGetTarget(series){
   if(series==='ga') return rgTargets.ga||RG_TARGETS_DEFAULT.ga;
   if(series==='ca') return rgTargets.ca||RG_TARGETS_DEFAULT.ca;
@@ -20819,7 +20838,8 @@ window.rgGetTarget=function(s){ try{ return rgGetTarget(s); }catch(e){ return 85
 window.__rgGetTargets=function(){ try{ return JSON.parse(JSON.stringify(rgTargets)); }catch(e){ return {ga:80,ca:75,maths:85}; } };
 function rgReadFbCache(){ try{ var raw=localStorage.getItem(RG_FB_CACHE_KEY); if(!raw) return null; var c=JSON.parse(raw); return (c&&c.exams)?rgNormFbExams(c.exams):null; }catch(e){ return null; } }
 function rgReadFbCacheTargets(){ try{ var raw=localStorage.getItem(RG_FB_CACHE_KEY); if(!raw) return null; var c=JSON.parse(raw); return (c&&c.targets)?rgNormFbTargets(c.targets):null; }catch(e){ return null; } }
-function rgWriteFbCache(exams){ try{ localStorage.setItem(RG_FB_CACHE_KEY,JSON.stringify({fetchedAt:Date.now(),exams:exams,targets:rgTargets})); }catch(e){} }
+function rgReadFbCacheBufferDays(){ try{ var raw=localStorage.getItem(RG_FB_CACHE_KEY); if(!raw) return null; var c=JSON.parse(raw); return (c&&c.bufferDays!=null)?rgNormFbBufferDays(c.bufferDays):null; }catch(e){ return null; } }
+function rgWriteFbCache(exams){ try{ localStorage.setItem(RG_FB_CACHE_KEY,JSON.stringify({fetchedAt:Date.now(),exams:exams,targets:rgTargets,bufferDays:rgBufferDays})); }catch(e){} }
 /* Apply a Firebase config map. A user's own manually-picked date (examCustom)
    is never auto-overwritten — the Firebase official date is offered in the
    setup modal instead (one tap to apply). Everything else adopts. */
@@ -20848,6 +20868,7 @@ async function rgFetchExamDates(){
   if(rgFbFetched) return false;
   var cached=rgReadFbCache(); if(cached) rgApplyFbExams(cached);
   var ct=rgReadFbCacheTargets(); if(ct) rgApplyFbTargets(ct);
+  var cb=rgReadFbCacheBufferDays(); if(cb!=null) rgApplyFbBufferDays(cb);
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false) return false;
     var _fb=window.__fb; if(!_fb||!_fb.db){ if(rgFbRetries<3){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(e){} },5000); } return false; } /* SDK not ready yet — retry shortly; the pull hook also retries after login */
@@ -20860,6 +20881,7 @@ async function rgFetchExamDates(){
     var data=snap.data()||{};
     var norm=rgNormFbExams(data.exams||data);
     rgApplyFbTargets(data.targets);
+    rgApplyFbBufferDays(data.bufferDays);
     if(!Object.keys(norm).length) return false;
     rgWriteFbCache(norm); rgApplyFbExams(norm); return true;
   }catch(e){ return false; }
@@ -20901,6 +20923,7 @@ function rgRefreshAdmin(){
   if(tg.ga) tg.ga.value=rgTargets.ga||RG_TARGETS_DEFAULT.ga;
   if(tg.ca) tg.ca.value=rgTargets.ca||RG_TARGETS_DEFAULT.ca;
   if(tg.maths) tg.maths.value=rgTargets.maths||RG_TARGETS_DEFAULT.maths;
+  var bd=$('rgAdmBufDays'); if(bd&&document.activeElement!==bd) bd.value=rgBufferDays;
 }
 function rgBindAdminOnce(){
   var bind=function(id,fn){ var el=$(id); if(el&&!el.getAttribute('data-bound')){ el.setAttribute('data-bound','1'); el.addEventListener('click',fn); } };
@@ -20931,6 +20954,9 @@ async function rgSaveExamDatesAdmin(){
   var setSt=function(t,ok){ if(!st) return; st.textContent=t; st.className='rg-adm-status '+(ok?'ok':'err'); };
   if(!rgIsOwner()){ setSt('Sirf owner exam dates badal sakta hai.',false); return false; }
   var doc={exams:{},updatedAt:Date.now()};
+  var _bdEl=$('rgAdmBufDays'),_bd=_bdEl?Number(_bdEl.value):NaN;
+  if(!isFinite(_bd)||Math.round(_bd)!==_bd||_bd<0||_bd>30){ setSt('Buffer days 0 se 30 ke beech me poora number likho.',false); return false; }
+  doc.bufferDays=Math.round(_bd);
   for(var i=0;i<EXAM_ORDER.length;i++){
     var n=EXAM_ORDER[i],di=$('rgAdmDate'+i),oi=$('rgAdmOff'+i);
     var d=di?di.value:'';
@@ -20943,10 +20969,10 @@ async function rgSaveExamDatesAdmin(){
     if(typeof fsMod!=='function'||typeof withTimeout!=='function') throw new Error('no firestore');
     var m=await withTimeout(fsMod(),10000);
     await withTimeout(m.setDoc(m.doc(_fb.db,'meta','exam_dates'),doc,{merge:true}),10000);
-    rgFbExams=rgNormFbExams(doc.exams); rgWriteFbCache(rgFbExams);
+    rgFbExams=rgNormFbExams(doc.exams); rgBufferDays=doc.bufferDays; rgWriteFbCache(rgFbExams);
     EXAM_ORDER.forEach(function(n){ S.exams[n]={date:doc.exams[n].date,official:doc.exams[n].official,note:doc.exams[n].note,updatedAt:doc.exams[n].updatedAt}; if(S.examCustom) delete S.examCustom[n]; });
     S.plan=null; save(); ui();
-    setSt('Exam dates save ho gayi — sab users ke Roadmap me update ho jayegi.',true);
+    setSt('Exam dates aur '+doc.bufferDays+' din ka buffer save ho gaya — sab users ke Roadmap me update ho jayega.',true);
     return true;
   }catch(e){ setSt('Save nahi hua — internet check karke dobara try karo.',false); return false; }
 }
@@ -21068,7 +21094,7 @@ window.rgLoadReportsAdmin=function(){ return rgLoadReportsAdmin(); };
 /* ============ TESTS-VIEW SUGGESTION STRIP ============ */
 /* COUNTING RULE (user, 27 Nov 11:07 IST; target dynamic since 27 Nov 14:33):
    the daily target is ANY N distinct tests (N = rgComputeTarget se — exam
-   date + remaining tests se, 10-day buffer; fixed 6 nahi) — one series or
+   date + remaining tests se, bufferDays-day buffer (Admin se, default 10); fixed 6 nahi) — one series or
    mixed, the suggestion mix never restricts counting.
    Target progress = distinct tests today (rgTodayIds, any series/origin);
    N/N = target complete, plant full bloom. The strip only SHOWS the
@@ -21224,7 +21250,7 @@ var table=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.18,48),new THREE.Me
 table.position.y=-.09; table.receiveShadow=true; world.add(table);
 var potMat=new THREE.MeshStandardMaterial({color:0xc2673a,roughness:.75});
 var soilMat=new THREE.MeshStandardMaterial({color:0x3b2616,roughness:1});
-var heroPotGroup=new THREE.Group(); world.add(heroPotGroup); /* gamle dynamic hain — rebuildHero banata hai: max(1, us din ke ped) */
+var heroPotGroup=new THREE.Group(); world.add(heroPotGroup); /* gamle dynamic hain — rebuildHero banata hai: max(1, aaj ka integer target, us din ke ped) */
 /* Ek gamla banata hai (pot + rim + soil), scale s par. Geometry per rebuild banti hai; dispose agle rebuild par hota hai (material shared hai — dispose nahi karte). */
 function rgBuildHeroPot(s){
   var g=new THREE.Group();
@@ -21274,11 +21300,12 @@ function rgHeroPotLayout(n){
     var bl=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshStandardMaterial({color:fl[i%5],roughness:.6})); bl.position.set(Math.cos(a)*r,.2,Math.sin(a)*r); world.add(bl); }
   var pond=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.05,28),new THREE.MeshStandardMaterial({color:0x4db6e8,roughness:.2,metalness:.2})); pond.position.set(3.9,-.15,1.6); world.add(pond);
 })();
-/* ============ HERO — TREES ONLY, MULTI-POT (v116, no bump) ============
+/* ============ HERO — TREES ONLY, MULTI-POT (v116, no bump; v120 pots = max(1, target, ped)) ============
    Purana growth-stage chhota ped (makePlant) hero se hata diya gaya — hero me
    ab sirf GardenTrees ped dikhte hain: chune hue din ke SAARE ped, har ped
-   apne gamle me (gamle = max(1, us din ke ped)). 0 tests par KOI preview
-   tree nahi — sirf EK KHAALI GAMLA. S.history DATA INTACT hai — sirf
+   apne gamle me (aaj: gamle = max(1, aaj ka integer target, us din ke ped);
+   pichhle din: max(1, us din ke ped)). 0 tests + target>0 par KOI preview
+   tree nahi — sirf TARGET jitne KHAALI GAMLE. S.history DATA INTACT hai — sirf
    rendering se hata hai (garden me bhi). */
 var HERO_TREE_SCALE=.62;
 var heroTree=null,heroTrees=[],heroTreeKey='',heroTreeH=2,heroIsPreview=false,heroPop=0,rgHeroDay=null,heroHalfW=2.7,heroHalfD=1.2; /* heroTree = taaza ped ka alias (compat); heroTrees = saare ped [{g,base}] */
@@ -21288,11 +21315,30 @@ function rgHeroDayList(){ var by=rgTreesByDay(),t=todayStr(),days=Object.keys(by
 function rgHeroDayLabel(d){ var t=todayStr(); if(d===t) return 'Aaj'; if(d===addDays(t,-1)) return 'Kal'; try{ return new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}); }catch(e){ return d; } }
 function rgHeroSel(){
   var t=todayStr(),by=rgTreesByDay(),d=rgHeroDay||t;
-  /* default HAMESHA aaj: 0 tests par khaali gamla (empty-pot rule) — pichhle din ka ped khud se nahi dikhna chahiye; past days day-strip se dekhe jate hain */
+  /* default HAMESHA aaj: 0 tests par target jitne khaali gamle (v120; pehle sirf 1 khaali gamla tha) — pichhle din ka ped khud se nahi dikhna chahiye; past days day-strip se dekhe jate hain */
   var list=by[d]||[];
   return {d:d,list:list,latest:list[0]||null};
 }
-function rgHeroKeyFor(sel){ return sel.d+'|'+sel.list.map(function(tr){ return tr.testId; }).join(','); } /* khaali din -> 'd|' (stable, preview nahi) */
+function rgHeroKeyFor(sel){ return sel.d+'|'+rgHeroPotCount(sel)+'|'+sel.list.map(function(tr){ return tr.testId; }).join(','); } /* khaali din -> 'd|1|' (stable, preview nahi); pots badle to rebuild ho */
+/* Hero pots (v120, Feature B): subah se hi aaj ke integer target jitne gamle.
+   Target source = S.plan.target (target line wala integer, din ke liye fixed);
+   S.target NAHI (API.setTarget use Math.max(1,..) se clamp karta hai — completed
+   case me kabhi 0 nahi hota). S.plan na ho to din-cache ke saath compute karo —
+   rebuildHero har frame chalta hai, isliye rgBuildPlaylist() har frame NAHI. */
+var _heroTgCache={date:'',n:1};
+function rgHeroTargetPots(){
+  var t=todayStr();
+  if(S.plan&&S.plan.date===t&&S.plan.exam===S.exam&&typeof S.plan.target==='number'&&S.plan.avg!=null) return S.plan.target;
+  if(_heroTgCache.date===t) return _heroTgCache.n;
+  var rem=0; try{ rem=rgBuildPlaylist().remaining; }catch(e){}
+  var n=1; try{ n=rgComputeTarget(rem).today; }catch(e){ n=(typeof S.target==='number'&&S.target>0)?S.target:1; }
+  _heroTgCache={date:t,n:n}; return n;
+}
+function rgHeroPotCount(sel){
+  var n=sel.list.length;
+  if(sel.d!==todayStr()) return Math.max(1,n); /* pichhla din: sirf us din ke ped, target nahi */
+  return Math.max(1,rgHeroTargetPots(),n);
+}
 var _heroMetaSig='';
 function rgRenderHeroMeta(sel){
   var sig=sel.d+'|'+sel.list.length+'|'+(sel.latest?sel.latest.testId:'preview');
@@ -21318,7 +21364,7 @@ function rebuildHero(){
   heroTrees.forEach(function(ht){ try{ GardenTrees.disposeTree(ht.g); }catch(e){} world.remove(ht.g); });
   heroTrees=[]; heroTree=null;
   rgDisposeHeroPots();
-  var layout=rgHeroPotLayout(sel.list.length);
+  var layout=rgHeroPotLayout(rgHeroPotCount(sel));
   layout.forEach(function(L){ var pg=rgBuildHeroPot(L.s); pg.position.set(L.x,0,L.z); pg.rotation.y=L.rot||0; heroPotGroup.add(pg); });
   heroHalfW=2.7; heroHalfD=1.2;
   layout.forEach(function(L){ heroHalfW=Math.max(heroHalfW,Math.abs(L.x)+.75*L.s+.7); heroHalfD=Math.max(heroHalfD,Math.abs(L.z)+.75*L.s+.5); });
@@ -21972,9 +22018,9 @@ function rgExamFromProfile(){
 }
 /* ============ DYNAMIC DAILY TARGET (user, 27 Nov 14:33 IST) ============
    Fixed 6 hata diya — roz ka target exam date + bache tests se compute
-   hota hai, taaki tests exam se 10 din pehle khatam ho jayein:
+   hota hai, taaki tests exam se bufferDays din pehle khatam ho jayein (Admin se badal sakta hai, default 10):
      daysLeft = selected exam tak bache din (aaj se)
-     effDays  = daysLeft>10 ? daysLeft-10 : max(1,daysLeft)
+     effDays  = daysLeft>bufferDays ? daysLeft-bufferDays : max(1,daysLeft)
      raw      = remaining / effDays
      avg      = raw ko nearest 0.5 tak UP round (ceil(raw*2)/2)
      today    = avg integer ho to wahi; x.5 ho to date parity se alternate
@@ -21991,7 +22037,7 @@ function rgComputeTarget(remaining,daysLeftIn){
   var daysLeft=1;
   if(typeof daysLeftIn==='number'&&daysLeftIn>0) daysLeft=Math.max(1,Math.ceil(daysLeftIn));
   else { var ex=S.exams[S.exam]; if(ex) daysLeft=Math.max(1,Math.ceil((Date.parse(ex.date)-dayStart(Date.now()))/864e5)); }
-  var eff=daysLeft>10?daysLeft-10:Math.max(1,daysLeft);
+  var eff=daysLeft>rgBufferDays?daysLeft-rgBufferDays:Math.max(1,daysLeft);
   if(!(remaining>0)) return {today:0,avg:0,raw:0,remaining:0,daysLeft:daysLeft,effDays:eff};
   var raw=remaining/eff;
   var avg=Math.ceil(raw*2)/2;
@@ -22091,7 +22137,7 @@ function rgRenderRoadmap(){
   var liveCt=null; try{ liveCt=rgComputeTarget(fresh.remaining); }catch(e){}
   if(tl){ if(P.target===0) tl.innerHTML='<div class="rg-tg-done">Sab tests complete ho gaye! Ab revision aur garden par dhyaan do.</div>';
     else { var _rt=rgFmtRatio(liveCt?liveCt.raw:0),_dy=liveCt?liveCt.effDays:(P.effDays||daysLeft);
-      tl.innerHTML='<div class="rg-tg-top"><span class="rg-tg-lb">Aaj ka target</span><span class="rg-tg-n">'+P.target+'<small>tests</small></span></div><div class="rg-tg-sub">Exam se 10 din pehle sab khatam karne ke liye roz <b>'+_rt+'</b> tests chahiye</div><div class="rg-tg-chips"><span><b>'+fresh.remaining+'</b> tests baaki</span><span><b>'+_dy+'</b> din</span></div>'; } }
+      tl.innerHTML='<div class="rg-tg-top"><span class="rg-tg-lb">Aaj ka target</span><span class="rg-tg-n">'+P.target+'<small>tests</small></span></div><div class="rg-tg-sub">Exam se '+rgBufferDays+' din pehle sab khatam karne ke liye roz <b>'+_rt+'</b> tests chahiye</div><div class="rg-tg-chips"><span><b>'+fresh.remaining+'</b> tests baaki</span><span><b>'+_dy+'</b> din</span><span><b>'+rgBufferDays+'</b> din ka buffer</span></div>'; } }
   var list=$('rgPlaylist'), doneN=0, nextTest=null;
   P.items.forEach(function(it){ if(isDone(it)) doneN++; else if(!nextTest&&it.kind==='test'){ nextTest=findTestById(it.testId); } });
   /* v116: tests done OUTSIDE the roadmap (Tests tab, any series/month/
@@ -22185,7 +22231,7 @@ function suPreview(){
   var rem=0; try{ rem=rgBuildPlaylist().remaining; }catch(e){}
   var ct2=rgComputeTarget(rem,left);
   var tgTxt=ct2.avg%1===0?rgFmtRatio(ct2.raw):(rgFmtRatio(ct2.raw)+' (ek din '+Math.floor(ct2.avg)+', agle din '+Math.ceil(ct2.avg)+')');
-   pv.innerHTML='Exam me <b>'+left+' din</b> baaki hain aur <b>'+rem+' tests</b> bache hain. Exam se 10 din pehle sab khatam karne ke liye roz ka target: <b>'+tgTxt+' tests</b>'+(rem===0?' — sab tests ho gaye!':'')+'.';
+   pv.innerHTML='Exam me <b>'+left+' din</b> baaki hain aur <b>'+rem+' tests</b> bache hain. Exam se '+rgBufferDays+' din pehle sab khatam karne ke liye roz ka target: <b>'+tgTxt+' tests</b>'+(rem===0?' — sab tests ho gaye!':'')+'.';
    var _fbP=rgFbExams&&rgFbExams[suSel];
    if(_fbP&&_fbP.official&&_fbP.date&&_fbP.date!==d){ pv.innerHTML+=' Official date <b>'+rgFmtDate(_fbP.date)+'</b> hai — upar se ek tap me lagao.'; }
    else if(_fbP&&_fbP.official){ pv.innerHTML+=' Ye official date hai.'; }
