@@ -9286,10 +9286,10 @@ $('beginBtn').addEventListener('click', function(){
     out = out.replace(/\^\{([^{}]*)\}/g, function (m, p) {
       return '<sup class="mr-sup">' + p + '</sup>';
     });
-    out = out.replace(/([A-Za-z0-9\)\u00b2\u00b3])\^(\d+)/g, function (m, b, p) {
+    out = out.replace(/([A-Za-z0-9\)\u00b2\u00b3])\^(\d+(?:\.\d+)?)/g, function (m, b, p) {
       return b + '<sup class="mr-sup">' + p + '</sup>';
     });
-    out = out.replace(/([A-Za-z])\^([A-Za-z])/g, function (m, b, p) {
+    out = out.replace(/([A-Za-z\)])\^([A-Za-z])/g, function (m, b, p) {
       return b + '<sup class="mr-sup">' + p + '</sup>';
     });
 
