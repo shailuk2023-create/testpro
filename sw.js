@@ -60,7 +60,7 @@
  */
 'use strict';
 
-var CACHE = 'testpro-v118';
+var CACHE = 'testpro-v119';
 
 /* Full precache URL list (37 entries). Revisions live in
    precache-list.json and are mirrored in PRECACHE_REV below. */
@@ -107,7 +107,7 @@ var PRECACHE = [
 /* url -> revision (git blob SHA, first 12 chars; 'v108' for
    'index.html' and 'v107' for 'manifest.json' — see header comment). */
 var PRECACHE_REV = {
-  'index.html': 'v118b',
+  'index.html': 'v119',
   'manifest.json': 'v117',
   'icon-192.png': 'f6ba28916a1c',
   'icon-512.png': '5755abd73ea3',
