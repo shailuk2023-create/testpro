@@ -9099,7 +9099,8 @@ function renderAttempted(){
   var series = [
     {label:'Maths', list:TESTS, map:st.tests || {}},
     {label:'Current Affairs', list:CA_TESTS, map:st.tests_ca || {}},
-    {label:'General Awareness', list:GA_TESTS, map:st.tests_ga || {}}
+    {label:'General Awareness', list:GA_TESTS, map:st.tests_ga || {}},
+    {label:'NTPC GR Top 150', list:TOP100_TESTS, map:st.tests || {}}
   ];
   series.forEach(function(s){
     s.list.forEach(function(t){
@@ -21912,14 +21913,21 @@ function rgTreeKey(tr){ return tr.d+'|'+tr.testId; }
 /* Garden me kul ped: sirf lagaye gaye trees (S.trees). Purane flower din
    (S.history) count me nahi — data intact hai, rendering/count se hata hai. */
 function rgGardenCount(){ return (S.trees||[]).length; }
+/* sabse kam lage species pehle; step 12 se naye-purane mix hote hain */
+function rgPickSpecies(list){
+  var A=GardenTrees.TREE_SPECIES,L=A.length,use={},best=null;
+  list.forEach(function(x){ use[x.sp]=(use[x.sp]||0)+1; });
+  for(var i=0;i<L;i++){ var sp=A[(i*12)%L]; if(!best||(use[sp.id]||0)<(use[best.id]||0)) best=sp; }
+  return best;
+}
 function rgPlantTree(testId,d,ts){
   if(testId==='saved-quiz') return null; /* Saved Questions quiz test nahi hai — ped nahi */
   var t=d||todayStr();
   /* ONE TEST = ONE TREE (user rule, 28 Nov 2026): ek test dobara kisi bhi din
      do to naya ped nahi — dedup sirf testId se, (din, testId) se nahi. */
   if((S.trees||[]).some(function(tr){ return tr.testId===testId; })) return null;
-  var sp=GardenTrees.pickSpecies(S.trees.length); /* deterministic rotation, period = species count */
-  var tr={sp:sp.id,d:t,testId:testId,ts:(typeof ts==='number'?ts:Date.now()),ex:S.exam};
+  var sp=rgPickSpecies(S.trees);
+  var tr={sp:sp.id,d:t,testId:testId,ts:(typeof ts==='number'?ts:Date.now()),ex:S.exam,v:2};
   S.trees.push(tr); return tr;
 }
 /* Past-days backfill: store ke SAARE attempts se har test ka PEHLA attempt
@@ -21967,6 +21975,9 @@ function rgBackfillPastTrees(){
   }
   var have={}; S.trees.forEach(function(tr){ have[tr.testId]=1; });
   var added=0;
+  /* one-time migration: purane ped ki species dobara baanto */
+  var done=S.trees.filter(function(tr){ return tr.v===2; });
+  S.trees.forEach(function(tr){ if(tr.v===2) return; tr.sp=rgPickSpecies(done).id; tr.v=2; done.push(tr); added++; });
   rgAllAttemptDays().forEach(function(c){
     if(have[c.testId]) return;
     var tr=null; try{ tr=rgPlantTree(c.testId,c.d,c.ts); }catch(e){}
