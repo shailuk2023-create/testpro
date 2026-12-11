@@ -1201,5 +1201,35 @@
   "responseId": "ACYDBNhya_VeWKVD-5lxDrb1Z4ujtk4P-4djmyWwsBD_nHipbvnDK0W9DZgWfJzce7eZUfw",
   "fixedSummary": "Solution rewritten with fast inverse-ratio method (40 x 360/480 = 30 din); answer unchanged",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: GA – Computer • Computer 1 • Q12 (GA Test Q12) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1797013580008,
+  "data": {
+   "chapter": "GA – Computer",
+   "test": "Computer 1",
+   "qnum": "Q12 (GA Test Q12)"
+  },
+  "responseId": "ACYDBNihBEi9SX_U244DVp8cbEvk0dtS8MK0WotU1YM0dfYoC0PT2zzgTQli_KItJ85hLb4",
+  "fixedSummary": "Generic CPU chip image removed from solution",
+  "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: GA – Computer • Computer 1 • Q15 (GA Test Q15) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1797013580008,
+  "data": {
+   "chapter": "GA – Computer",
+   "test": "Computer 1",
+   "qnum": "Q15 (GA Test Q15)"
+  },
+  "responseId": "ACYDBNh-Ixi4GfbN0NyM-wNIpmuKZW6-ryU2tzsDjevmY1wV4chmevWnUGItFYDOcr5pjD8",
+  "fixedSummary": "Generic CPU chip image removed from solution",
+  "sent": false
  }
 ]
