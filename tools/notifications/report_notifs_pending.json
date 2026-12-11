@@ -1186,5 +1186,20 @@
   "responseId": "ACYDBNhdCo_GBw97FuskSyzjyMnx8LzAvy02YYVgUVUyelWwvbcPAJT2G4RHNGbDhyu1zFk",
   "fixedSummary": "Reporter image applied: images/rep-ca-sep2026-test1-q22.jpg",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: Ch 102 - NTPC GR Top 150 — Test 2 • Test 2 (Part 1/1) • Q8 (Test Q8) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1796977387926,
+  "data": {
+   "chapter": "Ch 102 - NTPC GR Top 150 — Test 2",
+   "test": "Test 2 (Part 1/1)",
+   "qnum": "Q8 (Test Q8)"
+  },
+  "responseId": "ACYDBNhya_VeWKVD-5lxDrb1Z4ujtk4P-4djmyWwsBD_nHipbvnDK0W9DZgWfJzce7eZUfw",
+  "fixedSummary": "Solution rewritten with fast inverse-ratio method (40 x 360/480 = 30 din); answer unchanged",
+  "sent": false
  }
 ]
