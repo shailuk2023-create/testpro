@@ -20783,7 +20783,7 @@ var RG_TARGETS_DEFAULT={ga:80,ca:75,maths:85}; /* per-series target % defaults (
 var rgTargets={ga:80,ca:75,maths:85}; /* live targets: Firebase meta/exam_dates.targets se, warna defaults */
 var rgBufferDays=10; /* live buffer (din): Firebase meta/exam_dates.bufferDays se, warna default 10 */
 /* Prototype defaults — the app has NO exam-date store, so the garden owns it. */
-var EXAMS={'RRB NTPC Graduate':{date:'2026-12-28',official:false},'RRB NTPC UG':{date:'2027-01-20',official:false},'RRB Group D':{date:'2027-02-15',official:false},'RRB ALP':{date:'2027-02-25',official:false}};
+var EXAMS={'RRB NTPC Graduate':{date:'2026-12-23',official:false},'RRB NTPC UG':{date:'2027-01-02',official:true},'RRB Group D':{date:'2027-02-15',official:false},'RRB ALP':{date:'2027-02-25',official:false}};
 var EXAM_ORDER=['RRB NTPC Graduate','RRB NTPC UG','RRB Group D','RRB ALP'];
 var EXAM_SHORT={'RRB NTPC Graduate':'NTPC Graduate','RRB NTPC UG':'NTPC UG','RRB Group D':'Group D','RRB ALP':'ALP'};
 var SP=[
@@ -20946,7 +20946,7 @@ window.rgApplyFbExams=function(x){ try{ return rgApplyFbExams(x); }catch(e){ ret
    timeout (same pattern as meta/topper), cached in localStorage. Offline /
    missing doc / error / timeout / SDK-not-ready -> silent fallback to the
    baked-in EXAMS defaults; the UI never shows an error for a config read. */
-var rgFbRetries=0; /* SDK-not-ready retries: at most 3, 5 s apart (a retry is not a refresh) */
+var rgFbRetries=0; /* SDK-not-ready / fetch retries: at most 10, 5 s apart (a retry is not a refresh) */
 async function rgFetchExamDates(){
   if(rgFbFetched) return false;
   try{ var cached=rgReadFbCache(); if(cached) rgApplyFbExams(cached); }catch(e){}
@@ -20954,22 +20954,23 @@ async function rgFetchExamDates(){
   try{ var cb=rgReadFbCacheBufferDays(); if(cb!=null) rgApplyFbBufferDays(cb); }catch(e){}
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false) return false;
-    var _fb=window.__fb; if(!_fb||!_fb.db){ if(rgFbRetries<3){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(e){} },5000); } return false; } /* SDK not ready yet — retry shortly; the pull hook also retries after login */
+    var _fb=window.__fb; if(!_fb||!_fb.db){ if(rgFbRetries<10){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(e){} },5000); } return false; } /* SDK not ready yet — retry shortly; the pull hook also retries after login */
     if(typeof fsMod!=='function'||typeof withTimeout!=='function') return false;
-    rgFbFetched=true;
     var m=await withTimeout(fsMod(),10000);
-    if(!m||typeof m.getDoc!=='function'||typeof m.doc!=='function') return false;
+    if(!m||typeof m.getDoc!=='function'||typeof m.doc!=='function') throw new Error('sdk');
     var snap=await withTimeout(m.getDoc(m.doc(_fb.db,'meta','exam_dates')),10000);
-    if(!snap||!snap.exists||!snap.exists()) return false;
+    if(!snap||!snap.exists||!snap.exists()){ rgFbFetched=true; return false; }
     var data=snap.data()||{};
     var norm=rgNormFbExams(data.exams||data);
     rgApplyFbTargets(data.targets);
     rgApplyFbBufferDays(data.bufferDays);
-    if(!Object.keys(norm).length) return false;
+    if(!Object.keys(norm).length){ rgFbFetched=true; return false; }
+    rgFbFetched=true;
     rgWriteFbCache(norm); rgApplyFbExams(norm); return true;
-  }catch(e){ return false; }
+  }catch(e){ if(rgFbRetries<10){ rgFbRetries++; setTimeout(function(){ try{ rgFetchExamDates(); }catch(x){} },5000); } return false; }
 }
 window.rgFetchExamDates=function(){ return rgFetchExamDates(); };
+try{ window.addEventListener('online',function(){ try{ if(!rgFbFetched) rgFetchExamDates(); }catch(e){} }); }catch(e){}
 /* ---- setup modal: Firebase official-date recommendation (one tap) ---- */
 function rgSuRec(n){
   var r=$('rgSuRec'); if(!r) return;
@@ -20998,15 +20999,16 @@ function rgRefreshAdmin(){
   EXAM_ORDER.forEach(function(n,i){
     var src=(rgFbExams&&rgFbExams[n])||S.exams[n]||EXAMS[n]||{};
     var di=$('rgAdmDate'+i),oi=$('rgAdmOff'+i);
-    if(di) di.value=src.date||'';
-    if(oi) oi.checked=!!src.official;
+    /* owner ke edit ko 2-sec refresh se mat mitao: dirty/focused input chhodo */
+    if(di&&di.getAttribute('data-dirty')!=='1'&&document.activeElement!==di) di.value=src.date||'';
+    if(oi&&oi.getAttribute('data-dirty')!=='1'&&document.activeElement!==oi) oi.checked=!!src.official;
   });
   rgBindAdminOnce();
   var tg={ga:$('rgAdmTgtGa'),ca:$('rgAdmTgtCa'),maths:$('rgAdmTgtMaths')};
-  if(tg.ga) tg.ga.value=rgTargets.ga||RG_TARGETS_DEFAULT.ga;
-  if(tg.ca) tg.ca.value=rgTargets.ca||RG_TARGETS_DEFAULT.ca;
-  if(tg.maths) tg.maths.value=rgTargets.maths||RG_TARGETS_DEFAULT.maths;
-  var bd=$('rgAdmBufDays'); if(bd&&document.activeElement!==bd) bd.value=rgBufferDays;
+  if(tg.ga&&tg.ga.getAttribute('data-dirty')!=='1'&&document.activeElement!==tg.ga) tg.ga.value=rgTargets.ga||RG_TARGETS_DEFAULT.ga;
+  if(tg.ca&&tg.ca.getAttribute('data-dirty')!=='1'&&document.activeElement!==tg.ca) tg.ca.value=rgTargets.ca||RG_TARGETS_DEFAULT.ca;
+  if(tg.maths&&tg.maths.getAttribute('data-dirty')!=='1'&&document.activeElement!==tg.maths) tg.maths.value=rgTargets.maths||RG_TARGETS_DEFAULT.maths;
+  var bd=$('rgAdmBufDays'); if(bd&&bd.getAttribute('data-dirty')!=='1'&&document.activeElement!==bd) bd.value=rgBufferDays;
 }
 function rgBindAdminOnce(){
   var bind=function(id,fn){ var el=$(id); if(el&&!el.getAttribute('data-bound')){ el.setAttribute('data-bound','1'); el.addEventListener('click',fn); } };
@@ -21018,6 +21020,12 @@ function rgBindAdminOnce(){
   bind('rgAdmRepLoadBtn',function(){ rgLoadReportsAdmin(); });
   var sel=$('rgAdmCoinsSel');
   if(sel&&!sel.getAttribute('data-bound')){ sel.setAttribute('data-bound','1'); sel.addEventListener('change',function(){ var rb=$('rgAdmCoinsResetBtn'); if(rb){ rb.disabled=!sel.value; rb.textContent='Coins reset karo'; } }); }
+  /* admin inputs: edit hote hi dirty mark — 2-sec refresh inhe nahi mitayega */
+  ['rgAdmDate0','rgAdmDate1','rgAdmDate2','rgAdmDate3','rgAdmOff0','rgAdmOff1','rgAdmOff2','rgAdmOff3','rgAdmTgtGa','rgAdmTgtCa','rgAdmTgtMaths','rgAdmBufDays'].forEach(function(id){
+    var el=$(id); if(el&&!el.getAttribute('data-dirty-bound')){ el.setAttribute('data-dirty-bound','1');
+      var mark=function(){ el.setAttribute('data-dirty','1'); };
+      el.addEventListener('input',mark); el.addEventListener('change',mark); }
+  });
 }
 window.rgRefreshAdmin=function(){ try{ rgRefreshAdmin(); }catch(e){} };
 (function(){
@@ -21055,9 +21063,10 @@ async function rgSaveExamDatesAdmin(){
     rgFbExams=rgNormFbExams(doc.exams); rgBufferDays=doc.bufferDays; rgWriteFbCache(rgFbExams);
     EXAM_ORDER.forEach(function(n){ S.exams[n]={date:doc.exams[n].date,official:doc.exams[n].official,note:doc.exams[n].note,updatedAt:doc.exams[n].updatedAt}; if(S.examCustom) delete S.examCustom[n]; });
     S.plan=null; save(); ui();
+    ['rgAdmDate0','rgAdmDate1','rgAdmDate2','rgAdmDate3','rgAdmOff0','rgAdmOff1','rgAdmOff2','rgAdmOff3','rgAdmBufDays'].forEach(function(id){ var el=$(id); if(el) el.removeAttribute('data-dirty'); });
     setSt('Exam dates aur '+doc.bufferDays+' din ka buffer save ho gaya — sab users ke Roadmap me update ho jayega.',true);
     return true;
-  }catch(e){ setSt('Save nahi hua — internet check karke dobara try karo.',false); return false; }
+  }catch(e){ var code=(e&&e.code)||''; setSt(code==='permission-denied'?RG_RULE_MSG:'Save nahi hua — internet check karke dobara try karo.',false); return false; }
 }
 window.rgSaveExamDatesAdmin=function(){ return rgSaveExamDatesAdmin(); };
 /* ---- admin v117: announce / target scores / coins reset / pending reports ---- */
@@ -21093,6 +21102,7 @@ async function rgSaveTargetsAdmin(){
     var m=await withTimeout(fsMod(),10000);
     await withTimeout(m.setDoc(m.doc(fb.db,'meta','exam_dates'),{targets:{ga:ga,ca:ca,maths:ma},updatedAt:Date.now()},{merge:true}),10000);
     rgTargets={ga:ga,ca:ca,maths:ma};
+    ['rgAdmTgtGa','rgAdmTgtCa','rgAdmTgtMaths'].forEach(function(id){ var el=$(id); if(el) el.removeAttribute('data-dirty'); });
     if(rgFbExams) rgWriteFbCache(rgFbExams);
     rgAdminSetSt('rgAdmTgtStatus','Target scores save ho gaye — GA '+ga+'%, CA '+ca+'%, Maths '+ma+'%.',true);
     return true;
