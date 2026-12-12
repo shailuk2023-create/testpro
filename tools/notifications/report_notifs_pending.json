@@ -1231,5 +1231,20 @@
   "responseId": "ACYDBNh-Ixi4GfbN0NyM-wNIpmuKZW6-ryU2tzsDjevmY1wV4chmevWnUGItFYDOcr5pjD8",
   "fixedSummary": "Generic CPU chip image removed from solution",
   "sent": false
+ },
+ {
+  "type": "report",
+  "title": "Report fix ho gayi",
+  "body": "Aapki report fix ho gayi: Ch 103 - NTPC GR Top 150 — Test 3 • Test 3 (Part 1/1) • Q12 (Test Q12) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+  "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+  "createdAt": 1797100087027,
+  "data": {
+   "chapter": "Ch 103 - NTPC GR Top 150 — Test 3",
+   "test": "Test 3 (Part 1/1)",
+   "qnum": "Q12 (Test Q12)"
+  },
+  "responseId": "ACYDBNjKuk7IqJuvewIPF4_uC2Cnn7XqRxL2utVP3bllvQ4q4Y2EVTpzXwtfNXX1bk3rHUI",
+  "fixedSummary": "Top 150 Test 3 Q12 solution rewritten with fast reciprocal-approximation method (answer 65.5 unchanged)",
+  "sent": false
  }
 ]
