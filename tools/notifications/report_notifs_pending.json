@@ -1261,5 +1261,20 @@
     "responseId": "ACYDBNgMNYAWlcDpYXVrmgAk7n-NAPxhDAWLcJBG_axPGTEb9Y2PAmQCBoA0gOKi2-YPUGo",
     "fixedSummary": "Generic Seychelles beach image replaced with PIB LAMITIYE-2026 exercise photo (images/rep-ca-mar2026-test1-q15.jpg)",
     "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: GA – Modern History • Modern 4 • Q15 (GA Test Q15) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797152115537,
+    "data": {
+      "chapter": "GA – Modern History",
+      "test": "Modern 4",
+      "qnum": "Q15 (GA Test Q15)"
+    },
+    "responseId": "ACYDBNigSsELp6n0kkRtoCkqz-oV3XXuNVRJlmf0iJ1gFIxB-rVCgIsSjGbQYaLMj4khtB8",
+    "fixedSummary": "Present-day Jallianwala Bagh memorial photo replaced with 1919 Jallianwala Bagh massacre mural painting (images/rep-ga-modern-4-q15.jpg)",
+    "sent": false
   }
 ]
