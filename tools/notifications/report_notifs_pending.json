@@ -1276,5 +1276,65 @@
     "responseId": "ACYDBNigSsELp6n0kkRtoCkqz-oV3XXuNVRJlmf0iJ1gFIxB-rVCgIsSjGbQYaLMj4khtB8",
     "fixedSummary": "Present-day Jallianwala Bagh memorial photo replaced with 1919 Jallianwala Bagh massacre mural painting (images/rep-ga-modern-4-q15.jpg)",
     "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 2 • Q40 (CA Test Q15) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797155768854,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 2",
+      "qnum": "Q40 (CA Test Q15)"
+    },
+    "responseId": "ACYDBNiPiw53iiHp3XkK68vFOk7Yi0BePeWnN28vI1N9IP030avxXvh5Kvmwjjis2_HTlXE",
+    "fixedSummary": "Generic Indian Embassy Beijing photo replaced with Vikram Doraiswami appointment news image (images/rep-ca-march-2026-test2-q40.png)",
+    "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 2 • Q41 (CA Test Q16) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797155768854,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 2",
+      "qnum": "Q41 (CA Test Q16)"
+    },
+    "responseId": "ACYDBNhgWy3DNi7sBmJVa7V-myqoZBGyu9kV9A2jEaVm4x5oalUWq5N-wZ4P4j9vWJ0akIg",
+    "fixedSummary": "Generic La Moneda Palace photo replaced with Jose Antonio Kast inauguration image (images/rep-ca-march-2026-test2-q41.jpg)",
+    "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 2 • Q45 (CA Test Q20) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797155768854,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 2",
+      "qnum": "Q45 (CA Test Q20)"
+    },
+    "responseId": "ACYDBNgGKUkmb4g1ExR-U5tvYL4P2WiBur-iIcpCMsS2vCphaWbVcB4ZzsuwAycI6rY21SQ",
+    "fixedSummary": "Reporter-linked Kharg Island Persian Gulf map image applied (images/rep-ca-march-2026-test2-q45.jpg)",
+    "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 2 • Q48 (CA Test Q23) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797155768854,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 2",
+      "qnum": "Q48 (CA Test Q23)"
+    },
+    "responseId": "ACYDBNhU5C_dyOnbn5j9r4kXmJ5p_0X5zY_dYDTnfhI78wvd--godGrdBX3PPDK8a7Ii-6g",
+    "fixedSummary": "Generic Brahmaputra ferry photo replaced with PIB first river lighthouses foundation image (images/rep-ca-march-2026-test2-q48.jpg)",
+    "sent": false
   }
 ]
