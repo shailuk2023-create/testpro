@@ -14205,56 +14205,83 @@ function seriesStats(e, key){
   if (!n) return null;
   return {n: n, avgScore: scoreN ? scoreSum / scoreN : 0, avgAcc: (c + w) ? c / (c + w) * 100 : 0, avgSecs: marks ? secs / marks : 0, attempted: c + w};
 }
+/* Category Toppers fairness (15 Dec 2026, user-approved): minimum tests
+   gate + best-N average, taaki 1-2 test deke band karne wala hamesha top
+   par na rahe aur zyada tests dene wale ko fayda mile. Overall: kam se
+   kam 10 tests, ranking best 10 ke avg par. Series: kam se kam 5 tests,
+   ranking best 5 ke avg par. Koi gate pass na kare to bina gate ke
+   best-N (card khaali na dikhe). Fastest ka purana gate (acc>=40%,
+   attempted>=25) waise ka waisa. */
+function catBestN(e, key, N){
+  var scores = [], accs = [], secs = [];
+  if (e && e.t){ Object.keys(e.t).forEach(function(tid){
+    if (key){
+      var isCA = tid.indexOf('ca-') === 0, isGA = tid.indexOf('ga-') === 0, isTOP = tid.indexOf('top100-') === 0;
+      if (key === 'ca' ? !isCA : (key === 'ga' ? !isGA : (key === 'top100' ? !isTOP : (isCA || isGA || isTOP)))) return;
+    }
+    var r = e.t[tid], m = +r[3] || 0, c = +r[1] || 0, w = +r[2] || 0;
+    if (m) scores.push((+r[0] || 0) / m * 100);
+    if (c + w) accs.push(c / (c + w) * 100);
+    if (m && (+r[4] || 0)) secs.push((+r[4] || 0) / m);
+  }); }
+  var avgTop = function(a, lower){
+    if (!a.length) return null;
+    a.sort(function(x, y){ return lower ? x - y : y - x; });
+    var k = Math.min(N, a.length), sum = 0;
+    for (var i = 0; i < k; i++) sum += a[i];
+    return sum / k;
+  };
+  return {n: scores.length, score: avgTop(scores, false), acc: avgTop(accs, false), secs: avgTop(secs, true)};
+}
+function catPick(cur, e, val, n, lower){
+  if (!cur) return {e: e, val: val, n: n};
+  if (lower ? val < cur.val : val > cur.val) return {e: e, val: val, n: n};
+  if (val !== cur.val) return cur;
+  if (n !== cur.n) return n > cur.n ? {e: e, val: val, n: n} : cur;
+  return String(e.name || '').localeCompare(String(cur.e.name || '')) < 0 ? {e: e, val: val, n: n} : cur;
+}
 function overallCatToppers(list){
   var best = {score: null, accuracy: null, time: null};
   if (!list || !list.length) return best;
-  var pick = function(cur, e, val, lower){
-    if (!cur) return {e: e, val: val};
-    if (lower ? val < cur.val : val > cur.val) return {e: e, val: val};
-    if (val !== cur.val) return cur;
-    if ((e.tn || 0) !== (cur.e.tn || 0)) return (e.tn || 0) > (cur.e.tn || 0) ? {e: e, val: val} : cur;
-    return String(e.name || '').localeCompare(String(cur.e.name || '')) < 0 ? {e: e, val: val} : cur;
-  };
-  list.forEach(function(e){
-    best.score = pick(best.score, e, +e.avg || 0, false);
-    best.accuracy = pick(best.accuracy, e, entryAcc(e), false);
-    if (!(entryAcc(e) < 40 || entryAttempted(e) < 25)) best.time = pick(best.time, e, entryAvgSecs(e), true); // v65-A: Fastest gate — acc>=40% and attempted>=25
+  var rows = [];
+  list.forEach(function(e){ var b = catBestN(e, null, 10); if (b.n) rows.push({e: e, b: b}); });
+  var gated = rows.filter(function(x){ return x.b.n >= 10; });
+  (gated.length ? gated : rows).forEach(function(x){
+    if (x.b.score != null) best.score = catPick(best.score, x.e, x.b.score, x.b.n, false);
+    if (x.b.acc != null) best.accuracy = catPick(best.accuracy, x.e, x.b.acc, x.b.n, false);
+    if (x.b.secs != null && !(entryAcc(x.e) < 40 || entryAttempted(x.e) < 25)) best.time = catPick(best.time, x.e, x.b.secs, x.b.n, true);
   });
   return best;
 }
 function seriesCatToppers(key){
   var best = {score: null, accuracy: null, time: null};
-  var pick = function(cur, e, val, n, lower){
-    if (!cur) return {e: e, val: val, n: n};
-    if (lower ? val < cur.val : val > cur.val) return {e: e, val: val, n: n};
-    if (val !== cur.val) return cur;
-    if (n !== cur.n) return n > cur.n ? {e: e, val: val, n: n} : cur;
-    return String(e.name || '').localeCompare(String(cur.e.name || '')) < 0 ? {e: e, val: val, n: n} : cur;
-  };
+  var rows = [];
   (LB.list || []).forEach(function(e){
-    var s = seriesStats(e, key);
-    if (!s) return;
-    best.score = pick(best.score, e, s.avgScore, s.n, false);
-    best.accuracy = pick(best.accuracy, e, s.avgAcc, s.n, false);
-    if (!(s.avgAcc < 40 || s.attempted < 25)) best.time = pick(best.time, e, s.avgSecs, s.n, true); // v65-A: Fastest gate — acc>=40% and attempted>=25
+    var b = catBestN(e, key, 5);
+    if (!b.n) return;
+    rows.push({e: e, b: b, s: seriesStats(e, key)});
   });
-  return {score: best.score ? {e: best.score.e, val: best.score.val} : null,
-    accuracy: best.accuracy ? {e: best.accuracy.e, val: best.accuracy.val} : null,
-    time: best.time ? {e: best.time.e, val: best.time.val} : null};
+  var gated = rows.filter(function(x){ return x.b.n >= 5; });
+  (gated.length ? gated : rows).forEach(function(x){
+    if (x.b.score != null) best.score = catPick(best.score, x.e, x.b.score, x.b.n, false);
+    if (x.b.acc != null) best.accuracy = catPick(best.accuracy, x.e, x.b.acc, x.b.n, false);
+    if (x.b.secs != null && x.s && !(x.s.avgAcc < 40 || x.s.attempted < 25)) best.time = catPick(best.time, x.e, x.b.secs, x.b.n, true);
+  });
+  return best;
 }
 /* fr-rw: fresh Category Topper card markup (data logic unchanged). */
 function catTopperCardHTML(kind, top){
   if (!top) return '';
-  var meta = {score: {ic: '🏆', label: 'SCORE TOPPER', unit: 'avg score'},
-    accuracy: {ic: '🎯', label: 'ACCURACY TOPPER', unit: 'avg accuracy'},
-    time: {ic: '⚡', label: 'FASTEST', unit: 'lowest avg sec/question'}}[kind];
+  var meta = {score: {ic: '🏆', label: 'SCORE TOPPER', unit: 'best-10 avg score'},
+    accuracy: {ic: '🎯', label: 'ACCURACY TOPPER', unit: 'best-10 avg accuracy'},
+    time: {ic: '⚡', label: 'FASTEST', unit: 'best-10 avg sec/question'}}[kind];
   if (!meta) return '';
   var val = (kind === 'time') ? r1(top.val).toFixed(1) + 's' : r1(top.val).toFixed(1) + '%';
   var tone = (kind === 'accuracy') ? 'fr-rw-top-acc' : (kind === 'time' ? 'fr-rw-top-time' : 'fr-rw-top-score');
   var idx = (kind === 'accuracy') ? 1 : (kind === 'time' ? 2 : 0);
   return '<div class="fr-rw-topper ' + tone + '" style="--i:' + idx + '"><span class="fr-rw-top-ic" aria-hidden="true">' + meta.ic + '</span>' + avImg(top.e, 40, 'ring r1') +
     '<div class="fr-rw-top-tx"><small>' + meta.label + '</small><b>' + esc(top.e.name) + '</b></div>' +
-    '<div class="fr-rw-top-val"><b>' + val + '</b><small>' + meta.unit + '</small></div></div>';
+    '<div class="fr-rw-top-val"><b>' + val + '</b><small>' + meta.unit + (top.n ? ' • ' + top.n + ' tests' : '') + '</small></div></div>';
 }
 /* fr-rw: fresh Category Toppers section markup (data logic unchanged). */
 function catToppersSectionHTML(list){
@@ -14511,9 +14538,9 @@ function seriesCatsHTML(key){
   var t = seriesCatToppers(key);
   if (!t || (!t.score && !t.accuracy && !t.time)) return '';
   var h = '<div class="fr-rw-sc-cats">';
-  if (t.score) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">SCORE</span><span class="fr-rw-sc-nm">' + esc(t.score.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.score.e.hm && !isMe(t.score.e) ? '\u2014' : r1(t.score.val).toFixed(1) + '%</span></div>');
-  if (t.accuracy) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">ACCURACY</span><span class="fr-rw-sc-nm">' + esc(t.accuracy.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.accuracy.e.hm && !isMe(t.accuracy.e) ? '\u2014' : r1(t.accuracy.val).toFixed(1) + '%</span></div>');
-  if (t.time) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">FASTEST</span><span class="fr-rw-sc-nm">' + esc(t.time.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.time.e.hm && !isMe(t.time.e) ? '\u2014' : r1(t.time.val).toFixed(1) + 's</span></div>');
+  if (t.score) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">SCORE</span><span class="fr-rw-sc-nm">' + esc(t.score.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.score.e.hm && !isMe(t.score.e) ? '\u2014' : r1(t.score.val).toFixed(1) + '%') + (t.score.n ? ' · ' + t.score.n + ' tests' : '') + '</span></div>';
+  if (t.accuracy) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">ACCURACY</span><span class="fr-rw-sc-nm">' + esc(t.accuracy.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.accuracy.e.hm && !isMe(t.accuracy.e) ? '\u2014' : r1(t.accuracy.val).toFixed(1) + '%') + (t.accuracy.n ? ' · ' + t.accuracy.n + ' tests' : '') + '</span></div>';
+  if (t.time) h += '<div class="fr-rw-sc-cat"><span class="fr-rw-sc-lbl">FASTEST</span><span class="fr-rw-sc-nm">' + esc(t.time.e.name) + '</span><span class="fr-rw-sc-vl">' + (t.time.e.hm && !isMe(t.time.e) ? '\u2014' : r1(t.time.val).toFixed(1) + 's') + (t.time.n ? ' · ' + t.time.n + ' tests' : '') + '</span></div>';
   return h + '</div>';
 }
 /* fr-rw: fresh series-card markup (data logic unchanged: topper + own
