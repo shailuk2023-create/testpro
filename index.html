@@ -11621,7 +11621,7 @@ function renderSolution(keepOpen){
       tag = '<span class="tag-col"><span class="tag g">✓ Correct Answer' + (isOrig ? ' • Your Answer' : '') + '</span>' + qStatsPillHTML(i, q) + '</span>';
     } else if (isOrig){
       cls += ' wrong-opt';
-      tag = '<span class="tag r">✗ Your Answer</span>';
+      tag = '<span class="tag-col"><span class="tag r">✗ Your Answer</span></span>';
     }
     if (isRe){
       cls += ' re-pick';
@@ -12665,8 +12665,8 @@ function renderSavedQuiz(){
       if (o === picked) cls += ' sel';
     }
     html += '<div class="' + cls + '" data-sqopt="' + o + '"><span class="radio"></span><span class="opt-txt">' + optTextHTML(q, o) + '</span>' +
-      (picked != null && o === q.ans ? '<span class="tag g">✓ Correct Answer</span>' : '') +
-      (picked != null && o === picked && o !== q.ans ? '<span class="tag r">✗ Your Answer</span>' : '') + '</div>';
+      (picked != null && o === q.ans ? '<span class="tag-col"><span class="tag g">✓ Correct Answer</span></span>' : '') +
+      (picked != null && o === picked && o !== q.ans ? '<span class="tag-col"><span class="tag r">✗ Your Answer</span></span>' : '') + '</div>';
   }
   $('sqOptions').innerHTML = html;
   document.querySelectorAll('#sqOptions .sol-opt').forEach(function(el){
@@ -22532,6 +22532,14 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
   .adm-grid,#view-admin #rgAdminRows{grid-template-columns:1fr}
   .adm-actions .rg-adm-btn{flex:1 1 100%}
 }
+/* 15 Dec 2026 (user): lambi option lines badge se dab jati thi — ab
+   Correct Answer / % pill / Your Answer option ke NEECHE aayenge, option
+   text ko poori width milegi. Solution card me CORRECT OPTION badge upar
+   apni line me, answer uske neeche poori width me. */
+.sol-opt{flex-wrap:wrap}
+.sol-opt .tag-col{flex-basis:100%;flex-direction:row;justify-content:flex-end;align-items:center;margin-left:0;margin-top:7px}
+.sc-head>div{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+.sc-head .co-txt{display:block;width:100%}
 </style>
 <script>
 (function(){
