@@ -22537,7 +22537,8 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
    text ko poori width milegi. Solution card me CORRECT OPTION badge upar
    apni line me, answer uske neeche poori width me. */
 .sol-opt{flex-wrap:wrap;row-gap:4px}
-.sol-opt .opt-txt{flex:0 1 auto;min-width:0}
+.sol-opt .opt-txt{flex:1 1 auto;min-width:0;max-width:calc(100% - 26px)}
+@media(min-width:700px){.sol-opt .opt-txt{flex:1 1 0;max-width:none}}
 .sol-opt .tag-col{flex-basis:auto;flex-direction:row;justify-content:flex-end;align-items:center;margin-left:auto;margin-top:0}
 .sc-head>div{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
 .sc-head .co-txt{display:block;width:100%}
