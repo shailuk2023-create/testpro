@@ -1336,5 +1336,20 @@
     "responseId": "ACYDBNhU5C_dyOnbn5j9r4kXmJ5p_0X5zY_dYDTnfhI78wvd--godGrdBX3PPDK8a7Ii-6g",
     "fixedSummary": "Generic Brahmaputra ferry photo replaced with PIB first river lighthouses foundation image (images/rep-ca-march-2026-test2-q48.jpg)",
     "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: GA – Polity • Polity 5 • Q37 (GA Test Q3) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797325218654,
+    "data": {
+      "chapter": "GA – Polity",
+      "test": "Polity 5",
+      "qnum": "Q37 (GA Test Q3)"
+    },
+    "responseId": "ACYDBNjrFL5KtLMtAC_LSBvrft0FTajMSko1EvhGWbwuuDVxKk-E8-mly4eILhtF4shDBcw",
+    "fixedSummary": "Q37 stem narrowed to Article 249 so only D (Rajya Sabha resolution) is correct; B (Article 352 emergency, Article 250) was also correct for the general stem. Key/options unchanged.",
+    "sent": false
   }
 ]
