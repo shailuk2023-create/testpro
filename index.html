@@ -11186,7 +11186,7 @@ function qStatsPillHTML(i, q){
     if (!isFinite(a) || !isFinite(c) || a <= 0) return '';
     var pct = (c / a) * 100;
     if (!isFinite(pct)) return '';
-    return '<span class="badge correct qstats-pill">' + pct.toFixed(1) + '% answered correctly</span>';
+    return '<span class="badge correct qstats-pill">' + pct.toFixed(1) + '% correct</span>';
   } catch(e){ return ''; }
 }
 function qStatsOnReviewOpen(t){
@@ -11618,10 +11618,10 @@ function renderSolution(keepOpen){
     var isOrig = showOrig && orig === o, isRe = re != null && re === o;
     if (o === q.ans && (reveal || isOrig)){
       cls += ' correct-opt';
-      tag = '<span class="tag-col"><span class="tag g">✓ Correct Answer' + (isOrig ? ' • Your Answer' : '') + '</span>' + qStatsPillHTML(i, q) + '</span>';
+      tag = '<span class="tag-col"><span class="tag g">✓ Correct Ans' + (isOrig ? ' • Yours' : '') + '</span>' + qStatsPillHTML(i, q) + '</span>';
     } else if (isOrig){
       cls += ' wrong-opt';
-      tag = '<span class="tag-col"><span class="tag r">✗ Your Answer</span></span>';
+      tag = '<span class="tag-col"><span class="tag r">✗ Your Ans</span></span>';
     }
     if (isRe){
       cls += ' re-pick';
@@ -12665,8 +12665,8 @@ function renderSavedQuiz(){
       if (o === picked) cls += ' sel';
     }
     html += '<div class="' + cls + '" data-sqopt="' + o + '"><span class="radio"></span><span class="opt-txt">' + optTextHTML(q, o) + '</span>' +
-      (picked != null && o === q.ans ? '<span class="tag-col"><span class="tag g">✓ Correct Answer</span></span>' : '') +
-      (picked != null && o === picked && o !== q.ans ? '<span class="tag-col"><span class="tag r">✗ Your Answer</span></span>' : '') + '</div>';
+      (picked != null && o === q.ans ? '<span class="tag-col"><span class="tag g">✓ Correct Ans</span></span>' : '') +
+      (picked != null && o === picked && o !== q.ans ? '<span class="tag-col"><span class="tag r">✗ Your Ans</span></span>' : '') + '</div>';
   }
   $('sqOptions').innerHTML = html;
   document.querySelectorAll('#sqOptions .sol-opt').forEach(function(el){
@@ -22536,8 +22536,9 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
    Correct Answer / % pill / Your Answer option ke NEECHE aayenge, option
    text ko poori width milegi. Solution card me CORRECT OPTION badge upar
    apni line me, answer uske neeche poori width me. */
-.sol-opt{flex-wrap:wrap}
-.sol-opt .tag-col{flex-basis:100%;flex-direction:row;justify-content:flex-end;align-items:center;margin-left:0;margin-top:7px}
+.sol-opt{flex-wrap:wrap;row-gap:4px}
+.sol-opt .opt-txt{flex:0 1 auto;min-width:0}
+.sol-opt .tag-col{flex-basis:auto;flex-direction:row;justify-content:flex-end;align-items:center;margin-left:auto;margin-top:0}
 .sc-head>div{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
 .sc-head .co-txt{display:block;width:100%}
 </style>
