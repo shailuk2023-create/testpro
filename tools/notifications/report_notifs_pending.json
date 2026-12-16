@@ -1381,5 +1381,19 @@
     "responseId": "ACYDBNgn424V7W5INkBKsZkO7G0IEqZnRWKVreSn7g5ij5ynniLEoi8oggnRrNSKPxAKS-8",
     "fixedSummary": "Q71 Bhumika Shrestha solution image was a generic Sansad Bhavan Nepal building photo; replaced with AFP image from the exact first-transgender-woman-MP news (Bhumika being congratulated), repo-hosted as images/rep-ca-march-3-q71.jpg.",
     "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: GA – Computer • Computer 3 • Q2 (GA Test Q2) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797418293660,
+    "data": {
+      "chapter": "GA – Computer",
+      "test": "Computer 3",
+      "qnum": "Q2 (GA Test Q2)"
+    },
+    "responseId": "ACYDBNjheuehO4uigw5-uECDh7l04GAvNLIYuJ6PaFgqzdzj97jm2SVb9fAXEUmIqEuCmI8",
+    "fixedSummary": "GA Computer 3 Q2 image replaced: 'Ship It!' button image -> Windows 95 Start menu screenshot (images/rep-ga-computer3-q2.png)"
   }
 ]
