@@ -1351,5 +1351,20 @@
     "responseId": "ACYDBNjrFL5KtLMtAC_LSBvrft0FTajMSko1EvhGWbwuuDVxKk-E8-mly4eILhtF4shDBcw",
     "fixedSummary": "Q37 stem narrowed to Article 249 so only D (Rajya Sabha resolution) is correct; B (Article 352 emergency, Article 250) was also correct for the general stem. Key/options unchanged.",
     "sent": false
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 3 • Q56 (CA Test Q6) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797399692647,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 3",
+      "qnum": "Q56 (CA Test Q6)"
+    },
+    "responseId": "ACYDBNjyuBnGlL7aUu9tK6j6uOzjmTff7ApXqGtaql9zI5EqntoVkgIVVzvM0Ur4y-nsvG4",
+    "fixedSummary": "Q56 Sheetal Devi solution image was an Iranian male para archer (Paris 2024 India vs Iran semifinal); replaced with Sheetal Devi image from the Para Archer of the Year 2025 award news, repo-hosted as images/rep-ca-march-3-q56.jpg.",
+    "sent": false
   }
 ]
