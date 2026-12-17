@@ -1395,5 +1395,19 @@
     },
     "responseId": "ACYDBNjheuehO4uigw5-uECDh7l04GAvNLIYuJ6PaFgqzdzj97jm2SVb9fAXEUmIqEuCmI8",
     "fixedSummary": "GA Computer 3 Q2 image replaced: 'Ship It!' button image -> Windows 95 Start menu screenshot (images/rep-ga-computer3-q2.png)"
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: Ch 104 - NTPC GR Top 150 — Test 4 • Test 4 (Part 1/1) • Q30 (Test Q30) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797498478175,
+    "data": {
+      "chapter": "Ch 104 - NTPC GR Top 150 — Test 4",
+      "test": "Test 4 (Part 1/1)",
+      "qnum": "Q30 (Test Q30)"
+    },
+    "responseId": "ACYDBNhL_jdzHyGiQ5rQJxE38dBrYqGVpjlsxZ76C4BfBTzXxh6NVAXyi-HontMYgZOqxsI",
+    "fixedSummary": "Top 150 Test 4 Q30 frequency table was horizontal/wide (mobile scroll); changed to vertical table fully visible on mobile."
   }
 ]
