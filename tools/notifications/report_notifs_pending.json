@@ -1423,5 +1423,19 @@
     },
     "responseId": "ACYDBNi9kSfg8mb6Lj0RljrPyWD4WZq7_OAMM3ZspdG2qLJzKBkjbcvodaYkmAqzqpe_bu4",
     "fixedSummary": "CA March Test 4 Q92 (FIFA World Cup 2026 hosts) image replaced: generic FIFA trophy museum photo -> FIFA World Cup 2026 venues map showing 16 cities across USA, Mexico and Canada (images/rep-ca-march-4-q92.jpg), repo-hosted."
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – March 2026 • March Test 4 • Q103 (CA Test Q28) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797595969322,
+    "data": {
+      "chapter": "CA – March 2026",
+      "test": "March Test 4",
+      "qnum": "Q103 (CA Test Q28)"
+    },
+    "responseId": "ACYDBNhXV4WBHJg5MrN5sBdMFtpAA-1DmIqPn9NcCf8E9hRpmkv2oXcB2-1j89STUPWJ1a0",
+    "fixedSummary": "CA March Test 4 Q103 (Micron ATMP Sanand) image replaced: generic Wikimedia SRF cleanroom photo -> Entrepreneur India featured photo of the actual Micron Sanand ATMP inauguration (images/rep-ca-march-4-q103.jpg), repo-hosted."
   }
 ]
