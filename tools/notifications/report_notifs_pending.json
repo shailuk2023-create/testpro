@@ -1437,5 +1437,19 @@
     },
     "responseId": "ACYDBNhXV4WBHJg5MrN5sBdMFtpAA-1DmIqPn9NcCf8E9hRpmkv2oXcB2-1j89STUPWJ1a0",
     "fixedSummary": "CA March Test 4 Q103 (Micron ATMP Sanand) image replaced: generic Wikimedia SRF cleanroom photo -> Entrepreneur India featured photo of the actual Micron Sanand ATMP inauguration (images/rep-ca-march-4-q103.jpg), repo-hosted."
+  },
+  {
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: GA – Polity • Polity 6 • Q12 (GA Test Q12) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797673107839,
+    "data": {
+      "chapter": "GA – Polity",
+      "test": "Polity 6",
+      "qnum": "Q12 (GA Test Q12)"
+    },
+    "responseId": "ACYDBNhP298jGbb-VL7YMN0I3Kf6kkqaTnzZM7h-a-B5wmE32Ux7ZdmVJ6xFeWVZGIOkzgk",
+    "fixedSummary": "GA Polity 6 Q12 (14th Amendment Puducherry) solution rewritten clearly: First Schedule, Puducherry/Karaikal/Mahe/Yanam, 1954 de facto transfer vs 16 Aug 1962 treaty ratification, Article 239A, Goa/Daman&Diu 12th Amendment trap note. Answer key unchanged."
   }
 ]
