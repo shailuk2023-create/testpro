@@ -13092,6 +13092,9 @@ attachSwipe($('solScroll'),
           </label>
           <p class="fb-auth-err" id="fbPwSetErr" hidden></p>
           <button class="fb-email-btn" id="fbPwSetBtn">Set a password</button>
+          <div class="fb-auth-links au-x" style="justify-content:center;margin-top:4px">
+            <a href="#" id="fbPwSkipBtn">Baad me</a>
+          </div>
         </div>
         <div id="fbLinkWrap" hidden>
           <div class="fb-modal-user">
@@ -16422,7 +16425,43 @@ function showGate(offline, err){
    hides while pwStepActive. Skipping enters the app without linking a
    password; Google keeps working, and a password can still be set later
    (no Settings password-set flow is added in this version). */
+/* v121b: Google user bina password provider ke ho to har fresh login par
+   ek baar password set karne ka prompt (Baad me skip ke saath) — taaki vo
+   email+password se bhi login kar sake. Auto-login (boot) par prompt nahi,
+   sirf fresh Google sign-in par; ek session me ek hi baar. */
+function hasProvider(user, id){
+  try { return !!(user && user.providerData && user.providerData.some(function(p){ return p.providerId === id; })); } catch(e){ return false; }
+}
+function shouldPromptPw(user){
+  if (!user || !hasProvider(user, 'google.com') || hasProvider(user, 'password')) return false;
+  try {
+    if (sessionStorage.getItem('pwPromptShown_' + user.uid)) return false;
+    sessionStorage.setItem('pwPromptShown_' + user.uid, '1');
+  } catch(e){}
+  return true;
+}
+/* v121b: Google profile se naam auto-fill — sirf jab profile naam khali ya
+   default 'Student' ho; user ka set kiya naam kabhi overwrite nahi. Stamp
+   nahi lagta, taaki cloud ka asli naam pull me jeet sake. Photo settings
+   hero me auth photoURL se pehle se dikhti hai. */
+function autofillGoogleProfile(user){
+  try {
+    if (!user || !hasProvider(user, 'google.com') || !user.displayName) return;
+    var st = storeGet();
+    if (!st.profile) st.profile = {name: 'Student', exam: 'RRB NTPC', target: 91};
+    var cur = (st.profile.name || '').trim();
+    if (!cur || cur === 'Student'){
+      st.profile.name = user.displayName.trim().slice(0, 24);
+      storeSet(st);
+    }
+  } catch(e){}
+}
+function skipPwStep(){
+  enterApp();
+  setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge();
+}
 function showPwStep(user, viaLink){
+  autofillGoogleProfile(user);
   fbGated = true;
   pwStepActive = true;
   /* v48: the pw-step subtitle names Google by default; an email-link user
@@ -16434,7 +16473,11 @@ function showPwStep(user, viaLink){
   var name = user.displayName || (user.email ? user.email.split('@')[0] : 'Student');
   var nm = $('fbPwSetName'); if (nm) nm.textContent = name;
   var em = $('fbPwSetEmail'); if (em) em.textContent = user.email || '';
-  var av = $('fbPwSetAvatar'); if (av) av.textContent = name.charAt(0).toUpperCase();
+  var av = $('fbPwSetAvatar');
+  if (av){
+    if (user.photoURL){ av.textContent = ''; av.style.backgroundImage = 'url("' + user.photoURL + '")'; av.style.backgroundSize = 'cover'; av.style.backgroundPosition = 'center'; }
+    else av.textContent = name.charAt(0).toUpperCase();
+  }
   var main = $('fbRegMain'); if (main) main.hidden = true;
   var pw = $('fbPwSetWrap'); if (pw) pw.hidden = false;
   showFbView('register');
@@ -16652,7 +16695,8 @@ function signInViaPopup(provider){
 function routePopupUser(cred, user){
   var isNew = false;
   try { var info = F.getAdditionalUserInfo ? F.getAdditionalUserInfo(cred) : null; isNew = !!(info && info.isNewUser); } catch(e){}
-  if (isNew){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); }
+  autofillGoogleProfile(user);
+  if (isNew || shouldPromptPw(user)){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); }
   else { enterApp(); setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge(); }
 }
 function signInFailed(e){
@@ -17644,9 +17688,9 @@ async function submitPasswordSet(){
   var pw = (pwEl && pwEl.value) || '';
   var pw2 = (pw2El && pw2El.value) || '';
   if (errEl){ errEl.textContent = ''; errEl.hidden = true; errEl.classList.remove('ok'); }
-  if (pw.length < 6){ showErr(errEl, 'Password must be at least 6 characters'); return; }
-  if (pw !== pw2){ showErr(errEl, 'Both passwords must match'); return; }
-  if (!fb || !F || !fb.user){ showErr(errEl, 'Please log in first'); return; }
+  if (pw.length < 6){ showErr(errEl, 'Password kam se kam 6 character ka rakho'); return; }
+  if (pw !== pw2){ showErr(errEl, 'Dono password ek jaise nahi hain — dobara check karo'); return; }
+  if (!fb || !F || !fb.user){ showErr(errEl, 'Pehle login karo, phir password set hoga'); return; }
   if (btn) btn.disabled = true;
   try {
     try {
@@ -17670,7 +17714,7 @@ async function submitPasswordSet(){
       try { if (fb && F){ fbSignOutRequested = true; var so = F.signOut(fb.auth); if (so && so.catch) so.catch(function(){}); } } catch(e2){}
     }
     else if (code === 'auth/requires-recent-login')
-      showErr(errEl, 'For security, log in again and try');
+      showErr(errEl, 'Suraksha ke liye ek baar phir login karke try karo');
     else showErr(errEl, emailErrorText(code));
   } finally { if (btn) btn.disabled = false; }
 }
@@ -17734,6 +17778,7 @@ function wireModal(){
   var l2r = $('fbLoginToReg'); if (l2r) l2r.addEventListener('click', function(e){ e.preventDefault(); showFbView('register'); });
   var rb = $('fbRegBtn'); if (rb) rb.addEventListener('click', submitRegister);
   var psb = $('fbPwSetBtn'); if (psb) psb.addEventListener('click', submitPasswordSet);
+  var psk = $('fbPwSkipBtn'); if (psk) psk.addEventListener('click', function(e){ e.preventDefault(); skipPwStep(); });
   
   var lb = $('fbLinkBtn'); if (lb) lb.addEventListener('click', submitGoogleLink);
   
@@ -18005,6 +18050,7 @@ async function loadSdk(){
            first). No owner recorded (guest/Skip progress) -> kept, and
            the pull that follows tags it with this UID. */
         discardForeignStore(user.uid);
+        autofillGoogleProfile(user); /* v121b: Google naam auto-fill (khali ho tabhi) */
         fbLastUid = user.uid;
         try { if (typeof window.ntfEnsurePushSubscription === 'function') window.ntfEnsurePushSubscription(user.uid); } catch (e) {} /* Worker B: silent Web Push resync (no prompt; only when permission already granted) */
         /* v40: the password step is for a FIRST-TIME Google account only
@@ -18018,6 +18064,7 @@ async function loadSdk(){
         try {
           var info = (rr && F.getAdditionalUserInfo) ? F.getAdditionalUserInfo(rr) : null;
           if (info && info.isNewUser) needsPw = true;
+          else if (rr && shouldPromptPw(user)) needsPw = true; /* v121b: purana Google user bina password ke — fresh login par ek baar prompt */
         } catch(e){}
         if (needsPw){ showPwStep(user, viaEmailLink); updateHeader(); updateModalView(); updateSettingsAccount(); }
         else if (fbLinkingInProgress){ /* v42: Google link in flight — submitGoogleLink() enters after linkWithCredential; do NOT flip the modal to the account view or enter early */ updateHeader(); updateSettingsAccount(); }
