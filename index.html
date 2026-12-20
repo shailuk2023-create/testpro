@@ -20953,6 +20953,7 @@ function rgRestoreRoadmap(st){
   if(!S.examCustom) S.examCustom={};
   if(!Array.isArray(S.trees)) S.trees=[];
   if(!S.treeLayout||typeof S.treeLayout!=='object') S.treeLayout={};
+  try{ rgBackfillPastTrees(); }catch(e){} /* cloud se aaya polluted garden bhi attempts se saaf ho */
   saveKey(); try{ ui(); }catch(e){}
   return true;
 }
@@ -22078,35 +22079,89 @@ function rgAllAttemptDays(){
   out.sort(function(a,b){ return (a.ts-b.ts)||((a.d<b.d)?-1:(a.d>b.d?1:0)); });
   return out;
 }
+function rgAttemptedMap(){
+  /* Is account ke asal attempted tests: testId -> pehle attempt ka ts (ya null).
+     Store ke teeno section (Maths+Top150 tests me, CA, GA). */
+  var st=null; try{ st=storeGet(); }catch(e){ return null; }
+  var owner=(st&&st._fbMeta&&st._fbMeta.uid)||null;
+  if(owner&&S._uid&&owner!==S._uid) return null; /* dusre account ka store — usse ped mat banao/mitao */
+  var map={};
+  ['tests','tests_ca','tests_ga'].forEach(function(sec){
+    var m=(st&&st[sec])||{};
+    Object.keys(m).forEach(function(tid){
+      var rec=m[tid]; if(!rec) return;
+      var atts=[]; try{ atts=getAttempts(rec)||[]; }catch(e){}
+      if(!((rec.attempts||0)>0||atts.length)) return;
+      var first=null;
+      atts.forEach(function(at){
+        if(at&&typeof at.ts==='number'&&isFinite(at.ts)&&(first===null||at.ts<first)) first=at.ts;
+      });
+      if(tid!=='saved-quiz') map[tid]=first;
+    });
+  });
+  return map;
+}
 function rgBackfillPastTrees(){
   if(!S.trees) S.trees=[];
-  /* migration: pehle se lage Saved-Questions-quiz ped hatao (quiz test nahi hai) */
-  var _sqN=S.trees.length;
-  S.trees=S.trees.filter(function(tr){ return tr.testId!=='saved-quiz'; });
-  /* migration (ONE TEST = ONE TREE, user rule 28 Nov 2026): pehle se lage
-     duplicate ped hatao — ek testId do dinon me ho to sirf sabse pehle wala
-     (earliest ts/date) rakho, baad wale hatao. Idempotent: dobara chalne par
-     kuch nahi badlega (31 -> 30 ped agle launch par apne aap). */
+  var attempted=rgAttemptedMap();
+  if(!attempted) return 0;
+  var changed=0;
+  /* DERIVE RULE (20 Dec 2026 bug): ped sirf is account ke asal
+     first-attempted tests se bante hain. Purani/dusri ID se copy hue ped
+     (jin testId ka is account me koi attempt nahi) yahin saaf hote hain —
+     pehle ped sirf judte the, extra kabhi hat-te nahi the, isliye
+     61 attempted par 93 ped dikh rahe the. Cloud me save polluted garden
+     bhi isi saaf state se overwrite hota hai (save -> push). */
+  var _before=S.trees.length;
+  S.trees=S.trees.filter(function(tr){ return tr.testId!=='saved-quiz'&&(tr.testId in attempted); });
+  if(S.trees.length!==_before) changed+=_before-S.trees.length;
+  /* migration (ONE TEST = ONE TREE, user rule 28 Nov 2026): duplicate ped
+     hatao — ek testId ke sirf sabse pehle wala rakho. */
   var _seen={},_dup=false;
   S.trees=S.trees.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); }).filter(function(tr){
     if(_seen[tr.testId]){ _dup=true; return false; }
     _seen[tr.testId]=1; return true;
   });
-  if(S.treeLayout&&(_dup||S.trees.length!==_sqN)){
+  if(_dup) changed++;
+  if(S.treeLayout){
     var _keep={}; S.trees.forEach(function(tr){ _keep[rgTreeKey(tr)]=1; });
     Object.keys(S.treeLayout).forEach(function(k){ if(!_keep[k]) delete S.treeLayout[k]; });
   }
   var have={}; S.trees.forEach(function(tr){ have[tr.testId]=1; });
-  var added=0;
   /* one-time migration: purane ped ki species dobara baanto */
   var done=S.trees.filter(function(tr){ return tr.v===2; });
-  S.trees.forEach(function(tr){ if(tr.v===2) return; tr.sp=rgPickSpecies(done).id; tr.v=2; done.push(tr); added++; });
-  rgAllAttemptDays().forEach(function(c){
-    if(have[c.testId]) return;
-    var tr=null; try{ tr=rgPlantTree(c.testId,c.d,c.ts); }catch(e){}
-    if(tr){ have[c.testId]=1; added++; }
+  S.trees.forEach(function(tr){ if(tr.v===2) return; tr.sp=rgPickSpecies(done).id; tr.v=2; done.push(tr); changed++; });
+  /* jo attempted test ka ped nahi hai, uska ped pehle attempt wale din lagao */
+  var missing=Object.keys(attempted).filter(function(id){ return !have[id]; });
+  missing.sort(function(a,b){ return ((attempted[a]||0)-(attempted[b]||0)); });
+  missing.forEach(function(id){
+    var ts=attempted[id];
+    var tr=null;
+    try{ tr=(typeof ts==='number')?rgPlantTree(id,rgDateStr(ts),ts):rgPlantTree(id); }catch(e){}
+    if(tr){ have[id]=1; changed++; }
   });
-  return added;
+  /* history ke per-day done bhi attempts se derive karo — copy hue din
+     ke count saaf hon. din ka done = us din attempt hue distinct tests. */
+  try{
+    var st2=storeGet(),byDay={};
+    ['tests','tests_ca','tests_ga'].forEach(function(sec){
+      var m=(st2&&st2[sec])||{};
+      Object.keys(m).forEach(function(tid){
+        var atts=[]; try{ atts=getAttempts(m[tid])||[]; }catch(e){}
+        atts.forEach(function(at){
+          if(!at||typeof at.ts!=='number') return;
+          var d=rgDateStr(at.ts),id=at.testId||tid;
+          if(id==='saved-quiz') return;
+          (byDay[d]=byDay[d]||{})[id]=1;
+        });
+      });
+    });
+    (S.history||[]).forEach(function(h){
+      var n=byDay[h.d]?Object.keys(byDay[h.d]).length:0;
+      if(h.done!==n){ h.done=n; changed++; }
+    });
+  }catch(e){}
+  return changed;
 }
 function rgLayoutGet(e){ return e.tree?(S.treeLayout||{})[rgTreeKey(e)]:S.layout[e.d]; }
 function rgLayoutSet(e,cell){ if(e.tree){ if(!S.treeLayout) S.treeLayout={}; S.treeLayout[rgTreeKey(e)]=cell; } else S.layout[e.d]=cell; }
@@ -22167,19 +22222,15 @@ function rgCountTestToday(testId){
 window.rgCountTestToday=function(id){ try{ rgCountTestToday(id); }catch(e){} };
 function rgReconcileToday(){
   try{ sync(); }catch(e){}
-  try{ rgBackfillPastTrees(); }catch(e){} /* past days ke tests ke ped bhi lagein (idempotent, dedup guard) */
+  try{ rgBackfillPastTrees(); }catch(e){} /* ped attempts se derive + copy hue extra saaf */
   var t=todayStr();
-  if(!S.counted||S.counted.date!==t){
-    var ids=rgTodayIds();
-    S.counted={date:t,ids:ids.slice()};
-    if(S.today<ids.length) S.today=ids.length;
-    try{ ids.forEach(function(id){ rgPlantTree(id); }); }catch(e){} /* reconcile: roadmap khole bina diye tests ke ped bhi lagein */
-    save();
-    return;
-  }
-  rgTodayIds().forEach(function(id){ rgCountTestToday(id); });
-  rgTodayIds().forEach(function(id){ try{ rgPlantTree(id); }catch(e){} }); /* adopt: pre-rework / pre-count tests ke ped bhi lagein */
-  save();
+  /* Aaj ka count bhi asal attempts se derive: copy hua counted/today
+     aage nahi badhega. Saved-quiz target me gina jata hai, ped nahi. */
+  var ids=rgTodayIds().filter(function(id){ return id!=='saved-quiz'; });
+  if(S.counted&&S.counted.date===t&&S.counted.ids&&S.counted.ids.indexOf('saved-quiz')!==-1) ids.push('saved-quiz');
+  S.counted={date:t,ids:ids.slice()};
+  S.today=ids.length;
+  save(); /* saaf garden store/cloud me overwrite ho (polluted copy hate) */
 }
 window.rgReconcileToday=function(){ try{ rgReconcileToday(); }catch(e){} };
 
