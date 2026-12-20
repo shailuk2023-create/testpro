@@ -8907,11 +8907,12 @@ function renderStats(){
   var m = seriesProgress(TESTS, store.tests);
   var ca = seriesProgress(CA_TESTS, store.tests_ca || {});
   var ga = seriesProgress(GA_TESTS, store.tests_ga || {});
-  var n = m.bestCount + ca.bestCount + ga.bestCount;
-  var avgPct = n > 0 ? Math.round((m.bestPctSum + ca.bestPctSum + ga.bestPctSum) / n) : 0;
+  var top = seriesProgress((typeof TOP100_TESTS !== 'undefined' ? TOP100_TESTS : []), store.tests || {}); /* Top150 attempts store.tests me hain — total attempted me ginna zaroori hai */
+  var n = m.bestCount + ca.bestCount + ga.bestCount + top.bestCount;
+  var avgPct = n > 0 ? Math.round((m.bestPctSum + ca.bestPctSum + ga.bestPctSum + top.bestPctSum) / n) : 0;
   var coins = (window.CoinSystem && typeof window.CoinSystem.total === 'function')
     ? window.CoinSystem.total() : (m.coins + ca.coins);
-  ypSet('homeStatAttempted', m.attempted + ca.attempted + ga.attempted);
+  ypSet('homeStatAttempted', m.attempted + ca.attempted + ga.attempted + top.attempted);
   ypSet('homeStatAvg', avgPct + '%');
   ypSet('homeStatTotal', TOTAL_QS + caTotals().totalQ + gaTotals().totalQ + top100Totals().totalQ);
   ypSet('homeStatCoins', Math.round(coins * 10) / 10);
@@ -8923,7 +8924,7 @@ function renderStats(){
   ypSet('ypGaAvg', ga.avgPct + '%'); ypSet('ypGaCoins', ga.coins);
   if (_tpStatsFp >= 0){
     _tpStatsCache.fp = _tpStatsFp; _tpStatsCache.hadCoins = _tpStatsHadCoins;
-    _tpStatsCache.val = {attempted: m.attempted + ca.attempted + ga.attempted, avgPct: avgPct, total: TOTAL_QS + caTotals().totalQ + gaTotals().totalQ + top100Totals().totalQ, coins: Math.round(coins * 10) / 10, m: {attempted: m.attempted, qs: m.qs, avgPct: m.avgPct, coins: m.coins}, ca: {attempted: ca.attempted, qs: ca.qs, avgPct: ca.avgPct, coins: ca.coins}, ga: {attempted: ga.attempted, qs: ga.qs, avgPct: ga.avgPct, coins: ga.coins}};
+    _tpStatsCache.val = {attempted: m.attempted + ca.attempted + ga.attempted + top.attempted, avgPct: avgPct, total: TOTAL_QS + caTotals().totalQ + gaTotals().totalQ + top100Totals().totalQ, coins: Math.round(coins * 10) / 10, m: {attempted: m.attempted, qs: m.qs, avgPct: m.avgPct, coins: m.coins}, ca: {attempted: ca.attempted, qs: ca.qs, avgPct: ca.avgPct, coins: ca.coins}, ga: {attempted: ga.attempted, qs: ga.qs, avgPct: ga.avgPct, coins: ga.coins}};
   }
   if (!window.CoinSystem && !renderStats._ypRetry){ /* v66-B: the first boot renderHome runs before the tp-coins script parses, so coins read 0 — re-run once the engine exists */
     renderStats._ypRetry = true;
@@ -16171,6 +16172,7 @@ function discardForeignStore(uid){
     try { stashForeignStore(owner); } catch(e){}
     try { localStorage.setItem('super1000_v1', JSON.stringify(freshStoreFor(dark))); } catch(e){}
     shadow = null; lastPullAt = 0; lastSyncAt = 0; lastSyncError = '';
+    try { if (window.__rgAccountSwitch) window.__rgAccountSwitch(uid); } catch(e){} /* garden bhi naye account ka fresh */
     return true;
   }
   return false;
@@ -16773,12 +16775,14 @@ async function logoutUser(){
     if (pushTimer){ try { clearTimeout(pushTimer); } catch(e){} pushTimer = null; }
     pushRunning = null;
     try { clearRetry('pull'); clearRetry('push'); } catch(e){}
+    try { if (window.__rgLogoutReset) window.__rgLogoutReset(); } catch(e){} /* garden ped agle account me na jayein */
     try { resetPwStep(); } catch(e){} /* also clears the v42 link step */
   } else {
     /* (d) Flush failed: keep the tagged store for its owner (see above).
        Still reset the session state so the next login starts clean. */
     fbAuthedOnce = false; fbLastUid = null;
     try { clearRetry('pull'); clearRetry('push'); } catch(e){}
+    try { if (window.__rgLogoutReset) window.__rgLogoutReset(); } catch(e){} /* store owner ke liye bacha hai, garden memory/key fresh */
     try { resetPwStep(); } catch(e){}
   }
   try { clearLinkStep(); } catch(e){} /* v43: explicit — the v42 link step is reset here too, not only via resetPwStep() */
@@ -18053,6 +18057,7 @@ async function loadSdk(){
            first). No owner recorded (guest/Skip progress) -> kept, and
            the pull that follows tags it with this UID. */
         discardForeignStore(user.uid);
+        try { if (window.__rgAccountSwitch) window.__rgAccountSwitch(user.uid); } catch(e){} /* garden account isolation */
         autofillGoogleProfile(user); /* v121b: Google naam auto-fill (khali ho tabhi) */
         fbLastUid = user.uid;
         try { if (typeof window.ntfEnsurePushSubscription === 'function') window.ntfEnsurePushSubscription(user.uid); } catch (e) {} /* Worker B: silent Web Push resync (no prompt; only when permission already granted) */
@@ -20881,7 +20886,7 @@ var SP=[
 var spIdx = function(s){ var _d=Date.parse(s); if(!isFinite(_d)) return 0; return Math.floor(_d/864e5)%SP.length; };
 
 /* ============ STATE ============ */
-var S={target:6,today:0,date:'',streak:0,exam:'RRB NTPC Graduate',exams:JSON.parse(JSON.stringify(EXAMS)),history:[],layout:{},trees:[],treeLayout:{},counted:{date:'',ids:[]},revSeen:{},plan:null,setupDone:false,examCustom:{},introSeen:false,updatedAt:0};
+var S={target:6,today:0,date:'',streak:0,exam:'RRB NTPC Graduate',exams:JSON.parse(JSON.stringify(EXAMS)),history:[],layout:{},trees:[],treeLayout:{},counted:{date:'',ids:[]},revSeen:{},plan:null,setupDone:false,examCustom:{},introSeen:false,updatedAt:0,_uid:null};
 /* target:6 sirf pre-setup fallback hai — neeche init par formula se overwrite hota hai, aur har roadmap render par bhi. */
 try{ var _un0=0; [TESTS,CA_TESTS,GA_TESTS,TOP100_TESTS].forEach(function(_a){ _a.forEach(function(_t){ var _r=null; try{ _r=getTestRec(_t); }catch(e){} var _att=false; try{ _att=_r&&(_r.attempts>0||getAttempts(_r).length>0); }catch(e){} if(!_att) _un0++; }); }); var _ct0=rgComputeTarget(_un0); if(_ct0&&_ct0.today>0) S.target=_ct0.today; }catch(e){}
 try{ var _r=localStorage.getItem(KEY); if(_r) Object.assign(S,JSON.parse(_r)); }catch(e){}
@@ -20897,6 +20902,29 @@ if(!S.updatedAt) S.updatedAt=0;
    one the pull rebuilt from Firebase). Runs before the first save() so a
    stale local S can never overwrite the synced copy. */
 try{ var _st0=storeGet(); if(_st0&&_st0.roadmap) rgRestoreRoadmap(_st0); }catch(e){}
+/* ---- ACCOUNT ISOLATION (20 Dec 2026 bug): plantGardenV2 key par UID
+   guard nahi tha — ek ID ke ped logout ke baad bhi S me bache rehte the
+   aur dusri ID login par usi ke garden me dikhte + uske store/cloud me
+   save ho jate the. Ab S apne owner UID se bandha hai: account switch /
+   logout par garden fresh ho jata hai, aur dusre account ke store me
+   kabhi persist nahi hota. ---- */
+function rgStoreAttemptCount(st){ var n=0; try{ ['tests','tests_ca','tests_ga'].forEach(function(sec){ var map=(st&&st[sec])||{}; Object.keys(map).forEach(function(tid){ var r=map[tid]; if(r&&((r.attempts||0)>0||(r.history&&r.history.length))) n++; }); }); }catch(e){} return n; }
+function rgFreshGarden(){ var ex=S.exams; S={target:6,today:0,date:todayStr(),streak:0,exam:'RRB NTPC Graduate',exams:ex||JSON.parse(JSON.stringify(EXAMS)),history:[],layout:{},trees:[],treeLayout:{},counted:{date:'',ids:[]},revSeen:{},plan:null,setupDone:false,examCustom:{},introSeen:false,updatedAt:0,_uid:null}; }
+function rgGardenSaveKeyOnly(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ ui(); }catch(e){} }
+window.__rgAccountSwitch=function(uid){ try{
+  if(!uid) return;
+  var st=null; try{ st=storeGet(); }catch(e){}
+  var owner=(st&&st._fbMeta&&st._fbMeta.uid)||null;
+  if(S._uid&&S._uid!==uid){ rgFreshGarden(); }
+  else if(!S._uid&&owner&&owner!==uid){ rgFreshGarden(); }
+  else if(!S._uid&&(S.trees||[]).length&&rgStoreAttemptCount(st)===0&&!(st&&st.roadmap)){ rgFreshGarden(); }
+  S._uid=uid; rgGardenSaveKeyOnly();
+}catch(e){} };
+window.__rgLogoutReset=function(){ try{ rgFreshGarden(); try{ localStorage.removeItem(KEY); }catch(e){} try{ ui(); }catch(e){} }catch(e){} };
+try{ var _st1=storeGet(); var _own1=(_st1&&_st1._fbMeta&&_st1._fbMeta.uid)||null;
+  if(_own1){ if(S._uid&&S._uid!==_own1){ rgFreshGarden(); if(_st1.roadmap) rgRestoreRoadmap(_st1); } S._uid=_own1; }
+  else if((S.trees||[]).length&&rgStoreAttemptCount(_st1)===0&&!(_st1&&_st1.roadmap)){ rgFreshGarden(); }
+}catch(e){}
 sync();
 try{ rgFetchExamDates(); }catch(e){} /* non-blocking config read; silent fallback to baked-in dates */
 function derived(){ var prog=clamp(S.today/S.target);
@@ -20908,7 +20936,7 @@ function saveKey(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){
 /* Every S mutation persists to the synced app store (store.roadmap) so the
    whole garden survives Clear Data + login and syncs across devices.
    storeSet fires the debounced pushSoon — no immediate push here. */
-function rgPersistRoadmap(){ try{ if(typeof storeGet!=='function'||typeof storeSet!=='function') return; var st=storeGet(); st.roadmap=JSON.parse(JSON.stringify(S)); storeSet(st); }catch(e){} }
+function rgPersistRoadmap(){ try{ if(typeof storeGet!=='function'||typeof storeSet!=='function') return; var st=storeGet(); var owner=(st&&st._fbMeta&&st._fbMeta.uid)||null; if(owner&&owner!==S._uid) return; /* dusre account ke store/cloud me garden kabhi mat likho */ st.roadmap=JSON.parse(JSON.stringify(S)); storeSet(st); }catch(e){} }
 function save(){ try{ S.updatedAt=Date.now(); }catch(e){} saveKey(); rgPersistRoadmap(); }
 /* Restore S from a store object (called on init + on login/pull + on the
    live profile listener). LWW by updatedAt: a newer local garden is never
@@ -20916,7 +20944,8 @@ function save(){ try{ S.updatedAt=Date.now(); }catch(e){} saveKey(); rgPersistRo
 function rgRestoreRoadmap(st){
   var rm=st&&st.roadmap; if(!rm||typeof rm!=='object') return false;
   if((rm.updatedAt||0)<(S.updatedAt||0)) return false;
-  var fields=['target','today','date','streak','exam','exams','history','layout','trees','treeLayout','counted','revSeen','plan','setupDone','examCustom','introSeen','updatedAt'];
+  if(rm._uid&&S._uid&&rm._uid!==S._uid) rgFreshGarden();
+  var fields=['target','today','date','streak','exam','exams','history','layout','trees','treeLayout','counted','revSeen','plan','setupDone','examCustom','introSeen','updatedAt','_uid'];
   fields.forEach(function(f){ if(rm[f]!==undefined){ try{ S[f]=JSON.parse(JSON.stringify(rm[f])); }catch(e){ S[f]=rm[f]; } } });
   if(!S.counted||!S.counted.ids) S.counted={date:'',ids:[]};
   if(!S.revSeen) S.revSeen={};
