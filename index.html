@@ -16697,7 +16697,7 @@ function routePopupUser(cred, user){
   var isNew = false;
   try { var info = F.getAdditionalUserInfo ? F.getAdditionalUserInfo(cred) : null; isNew = !!(info && info.isNewUser); } catch(e){}
   autofillGoogleProfile(user);
-  if (isNew || shouldPromptPw(user)){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); }
+  if (isNew){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); } /* v121c: prompt sirf brand-new signup par */
   else { enterApp(); setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge(); }
 }
 function signInFailed(e){
@@ -17709,10 +17709,11 @@ async function submitPasswordSet(){
   } catch(e){
     var code = e && e.code;
     if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use'){
-      showFbView('login');
-      var le = $('fbAuthErr');
-      if (le) showErr(le, 'An account already exists for this email — log in here');
-      try { if (fb && F){ fbSignOutRequested = true; var so = F.signOut(fb.auth); if (so && so.catch) so.catch(function(){}); } } catch(e2){}
+      /* v121c FIX: pehle yahan signOut ho raha tha — purane user logout ho
+         jate the. Ab kabhi logout nahi: Google login chal raha hai, seedha
+         app me entry. Email-password wala purana account apni jagah surakshit. */
+      enterApp();
+      setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge();
     }
     else if (code === 'auth/requires-recent-login')
       showErr(errEl, 'Suraksha ke liye ek baar phir login karke try karo');
@@ -18065,7 +18066,9 @@ async function loadSdk(){
         try {
           var info = (rr && F.getAdditionalUserInfo) ? F.getAdditionalUserInfo(rr) : null;
           if (info && info.isNewUser) needsPw = true;
-          else if (rr && shouldPromptPw(user)) needsPw = true; /* v121b: purana Google user bina password ke — fresh login par ek baar prompt */
+          /* v121c FIX: purane/existing user ko password prompt KABHI nahi —
+             sirf brand-new Google signup par. Purana user seedha app me jayega,
+             uska saved login/password state bilkul disturb nahi hoga. */
         } catch(e){}
         if (needsPw){ showPwStep(user, viaEmailLink); updateHeader(); updateModalView(); updateSettingsAccount(); }
         else if (fbLinkingInProgress){ /* v42: Google link in flight — submitGoogleLink() enters after linkWithCredential; do NOT flip the modal to the account view or enter early */ updateHeader(); updateSettingsAccount(); }
