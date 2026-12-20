@@ -1451,5 +1451,19 @@
     },
     "responseId": "ACYDBNhP298jGbb-VL7YMN0I3Kf6kkqaTnzZM7h-a-B5wmE32Ux7ZdmVJ6xFeWVZGIOkzgk",
     "fixedSummary": "GA Polity 6 Q12 (14th Amendment Puducherry) solution rewritten clearly: First Schedule, Puducherry/Karaikal/Mahe/Yanam, 1954 de facto transfer vs 16 Aug 1962 treaty ratification, Article 239A, Goa/Daman&Diu 12th Amendment trap note. Answer key unchanged."
+  },
+  {
+    "responseId": "ACYDBNiEzLBimLaAfdR93Hl0XO82WBtdBpH0wdFKW5-_rPOxR7Ah7ImJf7qiA76a3Ih409E",
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: CA – October 2026 • October Test 1 • Q11 (CA Test Q11) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797764101734,
+    "data": {
+      "chapter": "CA – October 2026",
+      "test": "October Test 1",
+      "qnum": "Q11 (CA Test Q11)"
+    },
+    "fixedSummary": "CA October 2026 October Test 1 Q11 image replaced with reporter-linked Indian Express Bihar Museum image (images/rep-ca-oct2026-test1-q11.jpg)"
   }
 ]
