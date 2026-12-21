@@ -1465,5 +1465,19 @@
       "qnum": "Q11 (CA Test Q11)"
     },
     "fixedSummary": "CA October 2026 October Test 1 Q11 image replaced with reporter-linked Indian Express Bihar Museum image (images/rep-ca-oct2026-test1-q11.jpg)"
+  },
+  {
+    "responseId": "ACYDBNiuZQqMoP9H8SYUO55y45SGGQB9W2bEiIU_uHGJQLithbu3QgCtrCIMnXZ5spEVc7g",
+    "type": "report",
+    "title": "Report fix ho gayi",
+    "body": "Aapki report fix ho gayi: GA – Static GK • Static GK 3 • Q12 (GA Test Q12) — batayi gayi galti sahi kar di gayi hai. Dhanyavaad!",
+    "target": "VbViNkewJoeiPsFykW131j1XvIi2",
+    "createdAt": 1797853553713,
+    "data": {
+      "chapter": "GA – Static GK",
+      "test": "Static GK 3",
+      "qnum": "Q12 (GA Test Q12)"
+    },
+    "fixedSummary": "GA Static GK 3 Q12 (Warli/Jivya Soma Mashe) solution image replaced with reporter-linked image images/rep-ga-staticgk3-q12.jpg"
   }
 ]
