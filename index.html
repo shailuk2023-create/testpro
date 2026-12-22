@@ -22313,7 +22313,7 @@ function rgExamFromProfile(){
    Fixed 6 hata diya — roz ka target exam date + bache tests se compute
    hota hai, taaki tests exam se bufferDays din pehle khatam ho jayein (Admin se badal sakta hai, default 10):
      daysLeft = selected exam tak bache din (aaj se)
-     effDays  = daysLeft>bufferDays ? daysLeft-bufferDays : max(1,daysLeft)
+     effDays  = max(daysLeft-bufferDays, min(daysLeft,bufferDays))  [smooth fix 22 Dec 2026]
      raw      = remaining / effDays
      avg      = raw ko nearest 0.5 tak UP round (ceil(raw*2)/2)
      today    = avg integer ho to wahi; x.5 ho to date parity se alternate
@@ -22330,7 +22330,7 @@ function rgComputeTarget(remaining,daysLeftIn){
   var daysLeft=1;
   if(typeof daysLeftIn==='number'&&daysLeftIn>0) daysLeft=Math.max(1,Math.ceil(daysLeftIn));
   else { var ex=S.exams[S.exam]; if(ex) daysLeft=Math.max(1,Math.ceil((Date.parse(ex.date)-dayStart(Date.now()))/864e5)); }
-  var eff=daysLeft>rgBufferDays?daysLeft-rgBufferDays:Math.max(1,daysLeft);
+  var eff=Math.max(daysLeft-rgBufferDays,Math.min(daysLeft,rgBufferDays)); /* smooth fix (22 Dec 2026, user-approved): daysLeft=buffer+1 par eff=1 wala spike nahi — eff kabhi buffer se neeche achanak nahi girta, tests exam tak spread hote hain */
   if(!(remaining>0)) return {today:0,avg:0,raw:0,remaining:0,daysLeft:daysLeft,effDays:eff};
   var raw=remaining/eff;
   var avg=Math.ceil(raw*2)/2;
