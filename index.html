@@ -16228,6 +16228,7 @@ function clearRetry(kind){
 var fbGated = true; /* v38: register gate — app stays hidden until register/login */
 var fbAuthedOnce = false; /* v40: a user was seen in this boot (guards transient null firings) */
 var fbSignOutRequested = false; /* v40: set by signOut() — the null firing that follows is a real logout */
+var fbNullGraceUsed = false; /* v122: optimistic boot par pehla null turant logout nahi — session restore ka ek mauka */
 var fbGateNetScheduled = false; /* v40: the 4s gate safety net (null firing with a pending redirect) runs once */
 var fbModalView = 'register'; /* register | login | account */
 var pwStepActive = false; /* true while a new Google user still has to set a password */
@@ -17992,6 +17993,8 @@ async function loadSdk(){
       getRedirectResult: authMod.getRedirectResult,
       signOut: authMod.signOut,
       setPersistence: authMod.setPersistence, browserLocalPersistence: authMod.browserLocalPersistence,
+      initializeAuth: authMod.initializeAuth, indexedDBLocalPersistence: authMod.indexedDBLocalPersistence,
+      browserSessionPersistence: authMod.browserSessionPersistence, browserPopupRedirectResolver: authMod.browserPopupRedirectResolver,
       onAuthStateChanged: authMod.onAuthStateChanged,
       createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
       signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
@@ -18014,14 +18017,26 @@ async function loadSdk(){
       query: fsMod.query, writeBatch: fsMod.writeBatch, onSnapshot: fsMod.onSnapshot
     };
     var app = appMod.initializeApp(FIREBASE_CONFIG);
-    var auth = authMod.getAuth(app);
-    /* v45: explicit local persistence (spec: browserLocalPersistence /
-       IndexedDB). Firebase's default IS local, so this changes no
-       behaviour — it pins the contract so the cached session can never
-       silently stop persisting. A failure must never block boot (guarded;
-       the app falls back to the SDK default and warns once via the sync
-       status). */
-    try { if (F.setPersistence && F.browserLocalPersistence) await F.setPersistence(auth, F.browserLocalPersistence); } catch(e){ setSyncError('Login session could not be saved — you may need to log in again'); }
+    /* v122 logout fix (26 Dec 2026): pehle har boot par getAuth() ke baad
+       setPersistence(browserLocalPersistence) chalta tha. getAuth ka default
+       IndexedDB hai, browserLocal localStorage hai — har baar persistence
+       layer badalna session ko ek storage se dusre me move karta tha, aur
+       dusra tab / purani cached copy / PWA alag layer par rehne se login
+       gayab dikhta tha ("baar baar apne aap logout"). Ab persistence boot
+       par ek baar initializeAuth se pin hai: browserLocal pehle (current
+       users ka session wahi hai, isliye existing login nahi tootega),
+       phir IndexedDB, phir session fallback. setPersistence ab kabhi
+       nahi chalega. initializeAuth fail ho to getAuth fallback. */
+    var auth = null;
+    try {
+      auth = authMod.initializeAuth(app, {
+        persistence: [authMod.browserLocalPersistence, authMod.indexedDBLocalPersistence, authMod.browserSessionPersistence],
+        popupRedirectResolver: authMod.browserPopupRedirectResolver
+      });
+    } catch(e){ try { auth = authMod.getAuth(app); } catch(e2){ auth = null; } }
+    if (!auth) throw new Error('auth-init-failed');
+    /* Browser ko bolo site ka storage evict na kare (login session bacha rahe). */
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
     /* v40: persistent Firestore first, plain (in-memory) fallback when
        IndexedDB is unavailable — sync must not silently die. */
     var db = initDb(app);
@@ -18092,6 +18107,17 @@ async function loadSdk(){
         if (fbAuthedOnce && !fbSignOutRequested){
           setStatus(navigator.onLine ? 'logged-out' : 'offline');
           updateHeader(); updateModalView(); updateSettingsAccount();
+          return;
+        }
+        /* v122 logout fix: is device par pehle login tha (optimistic launch)
+           aur pehla firing null aaya — turant login form mat dikhao. Slow
+           storage restore par user firing thodi der me aa sakta hai; 3s
+           ruk kar dobara check karo, tab bhi null ho tabhi gate. */
+        if (fbOptimisticLaunch && !fbAuthedOnce && !fbSignOutRequested && !fbNullGraceUsed && !rr){
+          fbNullGraceUsed = true;
+          setTimeout(function(){
+            if (!fb.user && !window.__fbSkipped){ fbAuthLoading = false; setAuthLoadingUI(false); showGate(!navigator.onLine, null); }
+          }, 3000);
           return;
         }
         fbSignOutRequested = false;
