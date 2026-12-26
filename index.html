@@ -22737,7 +22737,24 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 #t75Overlay .sol-header .ts{display:block}
 #t75Overlay .sol-opt{cursor:pointer}
 #t75Overlay .sol-opt.done{cursor:default}
-@media (min-width:901px){#t75PalToggle{display:none!important}}
+#t75Overlay .sc-body.tp-maths .ca-sol{line-height:1.8}
+#t75Overlay .sc-body.tp-maths .ca-sol-list.tp-steps li{margin-bottom:14px;line-height:1.85}
+#t75Overlay .sc-body.tp-maths .ca-sol-list.tp-steps{counter-reset:tp-step}
+#t75Overlay .sc-body.tp-maths .ca-sol-list.tp-steps li::before{content:counter(tp-step) ".";counter-increment:tp-step;left:0}
+#t75Overlay .sc-body.tp-maths .tp-pre{margin-bottom:10px}
+#t75Backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none}
+#t75Backdrop.show{display:block}
+#t75PalHandle{display:none}
+#t75PalToggle{display:none}
+@media (min-width:901px){
+#t75Overlay.t75-pal-collapsed .sol-palette{display:none}
+#t75Overlay.t75-pal-collapsed .sol-pal-slide{right:0}
+}
+@media (max-width:900px){
+#t75PalToggle{display:inline-flex}
+#t75PalHandle{display:flex;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:81;width:26px;height:52px;background:#333;color:#fff;border:none;border-radius:4px 0 0 4px;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0;transition:right .28s ease}
+#t75PalHandle.open{right:min(300px,88vw)}
+}
 </style>
 <div id="t75Overlay" role="dialog" aria-label="Top 75 Cream Maths Quiz">
   <div class="sol-header">
@@ -22750,11 +22767,17 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
     </div>
     <div class="right">
       <button class="pill-btn" id="t75DonePill" type="button">0/75 Done</button>
-      <button class="pill-btn" id="t75PalToggle" type="button" aria-label="Question palette">Questions</button>
     </div>
   </div>
   <div class="sol-main">
     <div class="sol-pane">
+      <div class="sol-pane-top"><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:600">SECTIONS</span><span class="sec-tab">Top 75 Cream Maths</span></div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="vi-lbl" style="font-weight:600">View in</span>
+          <select id="t75LangSelect" class="sel-sm" aria-label="View in">
+            <option value="hi" selected>Hindi</option>
+          </select>
+          <button id="t75PalToggle" class="tb-btn icon-flat" type="button" aria-label="Question palette" aria-expanded="false" title="Question palette"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div></div>
       <div class="sol-meta" id="t75Meta"></div>
       <div class="sol-scroll" id="t75Scroll">
         <div class="q-src" id="t75Src"></div>
@@ -22763,14 +22786,16 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
         <div id="t75Sol"></div>
       </div>
       <div class="sol-bottom">
-        <button class="btn btn-light" id="t75Prev" type="button">Previous</button>
+        <button class="btn btn-light" id="t75Prev" type="button">&#8249; Previous</button>
         <div class="mid" id="t75Score"></div>
-        <button class="btn" id="t75Next" type="button" style="background:#8ec3eb;color:#1f2937">Next</button>
+        <button class="btn" id="t75Next" type="button" style="background:#8ec3eb;color:#1f2937">Next &#8250;</button>
       </div>
     </div>
+    <button class="sol-pal-slide" id="t75PalSlideBtn" type="button" aria-label="Hide question palette" aria-expanded="true" title="Hide palette">&#8250;</button>
     <aside class="sol-palette" id="t75Palette">
       <div class="sp-user">
         <div class="u"><div class="avatar">S</div><span class="user-name-label">Student</span></div>
+        <button class="filter-btn" id="t75PalClose" type="button" aria-label="Close question palette" title="Close palette">&#10005;</button>
       </div>
       <div class="sp-counts"><div class="row" id="t75Counts"></div></div>
       <div class="sp-sec"><strong>SECTION :</strong> <span>Top 75 Cream Maths</span></div>
@@ -22781,6 +22806,8 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
       </div>
     </aside>
   </div>
+  <div id="t75Backdrop"></div>
+  <button id="t75PalHandle" type="button" aria-label="Open question palette" aria-expanded="false" title="Question palette">&#8249;</button>
 </div>
 <script>
 (function(){
@@ -22806,16 +22833,59 @@ function renderCard(){
  el.addEventListener('click',openQuiz);
  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openQuiz();}});
 }
-function openQuiz(){document.getElementById('t75Overlay').classList.add('open');renderQ();}
-function closeQuiz(){stopTimer();save();document.getElementById('t75Palette').classList.remove('open');document.getElementById('t75Overlay').classList.remove('open');
+function isMobilePal(){return window.innerWidth<=900;}
+function syncPalUI(){
+ var pal=document.getElementById('t75Palette'),open=pal.classList.contains('open');
+ var collapsed=document.getElementById('t75Overlay').classList.contains('t75-pal-collapsed');
+ var h=document.getElementById('t75PalHandle');
+ h.classList.toggle('open',open); h.innerHTML=open?'&#8250;':'&#8249;';
+ h.setAttribute('aria-expanded',open?'true':'false');
+ h.setAttribute('aria-label',open?'Close question palette':'Open question palette');
+ document.getElementById('t75PalToggle').setAttribute('aria-expanded',open?'true':'false');
+ var sl=document.getElementById('t75PalSlideBtn');
+ sl.innerHTML=collapsed?'&#8249;':'&#8250;';
+ sl.setAttribute('aria-expanded',collapsed?'false':'true');
+ sl.setAttribute('aria-label',collapsed?'Show question palette':'Hide question palette');
+ sl.title=collapsed?'Show palette':'Hide palette';
+}
+function openPal(){
+ if(isMobilePal()){
+  document.getElementById('t75Palette').classList.add('open');
+  document.getElementById('t75Backdrop').classList.add('show');
+ }else{
+  document.getElementById('t75Overlay').classList.remove('t75-pal-collapsed');
+ }
+ syncPalUI();
+}
+function closePal(){
+ document.getElementById('t75Palette').classList.remove('open');
+ document.getElementById('t75Backdrop').classList.remove('show');
+ syncPalUI();
+}
+function togglePal(){
+ if(isMobilePal()){
+  if(document.getElementById('t75Palette').classList.contains('open'))closePal();else openPal();
+ }else{
+  document.getElementById('t75Overlay').classList.toggle('t75-pal-collapsed');
+  syncPalUI();
+ }
+}
+function openQuiz(){document.getElementById('t75Overlay').classList.add('open');closePal();renderQ();}
+function closeQuiz(){stopTimer();save();closePal();document.getElementById('t75Overlay').classList.remove('open');
  var w=document.getElementById('top75SeriesList'); if(w){w.dataset.done='';renderCard();}}
 function cleanOpt(o){return String(o||'').replace(/^\s*[a-dA-D]\)\s*/,'');}
-function cleanSol(q){
+function stepSol(q){
  var t=String(q.sol||'');
  t=t.replace(/^\s*⚡\s*Short Solution:\s*/,'');
- t=t.split('\n').filter(function(ln){return !/^\s*उत्तर\s*:/.test(ln);}).join('\n').trim();
- if(q.trick)t+='\n'+String(q.trick).replace(/^\s*💡\s*/,'Trick: ');
- return t;
+ var lines=t.split('\n').map(function(ln){return ln.trim();}).filter(function(ln){
+  return ln!==''&&!/^उत्तर\s*:/.test(ln);
+ });
+ var out=lines.map(function(ln,i){
+  return /^Step\s*\d+\s*:/.test(ln)?ln:('Step '+(i+1)+': '+ln);
+ });
+ if(q.trick)out.push('Step '+(out.length+1)+': '+String(q.trick).replace(/^\s*💡\s*/,'Trick: '));
+ out.push('अतः उत्तर = '+cleanOpt(q.opts[q.ans]));
+ return out.join('\n');
 }
 function renderQ(){
  stopTimer();
@@ -22829,29 +22899,30 @@ function renderQ(){
   '<span class="sm-time">You: <b id="t75Timer">'+fmt(a?a.time:0)+'</b></span>'+
   '<span class="sm-time">Marks '+marks+'</span>';
  document.getElementById('t75Src').innerHTML=q.src?('Source: <b>'+esc(q.src)+'</b>'):'';
- document.getElementById('t75QText').textContent=q.q;
+ document.getElementById('t75QText').innerHTML=(typeof mathRender==='function')?mathRender(esc(q.q)):esc(q.q);
  var h='';
  q.opts.forEach(function(o,j){
    var cls='sol-opt'+(a?' done':''), tag='';
    if(a&&j===q.ans){cls+=' correct-opt'; tag='<span class="tag-col"><span class="tag g">&#10003; Correct Ans'+(a.sel===j?' &bull; Yours':'')+'</span></span>';}
    else if(a&&j===a.sel){cls+=' wrong-opt'; tag='<span class="tag-col"><span class="tag r">&#10007; Your Ans</span></span>';}
    if(a&&j===a.sel)cls+=' sel';
-   h+='<div class="'+cls+'" data-opt="'+j+'"><span class="radio"></span><span class="opt-txt">'+esc(cleanOpt(o))+'</span>'+tag+'</div>';
+   h+='<div class="'+cls+'" data-opt="'+j+'"'+(a?'':' role="button" tabindex="0"')+'><span class="radio"></span><span class="opt-txt">'+((typeof mathRender==='function')?mathRender(esc(cleanOpt(o))):esc(cleanOpt(o)))+'</span>'+tag+'</div>';
  });
  document.getElementById('t75Options').innerHTML=h;
  if(!a){document.querySelectorAll('#t75Options [data-opt]').forEach(function(b){
    b.addEventListener('click',function(){answer(parseInt(b.getAttribute('data-opt'),10));});
+   b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(parseInt(b.getAttribute('data-opt'),10));}});
  });}
- var solTxt=cleanSol(q);
- var solBody=(typeof solHTML==='function')?solHTML(solTxt,'',false):esc(solTxt);
+ var solTxt=stepSol(q);
+ var solBody=(typeof window.tpSolHTML==='function')?window.tpSolHTML({sol:solTxt,n:i+1},{chapter:999},false):((typeof solHTML==='function')?solHTML(solTxt,'',false):esc(solTxt));
  document.getElementById('t75Sol').innerHTML=a?(
    '<div class="sol-card"><div class="sol-tab">Solution</div>'+
    '<div class="sc-head"><div style="display:flex;align-items:center;gap:10px"><span class="co">CORRECT OPTION</span><span class="co-txt">'+'ABCD'[q.ans]+'. '+esc(cleanOpt(q.opts[q.ans]))+'</span></div></div>'+
-   '<div class="sc-body">'+solBody+'</div></div>'):'';
+   '<div class="sc-body tp-maths">'+solBody+'</div></div>'):'';
  var pv=document.getElementById('t75Prev'), nx=document.getElementById('t75Next');
  pv.disabled=(i===0); pv.style.opacity=(i===0?'.4':'1');
  pv.onclick=function(){if(st.idx>0){st.idx--;renderQ();}};
- nx.textContent=(i===74?'Finish':'Next');
+ nx.innerHTML=(i===74?'Finish':'Next &#8250;');
  nx.onclick=function(){if(st.idx<74){st.idx++;renderQ();}else{closeQuiz();}};
  var sc=document.getElementById('t75Scroll'); if(sc)sc.scrollTop=0;
  if(!a){t0=Date.now();timer=setInterval(function(){var el=document.getElementById('t75Timer');if(el)el.textContent=fmt((Date.now()-t0)/1000);},250);}
@@ -22877,11 +22948,29 @@ function renderPal(){
  for(var i=0;i<75;i++){var a=st.ans[i];var cls='sp-btn '+(a?(a.correct?'correct':'incorrect'):'skipped');if(i===st.idx)cls+=' current';
    h+='<button type="button" class="'+cls+'" data-pal="'+i+'">'+(i+1)+'</button>';}
  var pal=document.getElementById('t75Pal'); pal.innerHTML=h;
- pal.querySelectorAll('[data-pal]').forEach(function(b){b.addEventListener('click',function(){st.idx=parseInt(b.getAttribute('data-pal'),10);document.getElementById('t75Palette').classList.remove('open');renderQ();});});
+ pal.querySelectorAll('[data-pal]').forEach(function(b){b.addEventListener('click',function(){st.idx=parseInt(b.getAttribute('data-pal'),10);closePal();renderQ();});});
 }
 document.getElementById('t75Close').addEventListener('click',closeQuiz);
 document.getElementById('t75Finish').addEventListener('click',closeQuiz);
-document.getElementById('t75PalToggle').addEventListener('click',function(){document.getElementById('t75Palette').classList.toggle('open');});
+document.getElementById('t75PalToggle').addEventListener('click',togglePal);
+document.getElementById('t75PalHandle').addEventListener('click',togglePal);
+document.getElementById('t75PalSlideBtn').addEventListener('click',togglePal);
+document.getElementById('t75PalClose').addEventListener('click',function(){if(isMobilePal())closePal();else togglePal();});
+document.getElementById('t75Backdrop').addEventListener('click',closePal);
+window.addEventListener('resize',function(){if(!isMobilePal())closePal();syncPalUI();});
+document.addEventListener('keydown',function(e){
+ if(!document.getElementById('t75Overlay').classList.contains('open'))return;
+ if(e.key==='Escape'){
+  if(document.getElementById('t75Palette').classList.contains('open'))closePal();else closeQuiz();
+ }else if(e.key==='ArrowRight'&&st.idx<74){st.idx++;renderQ();}
+ else if(e.key==='ArrowLeft'&&st.idx>0){st.idx--;renderQ();}
+});
+if(typeof attachSwipe==='function'){
+ attachSwipe(document.getElementById('t75Scroll'),
+  function(step){var n=st.idx+step;return document.getElementById('t75Overlay').classList.contains('open')&&n>=0&&n<75;},
+  function(step){st.idx+=step;renderQ();});
+}
+syncPalUI();
 document.getElementById('t75Reset').addEventListener('click',function(){
  if(confirm('Top 75 quiz restart karein? Purana progress hat jayega.')){st={idx:0,ans:{}};save();renderQ();}
 });
