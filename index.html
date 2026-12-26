@@ -22735,6 +22735,7 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 #t75Overlay{position:fixed;inset:0;z-index:9999;height:100dvh;display:none;flex-direction:column;background:var(--surface);overflow:hidden}
 #t75Overlay.open{display:flex}
 #t75Overlay .sol-header .ts{display:block}
+#t75Open .ga-new-badge{left:10px;right:auto}
 #t75Overlay .sol-header{gap:8px;padding:8px 10px}
 #t75Overlay .sol-header .left{flex:1 1 auto;min-width:0;gap:10px}
 #t75Overlay .sol-header .left>div{min-width:0;overflow:hidden}
@@ -22844,7 +22845,8 @@ function renderCard(){
  var w=document.getElementById('top75SeriesList'); if(!w||w.dataset.done)return; w.dataset.done='1';
  var done=Object.keys(st.ans).length;
  w.innerHTML='<div class="series-card anim" role="button" tabindex="0" id="t75Open" aria-label="Open Top 75 Cream Maths Quiz"><span class="ga-new-badge">NEW</span>'+
- '<div class="fc-body"><div class="fc-title">&#128081; Top 75 Cream Maths</div>'+
+ '<div class="sc-ico"><img class="rd-png" src="images/ui-003.webp" alt="" aria-hidden="true"></div>'+
+ '<div class="fc-body"><div class="fc-title">Top 75 Cream Maths</div>'+
  '<div class="fc-sub">1 Quiz &bull; 75 Questions &bull; Repeated Types</div>'+
  '<div class="fc-progress"><div class="fc-bar" style="width:'+Math.round(done/75*100)+'%"></div></div>'+
  '<div class="fc-prog-txt">'+done+'/75 Done'+(done&&done<75?' &bull; Q'+(st.idx+1)+' se resume hoga':'')+'</div></div>'+
