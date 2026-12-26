@@ -22730,49 +22730,62 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 })();
 </script>
 
-<!-- v122: Top 75 Cream Maths Quiz (23-24 Dec repeated types) -->
+<!-- v122: Top 75 Cream Maths Quiz (23-24 Dec repeated types) - same format as baaki TESTPRO tests -->
 <style>
-#t75Overlay{position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f7fb);overflow-y:auto;display:none}
-#t75Overlay.open{display:block}
-.t75-wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
-.t75-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.t75-back{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;background:#1e293b;color:#fff}
-.t75-title{font-size:21px;font-weight:900}
-.t75-sub{font-size:13px;opacity:.75}
-.t75-card{background:var(--card,#fff);border:2px solid #e2e8f0;border-radius:16px;padding:16px}
-[data-theme="dark"] .t75-card{background:#16213a;border-color:#2b3f63;color:#e5edff}
-.t75-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.t75-qn{background:#7c3aed;color:#fff;border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px}
-.t75-src{font-size:12px;background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;border-radius:999px;padding:1px 9px;font-weight:700}
-.t75-timer{font-weight:900;font-size:17px;background:#fffbeb;border:1.5px solid #f59e0b;color:#92400e;border-radius:10px;padding:3px 12px}
-.t75-timer.done{background:#dcfce7;border-color:#16a34a;color:#14532d}
-.t75-q{font-size:18px;font-weight:700;line-height:1.55;margin:6px 0 14px;white-space:pre-wrap}
-.t75-opt{display:block;width:100%;text-align:left;border:2px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin:8px 0;font-size:17px;font-weight:600;cursor:pointer;background:transparent;color:inherit}
-.t75-opt.correct{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:900}
-.t75-opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d;font-weight:900}
-.t75-opt:disabled{cursor:default;opacity:1}
-.t75-sol{display:none;background:#fffbeb;border-left:5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#1e293b}
-.t75-sol.show{display:block}
-.t75-trick{background:#eff6ff;border-radius:8px;padding:8px 12px;margin-top:8px;color:#1e40af;font-weight:600}
-.t75-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
-.t75-btn{border:0;border-radius:12px;padding:12px 20px;font-weight:900;font-size:16px;cursor:pointer;background:#7c3aed;color:#fff}
-.t75-btn.ghost{background:#e2e8f0;color:#1e293b}
-.t75-pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
-.t75-pal button{width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:transparent;color:inherit;font-weight:800;cursor:pointer}
-.t75-pal button.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
-.t75-pal button.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
-.t75-pal button.cur{outline:3px solid #7c3aed}
-.t75-score{font-weight:900;font-size:15px;margin-top:12px}
+#t75Overlay{position:fixed;inset:0;z-index:9999;height:100dvh;display:none;flex-direction:column;background:var(--surface);overflow:hidden}
+#t75Overlay.open{display:flex}
+#t75Overlay .t75-trick{margin-top:10px;font-weight:600}
+@media (max-width:900px){#t75PalToggle{display:inline-block!important}}
 </style>
 <div id="t75Overlay" role="dialog" aria-label="Top 75 Cream Maths Quiz">
- <div class="t75-wrap">
-  <div class="t75-head"><button class="t75-back" id="t75Close" type="button">&#8592; Back</button>
-   <div><div class="t75-title">&#128081; Top 75 Cream Maths</div><div class="t75-sub">23-24 Dec repeated types &bull; answer click karte hi sahi jawab + time rukega &bull; jahan chhoda wahi se open hoga</div></div></div>
-  <div class="t75-card" id="t75Card"></div>
-  <div class="t75-score" id="t75Score"></div>
-  <div class="t75-pal" id="t75Pal"></div>
-  <div class="t75-nav"><button class="t75-btn ghost" id="t75Reset" type="button">Restart</button></div>
- </div>
+  <div class="test-topbar">
+    <div class="left">
+      <svg class="logo-mark" viewBox="120 110 770 500" aria-hidden="true"><use href="#tpLogoArt"/></svg><span class="logo-text">TESTPRO</span>
+      <span class="tname">Top 75 Cream Maths</span>
+    </div>
+    <div class="right">
+      <button class="tb-btn" id="t75PalToggle" type="button" style="display:none" aria-label="Question palette">&#9776;</button>
+      <button class="tb-btn" id="t75Close" type="button">&#8592; Back</button>
+    </div>
+  </div>
+  <div class="sections-bar"><span style="font-weight:600">SECTIONS</span><span class="sec-tab">Top 75 Cream Maths</span></div>
+  <div class="test-main">
+    <div class="q-pane">
+      <div class="q-meta">
+        <div class="qn"><span class="qn-full">Question No. </span><span id="t75QNum">1</span></div>
+        <div class="meta-right">
+          <div style="display:flex;flex-direction:column;align-items:center;line-height:1.1">
+            <span style="font-size:10px;color:var(--muted);font-weight:700">Marks</span>
+            <span class="marks-pill"><span class="pos">+1</span><span class="neg">-0.33</span></span>
+          </div>
+          <div class="q-time-box"><span class="lbl">Time</span><span class="val" id="t75Timer">00:00</span></div>
+        </div>
+      </div>
+      <div class="q-scroll" id="t75Scroll">
+        <div class="q-src" id="t75Src"></div>
+        <div class="q-text" id="t75QText"></div>
+        <div id="t75Options"></div>
+        <div id="t75Sol"></div>
+      </div>
+      <div class="q-actions">
+        <div class="grp">
+          <button class="btn btn-light" id="t75Prev" type="button">Previous</button>
+          <button class="btn btn-light" id="t75Reset" type="button">Restart</button>
+        </div>
+        <div class="grp">
+          <button class="btn btn-teal" id="t75Next" type="button" style="background:#14b8a6">Save &amp; Next</button>
+        </div>
+      </div>
+    </div>
+    <aside class="palette" id="t75Palette">
+      <div class="p-user"><div class="avatar">S</div><span class="user-name-label">Student</span></div>
+      <div class="p-legend" id="t75Legend"></div>
+      <div class="p-sec">SECTION : <span style="font-weight:400">Top 75 Cream Maths</span></div>
+      <div class="p-grid"><div class="grid" id="t75Pal"></div></div>
+      <div class="p-foot"><div id="t75Score" style="font-size:13px;font-weight:600"></div></div>
+      <div class="p-submit"><button class="btn btn-teal" id="t75Finish" type="button" style="width:100%;padding:11px">FINISH</button></div>
+    </aside>
+  </div>
 </div>
 <script>
 (function(){
@@ -22799,31 +22812,44 @@ function renderCard(){
  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openQuiz();}});
 }
 function openQuiz(){document.getElementById('t75Overlay').classList.add('open');renderQ();}
-function closeQuiz(){stopTimer();save();document.getElementById('t75Overlay').classList.remove('open');
+function closeQuiz(){stopTimer();save();document.getElementById('t75Palette').classList.remove('open');document.getElementById('t75Overlay').classList.remove('open');
  var w=document.getElementById('top75SeriesList'); if(w){w.dataset.done='';renderCard();}}
 function renderQ(){
  stopTimer();
  var i=Math.min(Math.max(st.idx,0),74); st.idx=i; save();
  var q=T75_DATA[i], a=st.ans[i];
- var h='<div class="t75-meta"><span class="t75-qn">Q'+(i+1)+' / 75</span>'+
-   (q.src?'<span class="t75-src">'+esc(q.src)+'</span>':'')+
-   '<span class="t75-timer'+(a?' done':'')+'" id="t75Timer">'+(a?fmt(a.time)+' &#10003;':'00:00')+'</span></div>'+
-   '<div class="t75-q">'+esc(q.q)+'</div>';
+ document.getElementById('t75QNum').textContent=(i+1);
+ var tm=document.getElementById('t75Timer'); tm.textContent=a?fmt(a.time):'00:00';
+ document.getElementById('t75Src').innerHTML=q.src?('Source: <b>'+esc(q.src)+'</b>'):'';
+ document.getElementById('t75QText').textContent=q.q;
+ var h='';
  q.opts.forEach(function(o,j){
-   var cls='t75-opt';
-   if(a){if(j===q.ans)cls+=' correct'; else if(j===a.sel)cls+=' wrong';}
-   h+='<button type="button" class="'+cls+'" data-opt="'+j+'"'+(a?' disabled':'')+'>'+'abcd'[j]+') '+esc(o)+(a&&j===q.ans?' &#10003;':'')+(a&&j===a.sel&&j!==q.ans?' &#10007;':'')+'</button>';
+   if(!a){
+     h+='<label class="opt" data-opt="'+j+'"><input type="radio" name="t75Option" value="'+j+'"><span class="opt-txt">'+esc(o)+'</span></label>';
+   }else{
+     var cls='sol-opt', tag='';
+     if(j===q.ans){cls+=' correct-opt'; tag='<span class="tag-col"><span class="tag g">&#10003; Correct Ans'+(a.sel===j?' &bull; Yours':'')+'</span></span>';}
+     else if(j===a.sel){cls+=' wrong-opt'; tag='<span class="tag-col"><span class="tag r">&#10007; Your Ans</span></span>';}
+     if(j===a.sel)cls+=' sel';
+     h+='<div class="'+cls+'"><span class="radio"></span><span class="opt-txt">'+esc(o)+'</span>'+tag+'</div>';
+   }
  });
- h+='<div class="t75-sol'+(a?' show':'')+'" id="t75Sol">'+(a?('<b>'+(a.sel===q.ans?'&#10003; Sahi!':'&#10007; Galat')+' &bull; Time: '+fmt(a.time)+'</b>\n'+esc(q.sol)+(q.trick?'<div class="t75-trick">'+esc(q.trick)+'</div>':'')):'')+'</div>';
- h+='<div class="t75-nav"><button class="t75-btn ghost" id="t75Prev" type="button"'+(i===0?' disabled style="opacity:.4"':'')+'>&#8592; Prev</button>'+
-    '<button class="t75-btn" id="t75Next" type="button">'+(i===74?'Finish':'Next &#8594;')+'</button></div>';
- document.getElementById('t75Card').innerHTML=h;
- document.querySelectorAll('#t75Card [data-opt]').forEach(function(b){
+ document.getElementById('t75Options').innerHTML=h;
+ document.querySelectorAll('#t75Options [data-opt]').forEach(function(b){
    b.addEventListener('click',function(){answer(parseInt(b.getAttribute('data-opt'),10));});
  });
+ document.getElementById('t75Sol').innerHTML=a?(
+   '<div class="sol-card"><div class="sol-tab">Solution</div>'+
+   '<div class="sc-head"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="co">CORRECT OPTION</span><span class="co-txt">'+'ABCD'[q.ans]+'. '+esc(q.opts[q.ans])+'</span>'+
+   '<span class="badge '+(a.correct?'correct':'incorrect')+'">'+(a.correct?'Correct':'Incorrect')+'</span>'+
+   '<span style="font-size:13px">Time: <b>'+fmt(a.time)+'</b></span></div></div>'+
+   '<div class="sc-body">'+esc(q.sol)+(q.trick?'<div class="t75-trick">'+esc(q.trick)+'</div>':'')+'</div></div>'):'';
  var pv=document.getElementById('t75Prev'), nx=document.getElementById('t75Next');
- if(pv)pv.addEventListener('click',function(){if(st.idx>0){st.idx--;renderQ();}});
- if(nx)nx.addEventListener('click',function(){if(st.idx<74){st.idx++;renderQ();}else{closeQuiz();}});
+ pv.disabled=(i===0); pv.style.opacity=(i===0?'.4':'1');
+ pv.onclick=function(){if(st.idx>0){st.idx--;renderQ();}};
+ nx.textContent=(i===74?'Finish':'Save & Next');
+ nx.onclick=function(){if(st.idx<74){st.idx++;renderQ();}else{closeQuiz();}};
+ var sc=document.getElementById('t75Scroll'); if(sc)sc.scrollTop=0;
  if(!a){t0=Date.now();timer=setInterval(function(){var el=document.getElementById('t75Timer');if(el)el.textContent=fmt((Date.now()-t0)/1000);},250);}
  renderPal();
 }
@@ -22837,14 +22863,20 @@ function answer(sel){
 function renderPal(){
  var done=Object.keys(st.ans).length, right=0,tot=0;
  Object.keys(st.ans).forEach(function(k){if(st.ans[k].correct)right++; tot+=st.ans[k].time;});
- document.getElementById('t75Score').textContent='Done: '+done+'/75  •  Sahi: '+right+'  •  Galat: '+(done-right)+'  •  Kul time: '+fmt(tot);
+ document.getElementById('t75Score').textContent='Done: '+done+'/75  \u2022  Sahi: '+right+'  \u2022  Galat: '+(done-right)+'  \u2022  Kul time: '+fmt(tot);
+ document.getElementById('t75Legend').innerHTML=
+  '<div class="li"><span class="sw sw-ans">'+right+'</span><span>Sahi</span></div>'+
+  '<div class="li"><span class="sw sw-notans">'+(done-right)+'</span><span>Galat</span></div>'+
+  '<div class="li"><span class="sw sw-notvis">'+(75-done)+'</span><span>Baaki</span></div>';
  var h='';
- for(var i=0;i<75;i++){var a=st.ans[i];var cls=a?(a.correct?'ok':'bad'):'';if(i===st.idx)cls+=' cur';
+ for(var i=0;i<75;i++){var a=st.ans[i];var cls='pal-btn '+(a?(a.correct?'answered':'not_answered'):'');if(i===st.idx)cls+=' current';
    h+='<button type="button" class="'+cls+'" data-pal="'+i+'">'+(i+1)+'</button>';}
  var pal=document.getElementById('t75Pal'); pal.innerHTML=h;
- pal.querySelectorAll('[data-pal]').forEach(function(b){b.addEventListener('click',function(){st.idx=parseInt(b.getAttribute('data-pal'),10);renderQ();window.scrollTo(0,0);document.getElementById('t75Overlay').scrollTop=0;});});
+ pal.querySelectorAll('[data-pal]').forEach(function(b){b.addEventListener('click',function(){st.idx=parseInt(b.getAttribute('data-pal'),10);document.getElementById('t75Palette').classList.remove('open');renderQ();});});
 }
 document.getElementById('t75Close').addEventListener('click',closeQuiz);
+document.getElementById('t75Finish').addEventListener('click',closeQuiz);
+document.getElementById('t75PalToggle').addEventListener('click',function(){document.getElementById('t75Palette').classList.toggle('open');});
 document.getElementById('t75Reset').addEventListener('click',function(){
  if(confirm('Top 75 quiz restart karein? Purana progress hat jayega.')){st={idx:0,ans:{}};save();renderQ();}
 });
