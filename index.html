@@ -22730,60 +22730,55 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 })();
 </script>
 
-<!-- v122: Top 75 Cream Maths Quiz (23-24 Dec repeated types) - same format as baaki TESTPRO tests -->
+<!-- v122: Top 75 Cream Maths Quiz (23-24 Dec repeated types) - exact TESTPRO solution-view format -->
 <style>
 #t75Overlay{position:fixed;inset:0;z-index:9999;height:100dvh;display:none;flex-direction:column;background:var(--surface);overflow:hidden}
 #t75Overlay.open{display:flex}
-#t75Overlay .t75-trick{margin-top:10px;font-weight:600}
-@media (max-width:900px){#t75PalToggle{display:inline-block!important}}
+#t75Overlay .sol-header .ts{display:block}
+#t75Overlay .sol-opt{cursor:pointer}
+#t75Overlay .sol-opt.done{cursor:default}
+@media (min-width:901px){#t75PalToggle{display:none!important}}
 </style>
 <div id="t75Overlay" role="dialog" aria-label="Top 75 Cream Maths Quiz">
-  <div class="test-topbar">
+  <div class="sol-header">
     <div class="left">
-      <svg class="logo-mark" viewBox="120 110 770 500" aria-hidden="true"><use href="#tpLogoArt"/></svg><span class="logo-text">TESTPRO</span>
-      <span class="tname">Top 75 Cream Maths</span>
+      <button class="back" id="t75Close" type="button" title="Back to tests">&#8592;</button>
+      <div>
+        <div class="tt">Tests</div>
+        <div class="ts" id="t75Sub">Top 75 Cream Maths</div>
+      </div>
     </div>
     <div class="right">
-      <button class="tb-btn" id="t75PalToggle" type="button" style="display:none" aria-label="Question palette">&#9776;</button>
-      <button class="tb-btn" id="t75Close" type="button">&#8592; Back</button>
+      <button class="pill-btn" id="t75DonePill" type="button">0/75 Done</button>
+      <button class="pill-btn" id="t75PalToggle" type="button" aria-label="Question palette">Questions</button>
     </div>
   </div>
-  <div class="sections-bar"><span style="font-weight:600">SECTIONS</span><span class="sec-tab">Top 75 Cream Maths</span></div>
-  <div class="test-main">
-    <div class="q-pane">
-      <div class="q-meta">
-        <div class="qn"><span class="qn-full">Question No. </span><span id="t75QNum">1</span></div>
-        <div class="meta-right">
-          <div style="display:flex;flex-direction:column;align-items:center;line-height:1.1">
-            <span style="font-size:10px;color:var(--muted);font-weight:700">Marks</span>
-            <span class="marks-pill"><span class="pos">+1</span><span class="neg">-0.33</span></span>
-          </div>
-          <div class="q-time-box"><span class="lbl">Time</span><span class="val" id="t75Timer">00:00</span></div>
-        </div>
-      </div>
-      <div class="q-scroll" id="t75Scroll">
+  <div class="sol-main">
+    <div class="sol-pane">
+      <div class="sol-meta" id="t75Meta"></div>
+      <div class="sol-scroll" id="t75Scroll">
         <div class="q-src" id="t75Src"></div>
-        <div class="q-text" id="t75QText"></div>
-        <div id="t75Options"></div>
+        <div class="sol-q" id="t75QText"></div>
+        <div class="sol-opts" id="t75Options"></div>
         <div id="t75Sol"></div>
       </div>
-      <div class="q-actions">
-        <div class="grp">
-          <button class="btn btn-light" id="t75Prev" type="button">Previous</button>
-          <button class="btn btn-light" id="t75Reset" type="button">Restart</button>
-        </div>
-        <div class="grp">
-          <button class="btn btn-teal" id="t75Next" type="button" style="background:#14b8a6">Save &amp; Next</button>
-        </div>
+      <div class="sol-bottom">
+        <button class="btn btn-light" id="t75Prev" type="button">Previous</button>
+        <div class="mid" id="t75Score"></div>
+        <button class="btn" id="t75Next" type="button" style="background:#8ec3eb;color:#1f2937">Next</button>
       </div>
     </div>
-    <aside class="palette" id="t75Palette">
-      <div class="p-user"><div class="avatar">S</div><span class="user-name-label">Student</span></div>
-      <div class="p-legend" id="t75Legend"></div>
-      <div class="p-sec">SECTION : <span style="font-weight:400">Top 75 Cream Maths</span></div>
-      <div class="p-grid"><div class="grid" id="t75Pal"></div></div>
-      <div class="p-foot"><div id="t75Score" style="font-size:13px;font-weight:600"></div></div>
-      <div class="p-submit"><button class="btn btn-teal" id="t75Finish" type="button" style="width:100%;padding:11px">FINISH</button></div>
+    <aside class="sol-palette" id="t75Palette">
+      <div class="sp-user">
+        <div class="u"><div class="avatar">S</div><span class="user-name-label">Student</span></div>
+      </div>
+      <div class="sp-counts"><div class="row" id="t75Counts"></div></div>
+      <div class="sp-sec"><strong>SECTION :</strong> <span>Top 75 Cream Maths</span></div>
+      <div class="sp-grid"><div class="grid" id="t75Pal"></div></div>
+      <div class="sp-foot">
+        <button class="btn btn-light" id="t75Reset" type="button">Restart</button>
+        <button class="btn btn-light" id="t75Finish" type="button">Finish</button>
+      </div>
     </aside>
   </div>
 </div>
@@ -22814,40 +22809,49 @@ function renderCard(){
 function openQuiz(){document.getElementById('t75Overlay').classList.add('open');renderQ();}
 function closeQuiz(){stopTimer();save();document.getElementById('t75Palette').classList.remove('open');document.getElementById('t75Overlay').classList.remove('open');
  var w=document.getElementById('top75SeriesList'); if(w){w.dataset.done='';renderCard();}}
+function cleanOpt(o){return String(o||'').replace(/^\s*[a-dA-D]\)\s*/,'');}
+function cleanSol(q){
+ var t=String(q.sol||'');
+ t=t.replace(/^\s*⚡\s*Short Solution:\s*/,'');
+ t=t.split('\n').filter(function(ln){return !/^\s*उत्तर\s*:/.test(ln);}).join('\n').trim();
+ if(q.trick)t+='\n'+String(q.trick).replace(/^\s*💡\s*/,'Trick: ');
+ return t;
+}
 function renderQ(){
  stopTimer();
  var i=Math.min(Math.max(st.idx,0),74); st.idx=i; save();
  var q=T75_DATA[i], a=st.ans[i];
- document.getElementById('t75QNum').textContent=(i+1);
- var tm=document.getElementById('t75Timer'); tm.textContent=a?fmt(a.time):'00:00';
+ document.getElementById('t75Sub').textContent='Top 75 Cream Maths • Question '+(i+1)+' of 75';
+ var badge=a?(a.correct?'<span class="badge correct">Correct</span>':'<span class="badge incorrect">Incorrect</span>'):'<span class="badge skipped">Unattempted</span>';
+ var marks=a?(a.correct?'<span class="marks-chip pos">+1</span>':'<span class="marks-chip neg">-0.33</span>'):'<span class="marks-chip zero">0</span>';
+ document.getElementById('t75Meta').innerHTML=
+  '<span class="sm-qn">Q. '+(i+1)+'</span>'+badge+
+  '<span class="sm-time">You: <b id="t75Timer">'+fmt(a?a.time:0)+'</b></span>'+
+  '<span class="sm-time">Marks '+marks+'</span>';
  document.getElementById('t75Src').innerHTML=q.src?('Source: <b>'+esc(q.src)+'</b>'):'';
  document.getElementById('t75QText').textContent=q.q;
  var h='';
  q.opts.forEach(function(o,j){
-   if(!a){
-     h+='<label class="opt" data-opt="'+j+'"><input type="radio" name="t75Option" value="'+j+'"><span class="opt-txt">'+esc(o)+'</span></label>';
-   }else{
-     var cls='sol-opt', tag='';
-     if(j===q.ans){cls+=' correct-opt'; tag='<span class="tag-col"><span class="tag g">&#10003; Correct Ans'+(a.sel===j?' &bull; Yours':'')+'</span></span>';}
-     else if(j===a.sel){cls+=' wrong-opt'; tag='<span class="tag-col"><span class="tag r">&#10007; Your Ans</span></span>';}
-     if(j===a.sel)cls+=' sel';
-     h+='<div class="'+cls+'"><span class="radio"></span><span class="opt-txt">'+esc(o)+'</span>'+tag+'</div>';
-   }
+   var cls='sol-opt'+(a?' done':''), tag='';
+   if(a&&j===q.ans){cls+=' correct-opt'; tag='<span class="tag-col"><span class="tag g">&#10003; Correct Ans'+(a.sel===j?' &bull; Yours':'')+'</span></span>';}
+   else if(a&&j===a.sel){cls+=' wrong-opt'; tag='<span class="tag-col"><span class="tag r">&#10007; Your Ans</span></span>';}
+   if(a&&j===a.sel)cls+=' sel';
+   h+='<div class="'+cls+'" data-opt="'+j+'"><span class="radio"></span><span class="opt-txt">'+esc(cleanOpt(o))+'</span>'+tag+'</div>';
  });
  document.getElementById('t75Options').innerHTML=h;
- document.querySelectorAll('#t75Options [data-opt]').forEach(function(b){
+ if(!a){document.querySelectorAll('#t75Options [data-opt]').forEach(function(b){
    b.addEventListener('click',function(){answer(parseInt(b.getAttribute('data-opt'),10));});
- });
+ });}
+ var solTxt=cleanSol(q);
+ var solBody=(typeof solHTML==='function')?solHTML(solTxt,'',false):esc(solTxt);
  document.getElementById('t75Sol').innerHTML=a?(
    '<div class="sol-card"><div class="sol-tab">Solution</div>'+
-   '<div class="sc-head"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="co">CORRECT OPTION</span><span class="co-txt">'+'ABCD'[q.ans]+'. '+esc(q.opts[q.ans])+'</span>'+
-   '<span class="badge '+(a.correct?'correct':'incorrect')+'">'+(a.correct?'Correct':'Incorrect')+'</span>'+
-   '<span style="font-size:13px">Time: <b>'+fmt(a.time)+'</b></span></div></div>'+
-   '<div class="sc-body">'+esc(q.sol)+(q.trick?'<div class="t75-trick">'+esc(q.trick)+'</div>':'')+'</div></div>'):'';
+   '<div class="sc-head"><div style="display:flex;align-items:center;gap:10px"><span class="co">CORRECT OPTION</span><span class="co-txt">'+'ABCD'[q.ans]+'. '+esc(cleanOpt(q.opts[q.ans]))+'</span></div></div>'+
+   '<div class="sc-body">'+solBody+'</div></div>'):'';
  var pv=document.getElementById('t75Prev'), nx=document.getElementById('t75Next');
  pv.disabled=(i===0); pv.style.opacity=(i===0?'.4':'1');
  pv.onclick=function(){if(st.idx>0){st.idx--;renderQ();}};
- nx.textContent=(i===74?'Finish':'Save & Next');
+ nx.textContent=(i===74?'Finish':'Next');
  nx.onclick=function(){if(st.idx<74){st.idx++;renderQ();}else{closeQuiz();}};
  var sc=document.getElementById('t75Scroll'); if(sc)sc.scrollTop=0;
  if(!a){t0=Date.now();timer=setInterval(function(){var el=document.getElementById('t75Timer');if(el)el.textContent=fmt((Date.now()-t0)/1000);},250);}
@@ -22863,13 +22867,14 @@ function answer(sel){
 function renderPal(){
  var done=Object.keys(st.ans).length, right=0,tot=0;
  Object.keys(st.ans).forEach(function(k){if(st.ans[k].correct)right++; tot+=st.ans[k].time;});
- document.getElementById('t75Score').textContent='Done: '+done+'/75  \u2022  Sahi: '+right+'  \u2022  Galat: '+(done-right)+'  \u2022  Kul time: '+fmt(tot);
- document.getElementById('t75Legend').innerHTML=
-  '<div class="li"><span class="sw sw-ans">'+right+'</span><span>Sahi</span></div>'+
-  '<div class="li"><span class="sw sw-notans">'+(done-right)+'</span><span>Galat</span></div>'+
-  '<div class="li"><span class="sw sw-notvis">'+(75-done)+'</span><span>Baaki</span></div>';
+ document.getElementById('t75DonePill').textContent=done+'/75 Done';
+ document.getElementById('t75Score').textContent='Sahi: '+right+'  •  Galat: '+(done-right)+'  •  Kul time: '+fmt(tot);
+ document.getElementById('t75Counts').innerHTML=
+  '<span class="c"><span class="n g">'+right+'</span> Correct</span>'+
+  '<span class="c"><span class="n r">'+(done-right)+'</span> Incorrect</span>'+
+  '<span class="c"><span class="n w">'+(75-done)+'</span> Unattempted</span>';
  var h='';
- for(var i=0;i<75;i++){var a=st.ans[i];var cls='pal-btn '+(a?(a.correct?'answered':'not_answered'):'');if(i===st.idx)cls+=' current';
+ for(var i=0;i<75;i++){var a=st.ans[i];var cls='sp-btn '+(a?(a.correct?'correct':'incorrect'):'skipped');if(i===st.idx)cls+=' current';
    h+='<button type="button" class="'+cls+'" data-pal="'+i+'">'+(i+1)+'</button>';}
  var pal=document.getElementById('t75Pal'); pal.innerHTML=h;
  pal.querySelectorAll('[data-pal]').forEach(function(b){b.addEventListener('click',function(){st.idx=parseInt(b.getAttribute('data-pal'),10);document.getElementById('t75Palette').classList.remove('open');renderQ();});});
