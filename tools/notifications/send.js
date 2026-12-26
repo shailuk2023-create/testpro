@@ -413,14 +413,14 @@ async function main() {
             var rBody = (typeof re.body === 'string') ? re.body : '';
             var rId = 'report-' + safeId;
             var rWrote = await writeNotif(rId, {
-              type: 'report', title: rTitle, body: rBody, target: re.target,
+              type: (re.type === 'announcement' ? 'announcement' : 'report'), title: rTitle, body: rBody, target: re.target,
               createdAt: (typeof re.createdAt === 'number' ? re.createdAt : Date.now()),
               data: (re.data && typeof re.data === 'object') ? re.data : {}
             });
             if (rWrote) {
               var rData = (re.data && typeof re.data === 'object') ? re.data : {};
-              var rUrl = APP_URL + '?fixCh=' + encodeURIComponent(rData.chapter || '') + '&fixTest=' + encodeURIComponent(rData.test || '') + '&fixQ=' + encodeURIComponent(rData.qnum || '') + '&t=' + Date.now();
-              await fanOut(rTitle, rBody, re.target, 'normal', rUrl);
+              var rUrl = (re.type === 'announcement') ? APP_URL : APP_URL + '?fixCh=' + encodeURIComponent(rData.chapter || '') + '&fixTest=' + encodeURIComponent(rData.test || '') + '&fixQ=' + encodeURIComponent(rData.qnum || '') + '&t=' + Date.now();
+              await fanOut(rTitle, rBody, re.target === 'all' ? '' : re.target, re.type === 'announcement' ? 'high' : 'normal', rUrl);
               summary.report.push('sent:' + re.responseId);
             } else {
               summary.report.push('skipped-exists:' + re.responseId);
