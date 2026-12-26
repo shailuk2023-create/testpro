@@ -22742,6 +22742,12 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 #t75Overlay .sc-body.tp-maths .ca-sol-list.tp-steps{counter-reset:tp-step}
 #t75Overlay .sc-body.tp-maths .ca-sol-list.tp-steps li::before{content:counter(tp-step) ".";counter-increment:tp-step;left:0}
 #t75Overlay .sc-body.tp-maths .tp-pre{margin-bottom:10px}
+#t75HeadCounts{display:flex;align-items:center;gap:8px}
+#t75HeadCounts .hc{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0}
+#t75HeadCounts .hc.g{background:#1b9e4b}
+#t75HeadCounts .hc.r{background:#b52b27}
+#t75HeadCounts .ht{background:#fff;color:#1f2937;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:5px}
+#t75HeadCounts .ht svg{width:15px;height:15px;flex-shrink:0}
 #t75Backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none}
 #t75Backdrop.show{display:block}
 #t75PalHandle{display:none}
@@ -22766,7 +22772,7 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
       </div>
     </div>
     <div class="right">
-      <button class="pill-btn" id="t75DonePill" type="button">0/75 Done</button>
+      <div id="t75HeadCounts" aria-label="Correct, wrong and total time"></div>
     </div>
   </div>
   <div class="sol-main">
@@ -22938,8 +22944,11 @@ function answer(sel){
 function renderPal(){
  var done=Object.keys(st.ans).length, right=0,tot=0;
  Object.keys(st.ans).forEach(function(k){if(st.ans[k].correct)right++; tot+=st.ans[k].time;});
- document.getElementById('t75DonePill').textContent=done+'/75 Done';
- document.getElementById('t75Score').textContent='Sahi: '+right+'  •  Galat: '+(done-right)+'  •  Kul time: '+fmt(tot);
+ document.getElementById('t75HeadCounts').innerHTML=
+  '<span class="hc g" title="Sahi">'+right+'</span>'+
+  '<span class="hc r" title="Galat">'+(done-right)+'</span>'+
+  '<span class="ht" title="Kul time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+fmt(tot)+'</span>';
+ document.getElementById('t75Score').textContent='';
  document.getElementById('t75Counts').innerHTML=
   '<span class="c"><span class="n g">'+right+'</span> Correct</span>'+
   '<span class="c"><span class="n r">'+(done-right)+'</span> Incorrect</span>'+
