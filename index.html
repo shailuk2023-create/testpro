@@ -22735,6 +22735,20 @@ body.rg-is-owner .rg-adm-nav{display:flex!important}
 #t75Overlay{position:fixed;inset:0;z-index:9999;height:100dvh;display:none;flex-direction:column;background:var(--surface);overflow:hidden}
 #t75Overlay.open{display:flex}
 #t75Overlay .sol-header .ts{display:block}
+#t75Overlay .sol-header{gap:8px;padding:8px 10px}
+#t75Overlay .sol-header .left{flex:1 1 auto;min-width:0;gap:10px}
+#t75Overlay .sol-header .left>div{min-width:0;overflow:hidden}
+#t75Overlay .sol-header .tt,#t75Overlay .sol-header .ts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t75Overlay .sol-header .right{flex-shrink:0}
+#t75Close::before{content:"";width:20px;height:20px;background:#fff;display:block;transition:transform .18s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+#t75Close:hover::before{transform:translateX(-2px)}
+@media (max-width:600px){
+#t75HeadCounts{gap:6px}
+#t75HeadCounts .hc{width:28px;height:28px;font-size:13px}
+#t75HeadCounts .ht{padding:5px 9px;font-size:12px}
+#t75Overlay .sol-header .back{width:36px;height:36px}
+#t75Overlay .sol-header .ts{font-size:11px}
+}
 #t75Overlay .sol-opt{cursor:pointer}
 #t75Overlay .sol-opt.done{cursor:default}
 #t75Overlay .sc-body.tp-maths .ca-sol{line-height:1.8}
@@ -22897,7 +22911,7 @@ function renderQ(){
  stopTimer();
  var i=Math.min(Math.max(st.idx,0),74); st.idx=i; save();
  var q=T75_DATA[i], a=st.ans[i];
- document.getElementById('t75Sub').textContent='Top 75 Cream Maths • Question '+(i+1)+' of 75';
+ document.getElementById('t75Sub').textContent='Top 75 Maths • Q '+(i+1)+'/75';
  var badge=a?(a.correct?'<span class="badge correct">Correct</span>':'<span class="badge incorrect">Incorrect</span>'):'<span class="badge skipped">Unattempted</span>';
  var marks=a?(a.correct?'<span class="marks-chip pos">+1</span>':'<span class="marks-chip neg">-0.33</span>'):'<span class="marks-chip zero">0</span>';
  document.getElementById('t75Meta').innerHTML=
