@@ -2015,6 +2015,14 @@ body.fb-gated::before{content:none!important}
 .settings-v2 #setChangePwBtn:disabled{opacity:.6}
 .settings-v2 #setChangePwErr{margin-top:12px;padding:11px 13px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.5}
 .settings-v2 .set-account .fb-auth-links{margin-top:12px;text-align:center}
+.settings-v2 .set-app-version{margin:8px 2px 0;font-size:12px;font-weight:600;color:var(--muted2)}
+.settings-v2 .set-account h3{margin-bottom:12px}
+.settings-v2 #setAccountStatus{font-size:13.5px;padding:11px 13px}
+.settings-v2 .set-account label{letter-spacing:.04em;text-transform:uppercase;font-size:11.5px}
+.settings-v2 .set-account label input{text-transform:none;letter-spacing:normal}
+.settings-v2 #setLogoutBtn{width:100%;margin-top:14px;padding:13px 16px;border-radius:14px;font-size:14.5px;font-weight:800;cursor:pointer}
+.settings-v2 #setChangeForgotLink{font-size:13px;font-weight:700;color:var(--teal);text-decoration:none}
+
 
 .settings-v2 .set-row{display:flex!important;align-items:center;justify-content:space-between;gap:14px;margin-top:14px!important;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface2);cursor:pointer}
 .set-row-t b{display:block;font-size:14px;color:var(--text-strong)}
@@ -6100,7 +6108,7 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
       <section class="card set-card set-account">
         <h3><span class="set-ic ic-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>Account</h3>
         <p class="set-acct-status" id="setAccountStatus">Not logged in</p>
-        <p class="set-acct-status" id="setAppVersion"></p>
+        <p class="set-app-version" id="setAppVersion"></p>
         <div id="setEmailForm">
           <label>Email
             <input id="setEmail" type="email" placeholder="you@example.com" autocomplete="email">
