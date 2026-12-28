@@ -6099,10 +6099,15 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           </div>
         </div>
         <div id="setChangePwWrap" hidden>
+          <label>Current password (Google se login hai aur password set nahi hai to khali chhodo)
+            <input id="setCurrentPassword" type="password" placeholder="Purana password" autocomplete="current-password">
+          </label>
           <label>New password
             <input id="setNewPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
           </label>
+          <p class="fb-auth-err" id="setChangePwErr" hidden></p>
           <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px">Change password</button>
+          <div class="fb-auth-links"><a href="#" id="setChangeForgotLink">Forgot your password? Reset link email par bhejo</a></div>
         </div>
         <button class="fb-logout-btn" id="setLogoutBtn" hidden>Logout</button>
       </section>
@@ -16920,7 +16925,7 @@ async function submitEmailAuth(which){
       var re = $('fbRegErr');
       if (re) showErr(re, 'No account exists for this email — register here');
       if (x.err){ x.err.textContent = ''; x.err.hidden = true; }
-    } else showErr(x.err, emailErrorText(code));
+    } else showErr(x.err, emailErrorText(code) + (code ? ' [' + code + ']' : ''));
   }
   finally { if (x.btn) x.btn.disabled = false; }
 }
@@ -16936,14 +16941,22 @@ function toggleEmailMode(which, ev){
 async function forgotPassword(which, ev){
   if (ev) ev.preventDefault();
   var x = errEls(which);
-  var email = ((x.em && x.em.value) || '').trim();
-  if (x.err){ x.err.textContent = ''; x.err.hidden = true; x.err.classList.remove('ok'); }
-  if (!validEmail(email)){ showErr(x.err, 'Enter a valid email address first'); return; }
-  if (!fb || !F){ showErr(x.err, 'No internet — check your connection'); return; }
+  /* v122 auth fix 28 Dec: email jahan bhi bhara ho wahan se lo — Register
+     form, Login form, Settings, ya logged-in account ka email. Pehle sirf
+     usi form ka email dekhta tha, khali milne par link jaati hi nahi thi. */
+  var cands = [x.em && x.em.value, ($('fbEmail')||{}).value, ($('fbRegEmail')||{}).value, ($('setEmail')||{}).value, (fb && fb.user && fb.user.email) || ''];
+  var email = '';
+  for (var i=0;i<cands.length;i++){ var v=((cands[i]||'')+'').trim(); if (validEmail(v)){ email=v; break; } }
+  var errEl = (which==='settings' && fb && fb.user && $('setChangePwErr')) ? $('setChangePwErr') : x.err;
+  if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
+  if (!validEmail(email)){ showErr(errEl, 'Pehle upar apna email likho, phir Forgot password dabao'); return; }
+  if (!fb || !F){ showErr(errEl, 'No internet — check your connection'); return; }
   try {
-    await F.sendPasswordResetEmail(fb.auth, email);
-    showErr(x.err, 'Reset link sent to your email — check your inbox', true);
-  } catch(e){ showErr(x.err, emailErrorText(e && e.code)); }
+    await F.sendPasswordResetEmail(fb.auth, email, {url: window.location.origin + window.location.pathname, handleCodeInApp:false});
+    /* Firebase email-enumeration protection: galat/Google-only email par bhi
+       success dikhta hai par mail nahi jaati — user ko sach batao. */
+    showErr(errEl, 'Agar ' + email + ' par password wala account hai to reset link bhej di hai — Inbox aur Spam dono check karo. Mail na aaye to ho sakta hai account sirf Google se bana ho, tab Google button se login karo.', true);
+  } catch(e){ showErr(errEl, emailErrorText(e && e.code) + (e && e.code ? ' [' + e.code + ']' : '')); }
 }
 
 function clearEmailLinkUrl(){
@@ -16984,17 +16997,46 @@ function clearEmailLinkPrompt(){
   var er = $('fbLinkPromptErr'); if (er){ er.textContent = ''; er.hidden = true; }
 }
 async function changePassword(){
-  var pwEl = $('setNewPassword');
-  var errEl = $('setAuthErr');
+  var pwEl = $('setNewPassword'), curEl = $('setCurrentPassword');
+  /* v122 auth fix 28 Dec: pehle error setAuthErr me jata tha jo logged-in
+     user ke liye hidden form ke andar tha — button mara hua lagta tha.
+     Ab visible setChangePwErr + current password se reauthenticate. */
+  var errEl = $('setChangePwErr') || $('setAuthErr');
   var pw = (pwEl && pwEl.value) || '';
-  if (errEl){ errEl.textContent = ''; errEl.hidden = true; errEl.classList.remove('ok'); }
-  if (pw.length < 6){ showErr(errEl, 'Password must be at least 6 characters'); return; }
-  if (!fb || !F || !fb.user){ showErr(errEl, 'Please log in first'); return; }
+  var cur = (curEl && curEl.value) || '';
+  if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
+  if (pw.length < 6){ showErr(errEl, 'New password kam se kam 6 character ka rakho'); return; }
+  if (!fb || !F || !fb.user){ showErr(errEl, 'Pehle login karo, phir password change hoga'); return; }
+  var btn = $('setChangePwBtn'); if (btn) btn.disabled = true;
   try {
-    await F.updatePassword(fb.user, pw);
-    if (pwEl) pwEl.value = '';
-    showErr(errEl, 'Password changed', true);
-  } catch(e){ showErr(errEl, emailErrorText(e && e.code)); }
+    var providers = (fb.user.providerData || []).map(function(p){ return p.providerId; });
+    var hasPw = providers.indexOf('password') !== -1;
+    if (hasPw && cur){
+      await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, cur));
+    }
+    try {
+      if (hasPw) await F.updatePassword(fb.user, pw);
+      else await F.linkWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, pw));
+    } catch(e1){
+      if (e1 && e1.code === 'auth/requires-recent-login'){
+        if (hasPw && !cur){ showErr(errEl, 'Suraksha ke liye upar Current password me purana password likho, phir Change dabao'); return; }
+        if (!hasPw && F.reauthenticateWithPopup && F.GoogleAuthProvider){
+          await F.reauthenticateWithPopup(fb.user, new F.GoogleAuthProvider());
+          await F.linkWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, pw));
+        } else throw e1;
+      } else if (e1 && e1.code === 'auth/provider-already-linked'){
+        await F.updatePassword(fb.user, pw);
+      } else throw e1;
+    }
+    if (pwEl) pwEl.value=''; if (curEl) curEl.value='';
+    showErr(errEl, 'Password change ho gaya — ab naye password se kisi bhi device par login hoga', true);
+    updateSettingsAccount();
+  } catch(e){
+    var code = e && e.code;
+    if (code === 'auth/wrong-password' || code === 'auth/invalid-credential')
+      showErr(errEl, 'Current password galat hai — purana password sahi likho, ya neeche Forgot se reset link mangao [' + code + ']');
+    else showErr(errEl, emailErrorText(code) + (code ? ' [' + code + ']' : ''));
+  } finally { if (btn) btn.disabled = false; }
 }
 
 /* v40: Firestore init with fallback — if the offline-persistent init
@@ -17816,6 +17858,7 @@ function wireSettings(){
   var tg = $('setAuthToggle'); if (tg) tg.addEventListener('click', function(e){ toggleEmailMode('settings', e); });
   var fg = $('setForgotLink'); if (fg) fg.addEventListener('click', function(e){ forgotPassword('settings', e); });
   var cp = $('setChangePwBtn'); if (cp) cp.addEventListener('click', changePassword);
+  var cf = $('setChangeForgotLink'); if (cf) cf.addEventListener('click', function(e){ forgotPassword('settings', e); });
   var lo = $('setLogoutBtn'); if (lo) lo.addEventListener('click', function(){ signOut(); });
   /* v38: Sync Now wiring removed (button gone; sync is automatic) */
   var sv = $('view-settings');
@@ -18016,6 +18059,8 @@ async function loadSdk(){
       signInWithEmailLink: authMod.signInWithEmailLink,
       isSignInWithEmailLink: authMod.isSignInWithEmailLink,
       updatePassword: authMod.updatePassword,
+      reauthenticateWithCredential: authMod.reauthenticateWithCredential,
+      reauthenticateWithPopup: authMod.reauthenticateWithPopup,
       updateProfile: authMod.updateProfile,
       linkWithCredential: authMod.linkWithCredential,
       EmailAuthProvider: authMod.EmailAuthProvider,
