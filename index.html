@@ -6099,14 +6099,15 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           </div>
         </div>
         <div id="setChangePwWrap" hidden>
-          <label>Current password (Google se login hai aur password set nahi hai to khali chhodo)
+          <p class="set-acct-status" id="setPwNote" hidden style="font-weight:700;line-height:1.5"></p>
+          <label id="setCurrentPwLabel">Current password
             <input id="setCurrentPassword" type="password" placeholder="Purana password" autocomplete="current-password">
           </label>
-          <label>New password
+          <label><span id="setNewPwLabel">New password</span>
             <input id="setNewPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
           </label>
           <p class="fb-auth-err" id="setChangePwErr" hidden></p>
-          <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px">Change password</button>
+          <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px;font-size:16px;padding:12px 18px">Change password</button>
           <div class="fb-auth-links"><a href="#" id="setChangeForgotLink">Forgot your password? Reset link email par bhejo</a></div>
         </div>
         <button class="fb-logout-btn" id="setLogoutBtn" hidden>Logout</button>
@@ -13091,7 +13092,7 @@ attachSwipe($('solScroll'),
             <div class="fb-modal-userinfo"><b id="fbPwSetName">Student</b><span id="fbPwSetEmail"></span></div>
             <span class="au-verified" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           </div>
-          <p class="fb-modal-sub au-pwsub">Set a password — then you can log in with Google or email and password.</p>
+          <p class="fb-modal-sub au-pwsub" id="fbPwSetSub">Set a password — then you can log in with Google or email and password.</p>
           <label class="au-f"><span class="au-lb">Password</span>
             <span class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="fbPwSetPw" type="password" placeholder="At least 6 characters" autocomplete="new-password"><button type="button" class="au-eye" data-eye aria-label="Show password"><svg class="e-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="e-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span>
             <span class="au-meter" data-for="fbPwSetPw" data-l="0"><i></i><i></i><i></i><i></i><em>Password strength</em></span>
@@ -13100,9 +13101,9 @@ attachSwipe($('solScroll'),
             <span class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="fbPwSetPw2" type="password" placeholder="Re-enter password" autocomplete="new-password"><button type="button" class="au-eye" data-eye aria-label="Show password"><svg class="e-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="e-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span>
           </label>
           <p class="fb-auth-err" id="fbPwSetErr" hidden></p>
-          <button class="fb-email-btn" id="fbPwSetBtn">Set a password</button>
+          <button class="fb-email-btn" id="fbPwSetBtn">Naya password set karo</button>
           <div class="fb-auth-links au-x" style="justify-content:center;margin-top:4px">
-            <a href="#" id="fbPwSkipBtn">Baad me</a>
+            <a href="#" id="fbPwSkipBtn">Baad me — Settings se set karunga</a>
           </div>
         </div>
         <div id="fbLinkWrap" hidden>
@@ -13144,6 +13145,7 @@ attachSwipe($('solScroll'),
           <div class="fb-auth-links au-x" style="justify-content:center;margin-top:4px">
             <a href="#" id="fbLoginToReg">New here? Register</a>
           </div>
+          <p class="fb-modal-note" style="text-align:left;line-height:1.55"><b>Reset link email par na aaye to?</b> Matlab is email par password wala account nahi hai — account sirf Google wala hai, isliye link kabhi nahi aayegi. Upar <b>Google se one-click login</b> dabao, andar aakar <b>Settings → Password set karo</b> se naya password banao. Uske baad email+password login chalega.</p>
         </div>
         <p class="fb-modal-note" id="fbModalNote">Log in to open the app. Internet is required the first time.</p>
       </div>
@@ -16479,6 +16481,12 @@ function showPwStep(user, viaLink){
      arrived via link, not Google — name the right path either way. */
   var tps = document.querySelector('#fbModalRegister .fb-modal-sub .t-pw');
   if (tps) tps.textContent = viaLink ? 'Logged in with the link — now set a password.' : 'Signed in with Google — now set a password.';
+  /* v122 auth fix 28 Dec (3): purane Google-only user ko sach saaf batao —
+     purana password Google login ke samay reset ho gaya tha, isliye purana
+     password aur reset link dono kaam nahi karenge. Rasta yahi hai: yahan
+     naya password set karo, phir manual login chalega. */
+  var psub = $('fbPwSetSub');
+  if (psub) psub.innerHTML = '<b>Google login ho gaya.</b> Is account par abhi password set nahi hai — purana password Google login lagne ke samay reset ho gaya tha, isliye purana password aur Forgot reset link kaam nahi karenge. <b>Yahan naya password set kar do</b>, phir kisi bhi device par email+password se login chalega. Baad me karna hai to Settings me bada saaf <b>Password set karo</b> option milega.';
   var epw = $('fbLinkPromptWrap'); if (epw) epw.hidden = true; /* v48: the link prompt gives way to the pw step */
   try { document.body.classList.add('fb-gated'); } catch(e){}
   var name = user.displayName || (user.email ? user.email.split('@')[0] : 'Student');
@@ -16570,6 +16578,18 @@ function updateSettingsAccount(){
   var _av = $('setAppVersion'); if (_av) _av.textContent = 'Version ' + APP_VERSION;
   var ef = $('setEmailForm'); if (ef) ef.hidden = !!u;
   var cp = $('setChangePwWrap'); if (cp) cp.hidden = !u;
+  /* v122 auth fix 28 Dec (3): Google-only account (password provider nahi)
+     par Settings me bada saaf Password set karo — current password box
+     chhupa do, kyunki purana password hai hi nahi. */
+  try {
+    var _hasPw = !!(u && hasProvider(u, 'password'));
+    var _note = $('setPwNote'), _curLab = $('setCurrentPwLabel'), _newLab = $('setNewPwLabel'), _btn = $('setChangePwBtn'), _forgot = $('setChangeForgotLink');
+    if (_note){ _note.hidden = !(u && !_hasPw); if (u && !_hasPw) _note.innerHTML = '⚠️ <b>Is account par password set nahi hai.</b> Purana password Google login lagne ke samay reset ho gaya tha, isliye purana password aur reset link kaam nahi karenge. Neeche naya password likhkar <b>Password set karo</b> dabao — current password nahi manga jayega. Phir email+password login chalega.'; }
+    if (_curLab) _curLab.hidden = !(u && _hasPw);
+    if (_newLab) _newLab.textContent = (u && !_hasPw) ? 'Naya password banao' : 'New password';
+    if (_btn) _btn.textContent = (u && !_hasPw) ? '🔑 Password set karo' : 'Change password';
+    if (_forgot) _forgot.textContent = (u && !_hasPw) ? 'Reset link is account par nahi aayegi — upar se password set karo' : 'Forgot your password? Reset link email par bhejo';
+  } catch(e){}
   var lo = $('setLogoutBtn'); if (lo) lo.hidden = !u;
     /* v39: settings profile hero (UI only) */
   var hn = $('setHeroName');
@@ -16707,7 +16727,11 @@ function routePopupUser(cred, user){
   var isNew = false;
   try { var info = F.getAdditionalUserInfo ? F.getAdditionalUserInfo(cred) : null; isNew = !!(info && info.isNewUser); } catch(e){}
   autofillGoogleProfile(user);
-  if (isNew){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); } /* v121c: prompt sirf brand-new signup par */
+  /* v122 auth fix 28 Dec (3): sirf brand-new nahi — purana Google user jiske
+     account me password provider nahi hai (purana password reset ho gaya tha)
+     use bhi fresh Google login par password-set prompt milega. Auto-login
+     (boot) par nahi, isliye logged-in user disturb/logout nahi hoga. */
+  if (isNew || shouldPromptPw(user)){ showPwStep(user); updateHeader(); updateModalView(); updateSettingsAccount(); }
   else { enterApp(); setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge(); }
 }
 function signInFailed(e){
@@ -16973,7 +16997,7 @@ async function forgotPassword(which, ev){
     }
     /* Firebase email-enumeration protection: galat/Google-only email par bhi
        success dikhta hai par mail nahi jaati — user ko sach batao. */
-    showErr(errEl, 'Agar ' + email + ' par password wala account hai to reset link bhej di hai — Inbox aur Spam dono check karo. Mail na aaye to ho sakta hai account sirf Google se bana ho, tab Google button se login karo.', true);
+    showErr(errEl, 'Reset link ki request bhej di hai, lekin sach ye hai: link sirf tab aayegi jab ' + email + ' par password wala account ho. 5 minute me Inbox/Spam me link na aaye to matlab account sirf Google wala hai aur link kabhi nahi aayegi — Google button se login karo, phir Settings → Password set karo se naya password banao. Uske baad email+password login chalega.', true);
   } catch(e){ showErr(errEl, emailErrorText(e && e.code) + (e && e.code ? ' [' + e.code + ']' : '')); }
 }
 
@@ -17053,12 +17077,13 @@ async function changePassword(){
       } else throw e1;
     }
     if (pwEl) pwEl.value=''; if (curEl) curEl.value='';
-    showErr(errEl, 'Password change ho gaya — ab naye password se kisi bhi device par login hoga', true);
+    try { if (fb.user && fb.user.reload) await fb.user.reload(); } catch(e){}
+    showErr(errEl, hasPw ? 'Password change ho gaya — ab naye password se kisi bhi device par login hoga' : '✅ Password set ho gaya — ab email+password se kisi bhi device par login chalega. Logout karke ek baar test kar lo.', true);
     updateSettingsAccount();
   } catch(e){
     var code = e && e.code;
     if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use')
-      showErr(errEl, 'Is email par pehle se password wala account hai, isliye yahan password set nahi hua. Logout karke wahi purana password dalo jo pehle chalta tha, ya Forgot password se reset link mangao. [' + code + ']');
+      showErr(errEl, 'Is email par ek alag password wala account pehle se hai, isliye Google account par password set nahi hua. Us alag account ka password yaad ho to logout karke usi se login karo; reset link sirf usi password wale account par aayegi. [' + code + ']');
     else if (code === 'auth/wrong-password' || code === 'auth/invalid-credential')
       showErr(errEl, 'Current password galat hai — purana password sahi likho, ya neeche Forgot se reset link mangao [' + code + ']');
     else showErr(errEl, emailErrorText(code) + (code ? ' [' + code + ']' : ''));
@@ -17791,6 +17816,7 @@ async function submitPasswordSet(){
       if (e2 && e2.code === 'auth/provider-already-linked' && F.updatePassword) await F.updatePassword(fb.user, pw);
       else throw e2;
     }
+    try { if (fb.user && fb.user.reload) await fb.user.reload(); } catch(e){}
     enterApp();
     setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge();
   } catch(e){
@@ -17803,7 +17829,7 @@ async function submitPasswordSet(){
          login par nahi chalta tha. Ab saaf batao: purana password wala
          account alag hai, usi purane password se login karo ya Forgot
          se reset karo. Logout phir bhi kabhi nahi. */
-      showErr(errEl, 'Is email par pehle se password wala account hai, isliye yahan naya password set nahi hua. Neeche Baad me dabakar app me jao, ya Logout karke wahi purana password dalo jo pehle chalta tha — Forgot password se reset link bhi mang sakte ho. [' + code + ']');
+      showErr(errEl, 'Is email par ek alag password wala account pehle se hai, isliye Google account par naya password set nahi hua. Neeche Baad me dabakar app me jao. Us alag account ka password yaad ho to logout karke usi se login karo; reset link sirf usi par aayegi. [' + code + ']');
     }
     else if (code === 'auth/requires-recent-login')
       showErr(errEl, 'Suraksha ke liye ek baar phir login karke try karo');
@@ -18174,9 +18200,11 @@ async function loadSdk(){
         try {
           var info = (rr && F.getAdditionalUserInfo) ? F.getAdditionalUserInfo(rr) : null;
           if (info && info.isNewUser) needsPw = true;
-          /* v121c FIX: purane/existing user ko password prompt KABHI nahi —
-             sirf brand-new Google signup par. Purana user seedha app me jayega,
-             uska saved login/password state bilkul disturb nahi hoga. */
+          /* v122 auth fix 28 Dec (3): fresh Google redirect se aaya purana
+             user bhi, agar password provider nahi hai to, password-set
+             prompt dekhega. rr sirf fresh redirect par hota hai — boot
+             auto-login par prompt nahi, logout bilkul nahi. */
+          else if (rr && shouldPromptPw(user)) needsPw = true;
         } catch(e){}
         if (needsPw){ showPwStep(user, viaEmailLink); updateHeader(); updateModalView(); updateSettingsAccount(); }
         else if (fbLinkingInProgress){ /* v42: Google link in flight — submitGoogleLink() enters after linkWithCredential; do NOT flip the modal to the account view or enter early */ updateHeader(); updateSettingsAccount(); }
