@@ -16588,7 +16588,10 @@ function updateSettingsAccount(){
     if (_curLab) _curLab.hidden = !(u && _hasPw);
     if (_newLab) _newLab.textContent = (u && !_hasPw) ? 'Naya password banao' : 'New password';
     if (_btn) _btn.textContent = (u && !_hasPw) ? '🔑 Password set karo' : 'Change password';
-    if (_forgot) _forgot.textContent = (u && !_hasPw) ? 'Reset link is account par nahi aayegi — upar se password set karo' : 'Forgot your password? Reset link email par bhejo';
+    /* Google-only user ko reset link ke chakkar me mat ghumao — link kabhi
+       nahi jayegi, isliye option hi chhupa do. Upar naya password set karne
+       ka box hi asal rasta hai. */
+    if (_forgot){ _forgot.hidden = !!(u && !_hasPw); _forgot.textContent = 'Forgot your password? Reset link email par bhejo'; }
   } catch(e){}
   var lo = $('setLogoutBtn'); if (lo) lo.hidden = !u;
     /* v39: settings profile hero (UI only) */
@@ -17053,7 +17056,13 @@ async function changePassword(){
   try {
     var providers = (fb.user.providerData || []).map(function(p){ return p.providerId; });
     var hasPw = providers.indexOf('password') !== -1;
-    if (hasPw && cur){
+    /* SECURITY (28 Dec): sirf logged-in session ke bharose password kabhi
+       nahi badlega — koi phone utha kar badal na le. Pehle dobara
+       verification lazmi hai: password wale account par current password,
+       Google-only account par Google reauthentication popup. Verification
+       fail/cancel ho to password bilkul nahi badlega. */
+    if (hasPw){
+      if (!cur){ showErr(errEl, 'Suraksha ke liye pehle Current password me purana password likho — bina verification password nahi badlega'); return; }
       try { await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, cur)); }
       catch(e0){
         var ct = cur.trim();
@@ -17061,18 +17070,20 @@ async function changePassword(){
           await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, ct));
         else throw e0;
       }
+    } else {
+      if (!F.reauthenticateWithPopup || !F.GoogleAuthProvider){ showErr(errEl, 'Suraksha verification ke liye Google login dobara karo, phir password set hoga'); return; }
+      try { await F.reauthenticateWithPopup(fb.user, new F.GoogleAuthProvider()); }
+      catch(eR){
+        var rc = eR && eR.code;
+        showErr(errEl, 'Google verification pura nahi hua, isliye password set nahi hua. Apna Google account select karke dobara try karo.' + (rc ? ' [' + rc + ']' : ''));
+        return;
+      }
     }
     try {
       if (hasPw) await F.updatePassword(fb.user, pw);
       else await F.linkWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, pw));
     } catch(e1){
-      if (e1 && e1.code === 'auth/requires-recent-login'){
-        if (hasPw && !cur){ showErr(errEl, 'Suraksha ke liye upar Current password me purana password likho, phir Change dabao'); return; }
-        if (!hasPw && F.reauthenticateWithPopup && F.GoogleAuthProvider){
-          await F.reauthenticateWithPopup(fb.user, new F.GoogleAuthProvider());
-          await F.linkWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, pw));
-        } else throw e1;
-      } else if (e1 && e1.code === 'auth/provider-already-linked'){
+      if (e1 && e1.code === 'auth/provider-already-linked'){
         await F.updatePassword(fb.user, pw);
       } else throw e1;
     }
