@@ -16855,7 +16855,7 @@ function emailErrorText(code){
     'auth/invalid-email': 'Enter a valid email address',
     'auth/user-not-found': 'No account exists — please register first',
     'auth/wrong-password': 'Wrong password — try again',
-    'auth/invalid-credential': 'Email or password is wrong — if you have not created an account, register first',
+    'auth/invalid-credential': 'Email ya password galat hai — purana password check karo. Google se account banaya tha to Google button se login karo, ya Forgot password karo',
     'auth/email-already-in-use': 'This email is already in use — please log in',
     'auth/weak-password': 'Password is too weak — at least 6 characters',
     'auth/network-request-failed': 'No internet — check your connection',
@@ -17684,9 +17684,21 @@ async function submitRegister(){
   } catch(e){
     var code = e && e.code;
     if (code === 'auth/email-already-in-use'){
-      showFbView('login');
-      var le = $('fbAuthErr');
-      if (le) showErr(le, 'An account already exists for this email — log in here');
+      /* v122 login fix (28 Dec 2026): naye device par gate Register screen
+         se khulta hai — purana user wahi apna purana email+password dalta
+         hai aur "account already exists" par khali Login form milta tha,
+         isliye purane password se login nahi ho raha tha. Ab wahi password
+         se seedha login try hota hai; sahi ho to app khul jayega, galat ho
+         to Login form email bhara hua milega. */
+      try {
+        await F.signInWithEmailAndPassword(fb.auth, email, pw);
+        /* onAuthStateChanged fires -> enterApp */
+      } catch(e2){
+        showFbView('login');
+        var lem = $('fbEmail'); if (lem) lem.value = email;
+        var le = $('fbAuthErr');
+        if (le) showErr(le, 'Ye email pehle se registered hai, lekin password galat hai — purana password dalo ya Forgot password karo. Google se account banaya tha to Google button use karo.');
+      }
     } else showErr(errEl, emailErrorText(code));
   } finally { if (btn) btn.disabled = false; }
 }
@@ -17783,7 +17795,7 @@ function wireModal(){
   setAuthReadyUI(false); /* v39: auth buttons disabled until the SDK is ready */
   var x = $('fbModalClose'); if (x) x.addEventListener('click', function(){ closeFbModal(); });
   var bd = $('fbModalBackdrop'); if (bd) bd.addEventListener('click', function(){ closeFbModal(); });
-  var r2l = $('fbRegToLogin'); if (r2l) r2l.addEventListener('click', function(e){ e.preventDefault(); showFbView('login'); });
+  var r2l = $('fbRegToLogin'); if (r2l) r2l.addEventListener('click', function(e){ e.preventDefault(); showFbView('login'); try { var _re = $('fbRegEmail'), _le = $('fbEmail'); if (_re && _le && _re.value && !_le.value) _le.value = _re.value; } catch(e2){} });
   var l2r = $('fbLoginToReg'); if (l2r) l2r.addEventListener('click', function(e){ e.preventDefault(); showFbView('register'); });
   var rb = $('fbRegBtn'); if (rb) rb.addEventListener('click', submitRegister);
   var psb = $('fbPwSetBtn'); if (psb) psb.addEventListener('click', submitPasswordSet);
