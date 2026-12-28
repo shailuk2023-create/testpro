@@ -4451,6 +4451,7 @@ html[data-theme="dark"] .sol-palette {
 }
 .settings-v2 .fb-logout-btn:hover{background:#ef4444;color:#fff}
 .settings-v2 .fb-auth-links a:hover{text-decoration:underline;text-underline-offset:3px}
+#setChangeForgotLink[hidden],#setChangeForgotWrap[hidden]{display:none!important}
 
 /* --- actions bar: grouped soft pill bar --- */
 .settings-v2 .set-actions{
@@ -6108,7 +6109,7 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           </label>
           <p class="fb-auth-err" id="setChangePwErr" hidden></p>
           <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px;font-size:16px;padding:12px 18px">Change password</button>
-          <div class="fb-auth-links"><a href="#" id="setChangeForgotLink">Forgot your password? Reset link email par bhejo</a></div>
+          <div class="fb-auth-links" id="setChangeForgotWrap" hidden style="display:none"><a href="#" id="setChangeForgotLink" hidden style="display:none">Forgot your password? Reset link email par bhejo</a></div>
         </div>
         <button class="fb-logout-btn" id="setLogoutBtn" hidden>Logout</button>
       </section>
@@ -16591,7 +16592,7 @@ function updateSettingsAccount(){
     /* Google-only user ko reset link ke chakkar me mat ghumao — link kabhi
        nahi jayegi, isliye option hi chhupa do. Upar naya password set karne
        ka box hi asal rasta hai. */
-    if (_forgot){ _forgot.hidden = !!(u && !_hasPw); _forgot.textContent = 'Forgot your password? Reset link email par bhejo'; }
+    if (_forgot){ var _showForgot = !!(u && _hasPw); _forgot.hidden = !_showForgot; _forgot.style.display = _showForgot ? '' : 'none'; var _fw = $('setChangeForgotWrap'); if (_fw){ _fw.hidden = !_showForgot; _fw.style.display = _showForgot ? '' : 'none'; } _forgot.textContent = 'Forgot your password? Reset link email par bhejo'; }
   } catch(e){}
   var lo = $('setLogoutBtn'); if (lo) lo.hidden = !u;
     /* v39: settings profile hero (UI only) */
