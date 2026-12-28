@@ -17085,7 +17085,7 @@ async function changePassword(){
   var cur = (curEl && curEl.value) || '';
   if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
   if (pw.length < 6){ showErr(errEl, 'New password kam se kam 6 character ka rakho'); return; }
-  try { var _prov0 = (fb && fb.user && fb.user.providerData || []).map(function(p){ return p.providerId; }); if (fb && fb.user && _prov0.indexOf('google.com') !== -1){ var _confEl = $('setConfirmPassword'); var _conf = ((_confEl && _confEl.value) || '').trim(); if (_conf !== pw){ showErr(errEl, 'Naya password dono jagah ek jaisa likho'); return; } } } catch(e){}
+  try { var _prov0 = (fb && fb.user && fb.user.providerData || []).map(function(p){ return p.providerId; }); if (fb && fb.user && _prov0.indexOf('google.com') !== -1){ var _confEl = $('setConfirmPassword'); var _conf = ((_confEl && _confEl.value) || '').trim(); if (_conf !== pw){ showErr(errEl, 'Dono password same nahi hain — pehle dono jagah ek jaisa naya password likho, tabhi Google verification khulega'); return; } } } catch(e){}
   if (!fb || !F || !fb.user){ showErr(errEl, 'Pehle login karo, phir password change hoga'); return; }
   var btn = $('setChangePwBtn'); if (btn) btn.disabled = true;
   try {
