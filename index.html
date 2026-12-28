@@ -8042,7 +8042,7 @@ var state = {
   sqSolOpen: false
 };
 
-var APP_VERSION = 122; /* must match version.txt - bump on every release */
+var APP_VERSION = 123; /* must match version.txt - bump on every release */
 var VIDEO_INLINE_TEST = true; /* v21 TESTING: inline video player - true = video app ke andar hi chalega, false = YouTube khulega (purana behavior). Feature pasand na aaye to false kar do ya v21-video wala block hata do. */
 var _viewAt = {0:'list'};   /* routeDepth -> view name (mirrors the browser history stack) */
 /* ================= v68-I — restore state after refresh =================
@@ -16587,15 +16587,20 @@ function updateSettingsAccount(){
      chhupa do, kyunki purana password hai hi nahi. */
   try {
     var _hasPw = !!(u && hasProvider(u, 'password'));
+    var _hasGoogle = !!(u && hasProvider(u, 'google.com'));
     var _note = $('setPwNote'), _curLab = $('setCurrentPwLabel'), _newLab = $('setNewPwLabel'), _btn = $('setChangePwBtn'), _forgot = $('setChangeForgotLink');
-    if (_note){ _note.hidden = !(u && !_hasPw); if (u && !_hasPw) _note.innerHTML = '⚠️ <b>Is account par password set nahi hai.</b> Purana password Google login lagne ke samay reset ho gaya tha, isliye purana password aur reset link kaam nahi karenge. Neeche naya password likhkar <b>Password set karo</b> dabao — current password nahi manga jayega. Phir email+password login chalega.'; }
-    if (_curLab){ _curLab.hidden = !(u && _hasPw); _curLab.style.display = (u && _hasPw) ? '' : 'none'; } var _confLab = $('setConfirmPwLabel'); if (_confLab){ var _showConf = !!(u && !_hasPw); _confLab.hidden = !_showConf; _confLab.style.display = _showConf ? '' : 'none'; }
-    if (_newLab) _newLab.textContent = (u && !_hasPw) ? 'Naya password banao' : 'New password';
-    if (_btn) _btn.textContent = (u && !_hasPw) ? '🔑 Password set karo' : 'Change password';
+    /* v123 (28 Dec): Google wala account ho to purana password kabhi mat
+       mango — badge me ID-Password dikhne par bhi purana password match
+       nahi ho raha tha aur reset mail bhi nahi aa rahi thi (user screenshot
+       17:24). Google verification hi suraksha hai, usi se naya password set. */
+    if (_note){ _note.hidden = !(u && _hasGoogle); if (u && _hasGoogle) _note.innerHTML = '⚠️ <b>Purana password nahi manga jayega.</b> Neeche naya password do baar likhkar button dabao, Google verification hoga, phir email+password login chalega. Reset link ka chakkar nahi hai.'; }
+    if (_curLab){ var _showCur = !!(u && _hasPw && !_hasGoogle); _curLab.hidden = !_showCur; _curLab.style.display = _showCur ? '' : 'none'; } var _confLab = $('setConfirmPwLabel'); if (_confLab){ var _showConf = !!(u && _hasGoogle); _confLab.hidden = !_showConf; _confLab.style.display = _showConf ? '' : 'none'; }
+    if (_newLab) _newLab.textContent = (u && _hasGoogle) ? 'Naya password banao' : 'New password';
+    if (_btn) _btn.textContent = (u && _hasGoogle) ? '🔑 Google verify karke naya password set karo' : 'Change password';
     /* Google-only user ko reset link ke chakkar me mat ghumao — link kabhi
        nahi jayegi, isliye option hi chhupa do. Upar naya password set karne
        ka box hi asal rasta hai. */
-    if (_forgot){ var _showForgot = !!(u && _hasPw); _forgot.hidden = !_showForgot; _forgot.style.display = _showForgot ? '' : 'none'; var _fw = $('setChangeForgotWrap'); if (_fw){ _fw.hidden = !_showForgot; _fw.style.display = _showForgot ? '' : 'none'; } _forgot.textContent = 'Forgot your password? Reset link email par bhejo'; }
+    if (_forgot){ var _showForgot = !!(u && _hasPw && !_hasGoogle); _forgot.hidden = !_showForgot; _forgot.style.display = _showForgot ? '' : 'none'; var _fw = $('setChangeForgotWrap'); if (_fw){ _fw.hidden = !_showForgot; _fw.style.display = _showForgot ? '' : 'none'; } _forgot.textContent = 'Forgot your password? Reset link email par bhejo'; }
   } catch(e){}
   var lo = $('setLogoutBtn'); if (lo) lo.hidden = !u;
     /* v39: settings profile hero (UI only) */
@@ -17055,7 +17060,7 @@ async function changePassword(){
   var cur = (curEl && curEl.value) || '';
   if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
   if (pw.length < 6){ showErr(errEl, 'New password kam se kam 6 character ka rakho'); return; }
-  try { var _prov0 = (fb && fb.user && fb.user.providerData || []).map(function(p){ return p.providerId; }); if (fb && fb.user && _prov0.indexOf('password') === -1){ var _confEl = $('setConfirmPassword'); var _conf = ((_confEl && _confEl.value) || '').trim(); if (_conf !== pw){ showErr(errEl, 'Naya password dono jagah ek jaisa likho'); return; } } } catch(e){}
+  try { var _prov0 = (fb && fb.user && fb.user.providerData || []).map(function(p){ return p.providerId; }); if (fb && fb.user && _prov0.indexOf('google.com') !== -1){ var _confEl = $('setConfirmPassword'); var _conf = ((_confEl && _confEl.value) || '').trim(); if (_conf !== pw){ showErr(errEl, 'Naya password dono jagah ek jaisa likho'); return; } } } catch(e){}
   if (!fb || !F || !fb.user){ showErr(errEl, 'Pehle login karo, phir password change hoga'); return; }
   var btn = $('setChangePwBtn'); if (btn) btn.disabled = true;
   try {
@@ -17066,7 +17071,16 @@ async function changePassword(){
        verification lazmi hai: password wale account par current password,
        Google-only account par Google reauthentication popup. Verification
        fail/cancel ho to password bilkul nahi badlega. */
-    if (hasPw){
+    var hasGoogle = providers.indexOf('google.com') !== -1;
+    if (hasGoogle){
+      if (!F.reauthenticateWithPopup || !F.GoogleAuthProvider){ showErr(errEl, 'Suraksha verification ke liye Google login dobara karo, phir password set hoga'); return; }
+      try { var _gp = new F.GoogleAuthProvider(); try { _gp.setCustomParameters({prompt: 'select_account'}); } catch(eG){} await F.reauthenticateWithPopup(fb.user, _gp); }
+      catch(eR){
+        var rc2 = eR && eR.code;
+        showErr(errEl, 'Google verification pura nahi hua, isliye password set nahi hua. Apna Google account select karke dobara try karo.' + (rc2 ? ' [' + rc2 + ']' : ''));
+        return;
+      }
+    } else if (hasPw){
       if (!cur){ showErr(errEl, 'Suraksha ke liye pehle Current password me purana password likho — bina verification password nahi badlega'); return; }
       try { await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, cur)); }
       catch(e0){
