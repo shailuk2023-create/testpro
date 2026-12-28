@@ -2022,6 +2022,16 @@ body.fb-gated::before{content:none!important}
 .settings-v2 .set-account label input{text-transform:none;letter-spacing:normal}
 .settings-v2 #setLogoutBtn{width:100%;margin-top:14px;padding:13px 16px;border-radius:14px;font-size:14.5px;font-weight:800;cursor:pointer}
 .settings-v2 #setChangeForgotLink{font-size:13px;font-weight:700;color:var(--teal);text-decoration:none}
+/* v123 clean password card: band haalat me sirf ek button */
+.settings-v2 #setChangePwWrap{padding:0;border:none;background:none;margin-top:14px}
+.settings-v2 #setPwToggleBtn{width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:14.5px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#00b4d0,#0a7ea3);color:#fff;box-shadow:0 12px 22px -12px rgba(0,150,181,.8);display:flex;align-items:center;justify-content:center;gap:8px}
+.settings-v2 #setPwToggleBtn:active{transform:scale(.99)}
+.settings-v2 #setPwToggleBtn .set-pw-chev{transition:transform .2s;font-size:12px}
+.settings-v2 #setPwToggleBtn[aria-expanded="true"] .set-pw-chev{transform:rotate(180deg)}
+.settings-v2 #setPwForm{margin-top:12px;padding:16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(160deg,var(--surface2),var(--surface))}
+.settings-v2 #setPwForm[hidden]{display:none!important}
+.settings-v2 #setPwNote{margin:0 0 4px;padding:0;border:none;background:none;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--muted2)}
+.settings-v2 #setPwCancelBtn{width:100%;margin-top:10px;border:1.5px solid var(--border2);border-radius:14px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted2)}
 
 
 .settings-v2 .set-row{display:flex!important;align-items:center;justify-content:space-between;gap:14px;margin-top:14px!important;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface2);cursor:pointer}
@@ -6124,8 +6134,10 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           </div>
         </div>
         <div id="setChangePwWrap" hidden>
-          <div class="set-pw-head"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></svg></span><div><div class="set-pw-title">Password</div><div class="set-pw-sub">Email + password login ke liye naya password set karo</div></div></div>
-          <p class="set-acct-status" id="setPwNote" hidden style="font-weight:700;line-height:1.5"></p>
+          <button type="button" id="setPwToggleBtn" aria-expanded="false" aria-controls="setPwForm">🔑 Change password <span class="set-pw-chev">▾</span></button>
+          <p class="fb-auth-err" id="setChangePwErr" hidden></p>
+          <div id="setPwForm" hidden>
+          <p id="setPwNote" hidden></p>
           <label id="setCurrentPwLabel" hidden style="display:none">Current password
             <input id="setCurrentPassword" type="password" placeholder="Purana password" autocomplete="current-password">
           </label>
@@ -6135,9 +6147,10 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           <label id="setConfirmPwLabel" hidden style="display:none">Naya password dobara likho
             <input id="setConfirmPassword" type="password" placeholder="Wahi naya password dobara" autocomplete="new-password">
           </label>
-          <p class="fb-auth-err" id="setChangePwErr" hidden></p>
-          <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px;font-size:16px;padding:12px 18px">Change password</button>
+          <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px;font-size:15px;padding:12px 18px">Google verify karke set karo</button>
+          <button type="button" id="setPwCancelBtn">Cancel</button>
           <div class="fb-auth-links" id="setChangeForgotWrap" hidden style="display:none"><a href="#" id="setChangeForgotLink" hidden style="display:none">Forgot your password? Reset link email par bhejo</a></div>
+          </div>
         </div>
         <button class="fb-logout-btn" id="setLogoutBtn" hidden>Logout</button>
       </section>
@@ -16589,6 +16602,22 @@ function updateHeader(){
 }
 
 /* ---------------- Settings account section ---------------- */
+/* v123 clean UI: password form band rahe, Change password click par khule */
+function closeSetPwForm(clear){
+  var f = $('setPwForm'), t = $('setPwToggleBtn');
+  if (f) f.hidden = true;
+  if (t) t.setAttribute('aria-expanded', 'false');
+  if (clear){ ['setCurrentPassword','setNewPassword','setConfirmPassword'].forEach(function(id){ var e = $(id); if (e) e.value = ''; }); }
+}
+function toggleSetPwForm(){
+  var f = $('setPwForm'), t = $('setPwToggleBtn');
+  if (!f) return;
+  var open = f.hidden;
+  f.hidden = !open;
+  if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) closeSetPwForm(true);
+  else { var e = $('setChangePwErr'); if (e){ e.textContent=''; e.hidden=true; e.classList.remove('ok'); } }
+}
 function updateSettingsAccount(){
   var u = fb && fb.user;
   /* v110: show the profile name (the name the user chose) first — the
@@ -16606,7 +16635,7 @@ function updateSettingsAccount(){
      AVAILABLE version — the two must never disagree). */
   var _av = $('setAppVersion'); if (_av) _av.textContent = 'Version ' + APP_VERSION;
   var ef = $('setEmailForm'); if (ef) ef.hidden = !!u;
-  var cp = $('setChangePwWrap'); if (cp) cp.hidden = !u;
+  var cp = $('setChangePwWrap'); if (cp) cp.hidden = !u; if (!u && typeof closeSetPwForm === 'function') closeSetPwForm(true);
   /* v122 auth fix 28 Dec (3): Google-only account (password provider nahi)
      par Settings me bada saaf Password set karo — current password box
      chhupa do, kyunki purana password hai hi nahi. */
@@ -16618,10 +16647,10 @@ function updateSettingsAccount(){
        mango — badge me ID-Password dikhne par bhi purana password match
        nahi ho raha tha aur reset mail bhi nahi aa rahi thi (user screenshot
        17:24). Google verification hi suraksha hai, usi se naya password set. */
-    if (_note){ _note.hidden = !(u && _hasGoogle); if (u && _hasGoogle) _note.innerHTML = '⚠️ <b>Purana password nahi manga jayega.</b> Neeche naya password do baar likhkar button dabao, Google verification hoga, phir email+password login chalega. Reset link ka chakkar nahi hai.'; }
+    if (_note){ _note.hidden = !(u && _hasGoogle); if (u && _hasGoogle) _note.textContent = 'Naya password do baar likho — Google verification ke baad set hoga.'; }
     if (_curLab){ var _showCur = !!(u && _hasPw && !_hasGoogle); _curLab.hidden = !_showCur; _curLab.style.display = _showCur ? '' : 'none'; } var _confLab = $('setConfirmPwLabel'); if (_confLab){ var _showConf = !!(u && _hasGoogle); _confLab.hidden = !_showConf; _confLab.style.display = _showConf ? '' : 'none'; }
     if (_newLab) _newLab.textContent = (u && _hasGoogle) ? 'Naya password banao' : 'New password';
-    if (_btn) _btn.textContent = (u && _hasGoogle) ? '🔑 Google verify karke naya password set karo' : 'Change password';
+    if (_btn) _btn.textContent = (u && _hasGoogle) ? '🔑 Google verify karke set karo' : 'Change password';
     /* Google-only user ko reset link ke chakkar me mat ghumao — link kabhi
        nahi jayegi, isliye option hi chhupa do. Upar naya password set karne
        ka box hi asal rasta hai. */
@@ -17131,7 +17160,7 @@ async function changePassword(){
         await F.updatePassword(fb.user, pw);
       } else throw e1;
     }
-    if (pwEl) pwEl.value=''; if (curEl) curEl.value=''; var _confClear=$('setConfirmPassword'); if (_confClear) _confClear.value='';
+    if (pwEl) pwEl.value=''; if (curEl) curEl.value=''; var _confClear=$('setConfirmPassword'); if (_confClear) _confClear.value=''; closeSetPwForm(true);
     try { if (fb.user && fb.user.reload) await fb.user.reload(); } catch(e){}
     showErr(errEl, hasPw ? 'Password change ho gaya — ab naye password se kisi bhi device par login hoga' : '✅ Password set ho gaya — ab email+password se kisi bhi device par login chalega. Logout karke ek baar test kar lo.', true);
     updateSettingsAccount();
@@ -17968,6 +17997,8 @@ function wireSettings(){
   var tg = $('setAuthToggle'); if (tg) tg.addEventListener('click', function(e){ toggleEmailMode('settings', e); });
   var fg = $('setForgotLink'); if (fg) fg.addEventListener('click', function(e){ forgotPassword('settings', e); });
   var cp = $('setChangePwBtn'); if (cp) cp.addEventListener('click', changePassword);
+  var pt = $('setPwToggleBtn'); if (pt) pt.addEventListener('click', toggleSetPwForm);
+  var pc = $('setPwCancelBtn'); if (pc) pc.addEventListener('click', function(){ closeSetPwForm(true); var e = $('setChangePwErr'); if (e){ e.textContent=''; e.hidden=true; e.classList.remove('ok'); } });
   var cf = $('setChangeForgotLink'); if (cf) cf.addEventListener('click', function(e){ forgotPassword('settings', e); });
   var lo = $('setLogoutBtn'); if (lo) lo.addEventListener('click', function(){ signOut(); });
   /* v38: Sync Now wiring removed (button gone; sync is automatic) */
