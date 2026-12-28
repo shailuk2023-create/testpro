@@ -17131,7 +17131,7 @@ async function changePassword(){
         await F.updatePassword(fb.user, pw);
       } else throw e1;
     }
-    if (pwEl) pwEl.value=''; if (curEl) curEl.value='';
+    if (pwEl) pwEl.value=''; if (curEl) curEl.value=''; var _confClear=$('setConfirmPassword'); if (_confClear) _confClear.value='';
     try { if (fb.user && fb.user.reload) await fb.user.reload(); } catch(e){}
     showErr(errEl, hasPw ? 'Password change ho gaya — ab naye password se kisi bhi device par login hoga' : '✅ Password set ho gaya — ab email+password se kisi bhi device par login chalega. Logout karke ek baar test kar lo.', true);
     updateSettingsAccount();
