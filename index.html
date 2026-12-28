@@ -16903,9 +16903,22 @@ function sendVerifyMail(user){
     return false;
   });
 }
+/* v122 auth fix 28 Dec (2): email hamesha trim+lowercase; password jaisa
+   type kiya waisa pehle, fail ho aur aage-peeche space ho to trimmed
+   dobara try — mobile keyboard/autofill ka space purane login ko na roke. */
+function normEmail(v){ return ((v || '') + '').trim().toLowerCase(); }
+async function signInEmailPw(email, pw){
+  try { return await F.signInWithEmailAndPassword(fb.auth, normEmail(email), pw); }
+  catch(e){
+    var t = (pw || '').trim();
+    if (t && t !== pw && e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password'))
+      return await F.signInWithEmailAndPassword(fb.auth, normEmail(email), t);
+    throw e;
+  }
+}
 async function submitEmailAuth(which){
   var x = errEls(which);
-  var email = ((x.em && x.em.value) || '').trim();
+  var email = normEmail(x.em && x.em.value);
   var pw = (x.pw && x.pw.value) || '';
   var mode = emailMode[which];
   if (x.err){ x.err.textContent = ''; x.err.hidden = true; x.err.classList.remove('ok'); }
@@ -16915,7 +16928,7 @@ async function submitEmailAuth(which){
   if (x.btn) x.btn.disabled = true;
   try {
     if (mode === 'signup'){ var _cr = await F.createUserWithEmailAndPassword(fb.auth, email, pw); sendVerifyMail(_cr && _cr.user); }
-    else await F.signInWithEmailAndPassword(fb.auth, email, pw);
+    else await signInEmailPw(email, pw);
     if (which === 'modal') closeFbModal();
   } catch(e){
     var code = e && e.code;
@@ -16946,13 +16959,18 @@ async function forgotPassword(which, ev){
      usi form ka email dekhta tha, khali milne par link jaati hi nahi thi. */
   var cands = [x.em && x.em.value, ($('fbEmail')||{}).value, ($('fbRegEmail')||{}).value, ($('setEmail')||{}).value, (fb && fb.user && fb.user.email) || ''];
   var email = '';
-  for (var i=0;i<cands.length;i++){ var v=((cands[i]||'')+'').trim(); if (validEmail(v)){ email=v; break; } }
+  for (var i=0;i<cands.length;i++){ var v=normEmail(cands[i]); if (validEmail(v)){ email=v; break; } }
   var errEl = (which==='settings' && fb && fb.user && $('setChangePwErr')) ? $('setChangePwErr') : x.err;
   if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
   if (!validEmail(email)){ showErr(errEl, 'Pehle upar apna email likho, phir Forgot password dabao'); return; }
   if (!fb || !F){ showErr(errEl, 'No internet — check your connection'); return; }
   try {
-    await F.sendPasswordResetEmail(fb.auth, email, {url: window.location.origin + window.location.pathname, handleCodeInApp:false});
+    try { await F.sendPasswordResetEmail(fb.auth, email, {url: window.location.origin + window.location.pathname, handleCodeInApp:false}); }
+    catch(e0){
+      if (e0 && (e0.code === 'auth/unauthorized-continue-uri' || e0.code === 'auth/invalid-continue-uri'))
+        await F.sendPasswordResetEmail(fb.auth, email);
+      else throw e0;
+    }
     /* Firebase email-enumeration protection: galat/Google-only email par bhi
        success dikhta hai par mail nahi jaati — user ko sach batao. */
     showErr(errEl, 'Agar ' + email + ' par password wala account hai to reset link bhej di hai — Inbox aur Spam dono check karo. Mail na aaye to ho sakta hai account sirf Google se bana ho, tab Google button se login karo.', true);
@@ -17002,7 +17020,7 @@ async function changePassword(){
      user ke liye hidden form ke andar tha — button mara hua lagta tha.
      Ab visible setChangePwErr + current password se reauthenticate. */
   var errEl = $('setChangePwErr') || $('setAuthErr');
-  var pw = (pwEl && pwEl.value) || '';
+  var pw = ((pwEl && pwEl.value) || '').trim();
   var cur = (curEl && curEl.value) || '';
   if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
   if (pw.length < 6){ showErr(errEl, 'New password kam se kam 6 character ka rakho'); return; }
@@ -17012,7 +17030,13 @@ async function changePassword(){
     var providers = (fb.user.providerData || []).map(function(p){ return p.providerId; });
     var hasPw = providers.indexOf('password') !== -1;
     if (hasPw && cur){
-      await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, cur));
+      try { await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, cur)); }
+      catch(e0){
+        var ct = cur.trim();
+        if (ct && ct !== cur && e0 && (e0.code === 'auth/invalid-credential' || e0.code === 'auth/wrong-password'))
+          await F.reauthenticateWithCredential(fb.user, F.EmailAuthProvider.credential(fb.user.email, ct));
+        else throw e0;
+      }
     }
     try {
       if (hasPw) await F.updatePassword(fb.user, pw);
@@ -17033,7 +17057,9 @@ async function changePassword(){
     updateSettingsAccount();
   } catch(e){
     var code = e && e.code;
-    if (code === 'auth/wrong-password' || code === 'auth/invalid-credential')
+    if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use')
+      showErr(errEl, 'Is email par pehle se password wala account hai, isliye yahan password set nahi hua. Logout karke wahi purana password dalo jo pehle chalta tha, ya Forgot password se reset link mangao. [' + code + ']');
+    else if (code === 'auth/wrong-password' || code === 'auth/invalid-credential')
       showErr(errEl, 'Current password galat hai — purana password sahi likho, ya neeche Forgot se reset link mangao [' + code + ']');
     else showErr(errEl, emailErrorText(code) + (code ? ' [' + code + ']' : ''));
   } finally { if (btn) btn.disabled = false; }
@@ -17695,8 +17721,8 @@ async function submitRegister(){
   var nameEl = $('fbRegName'), emEl = $('fbRegEmail'), pwEl = $('fbRegPassword'), pw2El = $('fbRegPassword2');
   var errEl = $('fbRegErr'), btn = $('fbRegBtn');
   var name = ((nameEl && nameEl.value) || '').trim();
-  var email = ((emEl && emEl.value) || '').trim();
-  var pw = (pwEl && pwEl.value) || '';
+  var email = normEmail(emEl && emEl.value);
+  var pw = ((pwEl && pwEl.value) || '').trim();
   var pw2 = (pw2El && pw2El.value) || '';
   if (errEl){ errEl.textContent = ''; errEl.hidden = true; errEl.classList.remove('ok'); }
   if (!name){ showErr(errEl, 'Enter your name'); return; }
@@ -17733,13 +17759,13 @@ async function submitRegister(){
          se seedha login try hota hai; sahi ho to app khul jayega, galat ho
          to Login form email bhara hua milega. */
       try {
-        await F.signInWithEmailAndPassword(fb.auth, email, pw);
+        await signInEmailPw(email, pw);
         /* onAuthStateChanged fires -> enterApp */
       } catch(e2){
         showFbView('login');
         var lem = $('fbEmail'); if (lem) lem.value = email;
         var le = $('fbAuthErr');
-        if (le) showErr(le, 'Ye email pehle se registered hai, lekin password galat hai — purana password dalo ya Forgot password karo. Google se account banaya tha to Google button use karo.');
+        if (le) showErr(le, 'Ye email pehle se registered hai, lekin ye password match nahi hua [' + ((e2 && e2.code) || 'error') + '] — wahi purana password dalo jo pehle chalta tha, ya Forgot password se reset link mangao.');
       }
     } else showErr(errEl, emailErrorText(code));
   } finally { if (btn) btn.disabled = false; }
@@ -17747,8 +17773,8 @@ async function submitRegister(){
 async function submitPasswordSet(){
   var pwEl = $('fbPwSetPw'), pw2El = $('fbPwSetPw2');
   var errEl = $('fbPwSetErr'), btn = $('fbPwSetBtn');
-  var pw = (pwEl && pwEl.value) || '';
-  var pw2 = (pw2El && pw2El.value) || '';
+  var pw = ((pwEl && pwEl.value) || '').trim();
+  var pw2 = ((pw2El && pw2El.value) || '').trim();
   if (errEl){ errEl.textContent = ''; errEl.hidden = true; errEl.classList.remove('ok'); }
   if (pw.length < 6){ showErr(errEl, 'Password kam se kam 6 character ka rakho'); return; }
   if (pw !== pw2){ showErr(errEl, 'Dono password ek jaise nahi hain — dobara check karo'); return; }
@@ -17770,11 +17796,14 @@ async function submitPasswordSet(){
   } catch(e){
     var code = e && e.code;
     if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use'){
-      /* v121c FIX: pehle yahan signOut ho raha tha — purane user logout ho
-         jate the. Ab kabhi logout nahi: Google login chal raha hai, seedha
-         app me entry. Email-password wala purana account apni jagah surakshit. */
-      enterApp();
-      setStatus('pending'); updateHeader(); updateModalView(); updateSettingsAccount(); pullAndMerge();
+      /* v122 auth fix 28 Dec (2): yahi asal gadbad thi — is email par
+         pehle se ek password wala account hai, isliye Google account par
+         naya password set NAHI hua, lekin app chup-chaap andar bhej deta
+         tha. User ko lagta tha password set ho gaya, phir wahi password
+         login par nahi chalta tha. Ab saaf batao: purana password wala
+         account alag hai, usi purane password se login karo ya Forgot
+         se reset karo. Logout phir bhi kabhi nahi. */
+      showErr(errEl, 'Is email par pehle se password wala account hai, isliye yahan naya password set nahi hua. Neeche Baad me dabakar app me jao, ya Logout karke wahi purana password dalo jo pehle chalta tha — Forgot password se reset link bhi mang sakte ho. [' + code + ']');
     }
     else if (code === 'auth/requires-recent-login')
       showErr(errEl, 'Suraksha ke liye ek baar phir login karke try karo');
@@ -17805,7 +17834,7 @@ async function submitGoogleLink(){
   if (btn) btn.disabled = true;
   fbLinkingInProgress = true;
   try {
-    var cred = await F.signInWithEmailAndPassword(fb.auth, fbPendingGoogleEmail, pw);
+    var cred = await signInEmailPw(fbPendingGoogleEmail, pw);
     var user = cred && cred.user;
     if (!user) throw {code: 'auth/user-not-found'};
     await F.linkWithCredential(user, fbPendingGoogleCred);
