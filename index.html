@@ -2000,6 +2000,22 @@ body.fb-gated::before{content:none!important}
 .settings-v2 .fb-logout-btn{border-radius:14px;margin-top:14px;background:transparent;color:#ef4444;border:1.5px solid rgba(239,68,68,.45);box-shadow:none;transition:background .2s,color .2s}
 .settings-v2 .fb-logout-btn:hover{background:#ef4444;color:#fff}
 .settings-v2 #setChangePwBtn{width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:14.5px;background:linear-gradient(135deg,#00b4d0,#0a7ea3);color:#fff;box-shadow:0 12px 22px -12px rgba(0,150,181,.8)}
+/* v123 password card professional UI */
+.settings-v2 #setPwNote[hidden],.settings-v2 #setCurrentPwLabel[hidden],.settings-v2 #setConfirmPwLabel[hidden],.settings-v2 #setChangeForgotWrap[hidden]{display:none!important}
+.settings-v2 #setChangePwWrap{margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(160deg,var(--surface2),var(--surface))}
+.settings-v2 .set-pw-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.settings-v2 .set-pw-head .set-ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#00b4d0,#0a7ea3);color:#fff;flex-shrink:0}
+.settings-v2 .set-pw-head .set-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.settings-v2 .set-pw-title{font-size:15.5px;font-weight:800;color:var(--text-strong);line-height:1.25}
+.settings-v2 .set-pw-sub{font-size:12.5px;color:var(--muted2);line-height:1.45;margin-top:2px}
+.settings-v2 #setPwNote{margin:12px 0 2px;padding:11px 13px;border-radius:14px;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.4);font-size:13px;font-weight:600;line-height:1.55;color:var(--text-strong)}
+.settings-v2 #setPwNote::before{display:none}
+.settings-v2 #setChangePwBtn{margin-top:14px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer}
+.settings-v2 #setChangePwBtn:active{transform:scale(.99)}
+.settings-v2 #setChangePwBtn:disabled{opacity:.6}
+.settings-v2 #setChangePwErr{margin-top:12px;padding:11px 13px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.5}
+.settings-v2 .set-account .fb-auth-links{margin-top:12px;text-align:center}
+
 .settings-v2 .set-row{display:flex!important;align-items:center;justify-content:space-between;gap:14px;margin-top:14px!important;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface2);cursor:pointer}
 .set-row-t b{display:block;font-size:14px;color:var(--text-strong)}
 .set-row-t small{font-size:12px;font-weight:500;color:var(--muted)}
@@ -6100,6 +6116,7 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
           </div>
         </div>
         <div id="setChangePwWrap" hidden>
+          <div class="set-pw-head"><span class="set-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></svg></span><div><div class="set-pw-title">Password</div><div class="set-pw-sub">Email + password login ke liye naya password set karo</div></div></div>
           <p class="set-acct-status" id="setPwNote" hidden style="font-weight:700;line-height:1.5"></p>
           <label id="setCurrentPwLabel" hidden style="display:none">Current password
             <input id="setCurrentPassword" type="password" placeholder="Purana password" autocomplete="current-password">
