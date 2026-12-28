@@ -4451,7 +4451,7 @@ html[data-theme="dark"] .sol-palette {
 }
 .settings-v2 .fb-logout-btn:hover{background:#ef4444;color:#fff}
 .settings-v2 .fb-auth-links a:hover{text-decoration:underline;text-underline-offset:3px}
-#setChangeForgotLink[hidden],#setChangeForgotWrap[hidden]{display:none!important}
+#setChangeForgotLink[hidden],#setChangeForgotWrap[hidden],#setCurrentPwLabel[hidden],#setConfirmPwLabel[hidden]{display:none!important}
 
 /* --- actions bar: grouped soft pill bar --- */
 .settings-v2 .set-actions{
@@ -6101,11 +6101,14 @@ s();window.addEventListener('resize',s);window.addEventListener('orientationchan
         </div>
         <div id="setChangePwWrap" hidden>
           <p class="set-acct-status" id="setPwNote" hidden style="font-weight:700;line-height:1.5"></p>
-          <label id="setCurrentPwLabel">Current password
+          <label id="setCurrentPwLabel" hidden style="display:none">Current password
             <input id="setCurrentPassword" type="password" placeholder="Purana password" autocomplete="current-password">
           </label>
           <label><span id="setNewPwLabel">New password</span>
             <input id="setNewPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+          </label>
+          <label id="setConfirmPwLabel" hidden style="display:none">Naya password dobara likho
+            <input id="setConfirmPassword" type="password" placeholder="Wahi naya password dobara" autocomplete="new-password">
           </label>
           <p class="fb-auth-err" id="setChangePwErr" hidden></p>
           <button class="btn btn-teal" id="setChangePwBtn" style="margin-top:10px;font-size:16px;padding:12px 18px">Change password</button>
@@ -16586,7 +16589,7 @@ function updateSettingsAccount(){
     var _hasPw = !!(u && hasProvider(u, 'password'));
     var _note = $('setPwNote'), _curLab = $('setCurrentPwLabel'), _newLab = $('setNewPwLabel'), _btn = $('setChangePwBtn'), _forgot = $('setChangeForgotLink');
     if (_note){ _note.hidden = !(u && !_hasPw); if (u && !_hasPw) _note.innerHTML = '⚠️ <b>Is account par password set nahi hai.</b> Purana password Google login lagne ke samay reset ho gaya tha, isliye purana password aur reset link kaam nahi karenge. Neeche naya password likhkar <b>Password set karo</b> dabao — current password nahi manga jayega. Phir email+password login chalega.'; }
-    if (_curLab) _curLab.hidden = !(u && _hasPw);
+    if (_curLab){ _curLab.hidden = !(u && _hasPw); _curLab.style.display = (u && _hasPw) ? '' : 'none'; } var _confLab = $('setConfirmPwLabel'); if (_confLab){ var _showConf = !!(u && !_hasPw); _confLab.hidden = !_showConf; _confLab.style.display = _showConf ? '' : 'none'; }
     if (_newLab) _newLab.textContent = (u && !_hasPw) ? 'Naya password banao' : 'New password';
     if (_btn) _btn.textContent = (u && !_hasPw) ? '🔑 Password set karo' : 'Change password';
     /* Google-only user ko reset link ke chakkar me mat ghumao — link kabhi
@@ -17052,6 +17055,7 @@ async function changePassword(){
   var cur = (curEl && curEl.value) || '';
   if (errEl){ errEl.textContent=''; errEl.hidden=true; errEl.classList.remove('ok'); }
   if (pw.length < 6){ showErr(errEl, 'New password kam se kam 6 character ka rakho'); return; }
+  try { var _prov0 = (fb && fb.user && fb.user.providerData || []).map(function(p){ return p.providerId; }); if (fb && fb.user && _prov0.indexOf('password') === -1){ var _confEl = $('setConfirmPassword'); var _conf = ((_confEl && _confEl.value) || '').trim(); if (_conf !== pw){ showErr(errEl, 'Naya password dono jagah ek jaisa likho'); return; } } } catch(e){}
   if (!fb || !F || !fb.user){ showErr(errEl, 'Pehle login karo, phir password change hoga'); return; }
   var btn = $('setChangePwBtn'); if (btn) btn.disabled = true;
   try {
