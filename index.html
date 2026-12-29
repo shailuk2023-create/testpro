@@ -23147,17 +23147,25 @@ function renderQ(){
    '<div class="sol-card"><div class="sol-tab">Solution</div>'+
    '<div class="sc-head"><div style="display:flex;align-items:center;gap:10px"><span class="co">CORRECT OPTION</span><span class="co-txt">'+'ABCD'[q.ans]+'. '+esc(cleanOpt(q.opts[q.ans]))+'</span></div></div>'+
    '<div class="sc-body tp-maths">'+solBody+'</div>'+
-   (q.video?('<div class="sol-actions-row" style="margin-top:14px"><button class="video-btn video-btn-sm" id="t75VideoBtn" type="button">&#9654; See Video Solution</button></div><div id="t75InlineVideoWrap" class="inline-video-wrap hidden"></div>'):'')+
+   (q.video?('<div class="sol-actions-row" style="margin-top:14px"><button class="video-btn video-btn-sm" id="t75VideoBtn" type="button">&#9654; See Video Solution</button></div><div id="t75InlineVideoWrap" class="inline-video-wrap hidden"></div><div id="t75InlineVideoSpeeds" class="inline-video-speeds hidden"><button class="spd-btn" data-rate="1" type="button">1x</button><button class="spd-btn" data-rate="1.25" type="button">1.25x</button><button class="spd-btn" data-rate="1.5" type="button">1.5x</button><button class="spd-btn" data-rate="1.75" type="button">1.75x</button><button class="spd-btn" data-rate="2" type="button">2x</button></div>'):'')+
    '</div>'):'';
  var vb=document.getElementById('t75VideoBtn');
- if(vb){vb.onclick=function(){
-   var w=document.getElementById('t75InlineVideoWrap');
-   if(w.querySelector('iframe')){w.innerHTML='';w.classList.add('hidden');vb.innerHTML='&#9654; See Video Solution';return;}
-   var m=q.video.match(/youtu\.be\/([\w-]{11})/), tm=q.video.match(/[?&]t=(\d+)/);
+ if(vb){var t75Rate=1,t75Timers=[];
+  function t75Post(func,args){var fr=document.getElementById('t75InlineVideoFrame');if(fr&&fr.contentWindow){try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');}catch(e){}}}
+  function t75Listen(){var fr=document.getElementById('t75InlineVideoFrame');if(fr&&fr.contentWindow){try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:2,channel:'widget'}),'*');}catch(e){}}}
+  function t75Mark(){document.querySelectorAll('#t75InlineVideoSpeeds .spd-btn').forEach(function(b){b.classList.toggle('active',parseFloat(b.getAttribute('data-rate'))===t75Rate);});}
+  document.querySelectorAll('#t75InlineVideoSpeeds .spd-btn').forEach(function(b){b.onclick=function(){t75Rate=parseFloat(b.getAttribute('data-rate'));t75Mark();t75Listen();t75Post('setPlaybackRate',[t75Rate]);[600,1600].forEach(function(ms){t75Timers.push(setTimeout(function(){t75Listen();t75Post('setPlaybackRate',[t75Rate]);},ms));});};});
+  vb.onclick=function(){
+   var w=document.getElementById('t75InlineVideoWrap'),sp=document.getElementById('t75InlineVideoSpeeds');
+   if(w.querySelector('iframe')){t75Timers.forEach(clearTimeout);t75Timers=[];w.innerHTML='';w.classList.add('hidden');if(sp)sp.classList.add('hidden');vb.innerHTML='&#9654; See Video Solution';return;}
+   var m=q.video.match(/youtu\.be\/([\w-]{11})/)||q.video.match(/[?&]v=([\w-]{11})/), tm=q.video.match(/[?&]t=(\d+)/);
    if(!m){window.open(q.video,'_blank');return;}
-   w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?start='+(tm?tm[1]:0)+'&autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Video Solution" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-   w.classList.remove('hidden'); vb.textContent='\u2715 Hide Video';
- };}
+   t75Rate=1;t75Mark();
+   w.innerHTML='<iframe id="t75InlineVideoFrame" src="https://www.youtube-nocookie.com/embed/'+m[1]+'?start='+(tm?tm[1]:0)+'&autoplay=1&rel=0&enablejsapi=1&modestbranding=1&playsinline=1&widgetid=2'+(/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'')+'" title="Video Solution" frameborder="0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+   w.classList.remove('hidden'); if(sp)sp.classList.remove('hidden'); vb.textContent='\u2715 Hide Video';
+   var fr=document.getElementById('t75InlineVideoFrame'); if(fr)fr.onload=function(){t75Listen();};
+   [800,2000].forEach(function(ms){t75Timers.push(setTimeout(t75Listen,ms));});
+  };}
  var pv=document.getElementById('t75Prev'), nx=document.getElementById('t75Next');
  pv.disabled=(i===0); pv.style.opacity=(i===0?'.4':'1');
  pv.onclick=function(){if(st.idx>0){st.idx--;renderQ();}};
