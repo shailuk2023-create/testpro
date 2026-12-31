@@ -189,6 +189,45 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 .navbtn.active::before{content:"";position:absolute;top:6px;width:52px;height:34px;border-radius:99px;background:var(--emerald-soft);z-index:-1}
 .btn{letter-spacing:.01em}
 @media(max-width:400px){.hero h1{font-size:27px}.hero-in{padding:26px 20px}.cat-art{height:108px}.brand{font-size:19px}.tagline{display:none}}
+
+/* ===== check-in levels + featured oath + detail ===== */
+.dot.lv-easy{background:#10b981;border-color:#10b981;color:#fff}
+.dot.lv-medium{background:#e3c04a;border-color:#c9a227;color:#4a3803}
+.dot.lv-hard{background:#d92d20;border-color:#b42318;color:#fff}
+.level-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px}
+.level-badge i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lv-easy-b{background:#e6f6ef;color:#046c4e}.lv-easy-b i{background:#10b981}
+.lv-medium-b{background:#faf3dd;color:#7a5d06}.lv-medium-b i{background:#c9a227}
+.lv-hard-b{background:#fdecea;color:#b42318}.lv-hard-b i{background:#d92d20}
+.featured{border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:0 14px 34px rgba(6,78,59,.14);margin-bottom:14px}
+.featured-art{position:relative;height:168px}
+.featured-art img{width:100%;height:100%;object-fit:cover;display:block}
+.featured-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(4,40,30,.72))}
+.featured-title{position:absolute;left:18px;right:18px;bottom:14px;z-index:1;color:#fff}
+.featured-title .day-line{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f3d97b}
+.featured-title h3{margin:2px 0 0;font-size:25px;letter-spacing:-.02em;line-height:1.15}
+.featured-body{padding:16px 18px 18px}
+.featured-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.meta-chip{display:inline-flex;align-items:center;gap:6px;background:var(--emerald-soft);color:var(--emerald-dark);font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px}
+.meta-chip.gold{background:var(--gold-soft);color:#7a5d06}
+.oath-card{cursor:pointer}
+.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.level-choice{border:2px solid var(--border);background:var(--surface);border-radius:18px;padding:18px 6px 14px;text-align:center;font-weight:800;font-size:17px;transition:border-color .15s,transform .15s,box-shadow .15s;min-height:104px}
+.level-choice:active{transform:scale(.97)}
+.level-choice .lv-face{width:40px;height:40px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}
+.level-choice small{display:block;font-weight:600;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.3}
+.level-choice.easy:hover,.level-choice.easy:focus{border-color:#10b981;box-shadow:0 8px 20px rgba(16,185,129,.18)}
+.level-choice.medium:hover,.level-choice.medium:focus{border-color:#c9a227;box-shadow:0 8px 20px rgba(201,162,39,.20)}
+.level-choice.hard:hover,.level-choice.hard:focus{border-color:#d92d20;box-shadow:0 8px 20px rgba(217,45,32,.16)}
+.detail-banner{width:100%;height:176px;object-fit:cover;border-radius:18px;margin-bottom:16px;display:block;box-shadow:var(--shadow)}
+.level-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+.level-summary .stat b{font-size:24px}
+.day-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 14px;margin-bottom:8px}
+.day-row .dot{flex:none}
+.day-row .day-name{font-weight:800}
+.day-row .day-date{color:var(--muted);font-size:13px}
+.day-row .level-badge{margin-left:auto}
+.day-row .day-state{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -269,6 +308,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
         <li>Give up, and the locked coins are lost. That loss is what keeps you honest.</li>
         <li>Without Money is completely free — same check-ins, same streak, no coins at risk.</li>
         <li>One check-in per day. Yesterday cannot be fixed today.</li>
+        <li>At check-in, pick how the day felt — Easy, Medium or Hard. Your oath page keeps the full record.</li>
       </ul>
     </div>
     <div class="profile-card">
@@ -303,6 +343,22 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
     <div class="sheet-grip"></div>
     <div class="step-dots" id="stepDots"><i></i><i></i><i></i></div>
     <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- CHECK-IN SHEET -->
+<div class="sheet-back" id="checkinBack" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div id="checkinBody"></div>
+  </div>
+</div>
+
+<!-- OATH DETAIL SHEET -->
+<div class="sheet-back" id="detailBack" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div id="detailBody"></div>
   </div>
 </div>
 
@@ -351,6 +407,30 @@ var CATEGORIES = [
 ];
 var DAY_OPTIONS = [7,14,21,30];
 var AMOUNT_OPTIONS = [100,200,500,1000];
+var LEVELS = {
+  easy:   {label:"Easy",   sub:"Smooth day",     face:"#10b981"},
+  medium: {label:"Medium", sub:"Some effort",    face:"#c9a227"},
+  hard:   {label:"Hard",   sub:"Tough, but done",face:"#d92d20"}
+};
+function levelOf(o,dateStr){
+  var v=o.checkins[dateStr];
+  if(v && typeof v==="object" && LEVELS[v.level]) return v.level;
+  return null; /* old-format check-in (true) has no level */
+}
+function levelCounts(o){
+  var c={easy:0,medium:0,hard:0};
+  Object.keys(o.checkins).forEach(function(d){ var l=levelOf(o,d); if(l) c[l]++; });
+  return c;
+}
+function levelBadge(level){
+  if(!level) return "";
+  return '<span class="level-badge lv-'+level+'-b"><i></i>'+LEVELS[level].label+'</span>';
+}
+function prettyDate(str){
+  var p=str.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return d.getDate()+" "+months[d.getMonth()];
+}
 
 function todayStr(d){
   d = d || new Date();
@@ -431,14 +511,15 @@ function createOath(cat, days, withMoney, amount){
   save();
   return {ok:true,oath:o};
 }
-function checkIn(id){
+function checkIn(id,level){
   var o=null;
   state.oaths.forEach(function(x){ if(x.id===id) o=x; });
   if(!o || o.state!=="active") return {ok:false,error:"This oath is not active."};
+  if(!LEVELS[level]) return {ok:false,error:"Pick how today felt — Easy, Medium or Hard."};
   var t=todayStr(), idx=dayDiff(o.startDate,t);
   if(idx<0 || idx>=o.days) return {ok:false,error:"This oath has ended."};
   if(o.checkins[t]) return {ok:false,error:"Already checked in today. Come back tomorrow."};
-  o.checkins[t]=true;
+  o.checkins[t]={level:level};
   var done = checkedCount(o) >= o.days;
   if(done){
     o.state="completed";
@@ -484,7 +565,7 @@ function dotsHtml(o){
   var t=todayStr(), html="";
   for(var i=0;i<o.days;i++){
     var d=addDays(o.startDate,i), cls="dot", label=i+1;
-    if(o.checkins[d]){ cls+=" done"; label="✓"; }
+    if(o.checkins[d]){ var lv=levelOf(o,d); cls+= lv ? " lv-"+lv : " done"; label="✓"; }
     else if(d===t && o.state==="active"){ cls+=" today"; }
     else if(dayDiff(d,t)>0){ cls+=" missed"; label="✕"; }
     html+='<span class="'+cls+'">'+label+'</span>';
@@ -505,14 +586,42 @@ function oathCard(o,showActions){
       +(checkedToday?"Checked in today ✓":"Check in for today")+'</button>'
       +'<button class="btn btn-danger-ghost" data-giveup="'+o.id+'" style="flex:0 0 auto">Give up</button></div>';
   }
-  return '<div class="oath-card"><div class="oath-head">'
+  var dayNo = o.state==="active" ? Math.min(dayDiff(o.startDate,t)+1,o.days) : done;
+  var todayLv = levelOf(o,t);
+  return '<div class="oath-card" data-detail="'+o.id+'"><div class="oath-head">'
     +'<img class="oath-thumb" src="'+c.img+'" alt="" loading="lazy">'
     +'<div><div class="oath-title">'+esc(o.title)+'</div>'
-    +'<div class="oath-meta">'+done+' of '+o.days+' days done · streak '+streakOf(o)+'</div></div>'
+    +'<div class="oath-meta">Day '+dayNo+' of '+o.days+' · '+done+' done · streak '+streakOf(o)
+    +(checkedToday ? ' · today: '+(todayLv?LEVELS[todayLv].label:"done") : '')+'</div></div>'
     +badge+'</div>'
     +dotsHtml(o)
     +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
     +actions+'</div>';
+}
+function featuredHtml(o){
+  var c=catOf(o), done=checkedCount(o), pct=Math.round(done/o.days*100), t=todayStr();
+  var checkedToday=!!o.checkins[t], todayLv=levelOf(o,t);
+  var dayNo=Math.min(dayDiff(o.startDate,t)+1,o.days);
+  return '<div class="featured" data-detail="'+o.id+'">'
+    +'<div class="featured-art"><img src="'+c.img+'" alt="">'
+    +'<div class="featured-title"><div class="day-line">Day '+dayNo+' of '+o.days+'</div>'
+    +'<h3>'+esc(o.title)+'</h3></div></div>'
+    +'<div class="featured-body">'
+    +'<div class="featured-meta">'
+    +'<span class="meta-chip">Streak '+streakOf(o)+' day'+(streakOf(o)===1?"":"s")+'</span>'
+    +'<span class="meta-chip">'+done+' of '+o.days+' done</span>'
+    +(o.withMoney
+        ? '<span class="meta-chip gold">'+fmt(o.amount)+' coins locked</span>'
+        : '<span class="meta-chip">Free oath</span>')
+    +(checkedToday ? levelBadge(todayLv) : '')
+    +'</div>'
+    +dotsHtml(o)
+    +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="oath-actions">'
+    +'<button class="btn btn-emerald" data-checkin="'+o.id+'" '+(checkedToday?"disabled":"")+'>'
+    +(checkedToday?"Checked in today ✓":"Check in for today")+'</button>'
+    +'<button class="btn btn-danger-ghost" data-giveup="'+o.id+'" style="flex:0 0 auto">Give up</button>'
+    +'</div></div></div>';
 }
 function emptyHtml(title,sub){
   return '<div class="empty"><img src="oathhold-img/empty.png" alt="" loading="lazy">'
@@ -530,7 +639,7 @@ function render(){
   $("statStreak").textContent=best;
   $("statDone").textContent=done.length;
   $("activeList").innerHTML = active.length
-    ? active.map(function(o){return oathCard(o,true);}).join("")
+    ? featuredHtml(active[0]) + active.slice(1).map(function(o){return oathCard(o,true);}).join("")
     : emptyHtml("No active oath yet","Pick one below. Seven days is a good start.");
   $("allList").innerHTML = state.oaths.length
     ? state.oaths.map(function(o){return oathCard(o,true);}).join("")
@@ -549,15 +658,17 @@ function render(){
 }
 function bindOathButtons(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-checkin]"),function(b){
-    b.onclick=function(){
-      var r=checkIn(b.getAttribute("data-checkin"));
-      if(!r.ok){ toast(r.error); return; }
-      if(r.completed){ $("successBack").classList.add("open"); } else { toast("Checked in. See you tomorrow."); }
-      render();
+    b.onclick=function(e){
+      e.stopPropagation();
+      openCheckin(b.getAttribute("data-checkin"));
     };
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-detail]"),function(card){
+    card.onclick=function(){ openDetail(card.getAttribute("data-detail")); };
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-giveup]"),function(b){
-    b.onclick=function(){
+    b.onclick=function(e){
+      e.stopPropagation();
       var o=null;
       state.oaths.forEach(function(x){ if(x.id===b.getAttribute("data-giveup")) o=x; });
       var msg = o && o.withMoney
@@ -569,6 +680,87 @@ function bindOathButtons(){
       render();
     };
   });
+}
+/* ---- check-in: How was today? Easy / Medium / Hard ---- */
+function faceSvg(level){
+  var mouth = level==="easy" ? 'M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2'
+            : level==="medium" ? 'M9 15.5h6'
+            : 'M8.5 16.5c1-1.3 2.2-2 3.5-2s2.5.7 3.5 2';
+  return '<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">'
+    +'<circle cx="12" cy="12" r="10" fill="'+LEVELS[level].face+'"/>'
+    +'<circle cx="8.8" cy="10" r="1.4" fill="#fff"/><circle cx="15.2" cy="10" r="1.4" fill="#fff"/>'
+    +'<path d="'+mouth+'" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+}
+function openCheckin(id){
+  var o=null;
+  state.oaths.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o) return;
+  var t=todayStr(), dayNo=Math.min(dayDiff(o.startDate,t)+1,o.days);
+  $("checkinBody").innerHTML =
+    '<h3>How was today?</h3><p class="sub">'+esc(o.title)+' · Day '+dayNo+' of '+o.days+'. Pick one — that is your check-in.</p>'
+    +'<div class="level-grid">'
+    +["easy","medium","hard"].map(function(lv){
+        return '<button class="level-choice '+lv+'" data-level="'+lv+'">'
+          +'<span class="lv-face">'+faceSvg(lv)+'</span>'+LEVELS[lv].label
+          +'<small>'+LEVELS[lv].sub+'</small></button>';
+      }).join("")
+    +'</div>'
+    +'<div class="sheet-actions"><button class="btn btn-ghost" id="checkinCancel">Not yet</button></div>';
+  $("checkinBack").classList.add("open");
+  $("checkinCancel").onclick=function(){ $("checkinBack").classList.remove("open"); };
+  Array.prototype.forEach.call($("checkinBody").querySelectorAll("[data-level]"),function(b){
+    b.onclick=function(){
+      var level=b.getAttribute("data-level");
+      var r=checkIn(id,level);
+      $("checkinBack").classList.remove("open");
+      if(!r.ok){ toast(r.error); render(); return; }
+      if(r.completed){ $("successBack").classList.add("open"); }
+      else toast("Checked in — "+LEVELS[level].label+" day. See you tomorrow.");
+      render();
+    };
+  });
+}
+
+/* ---- oath detail: day-by-day record with levels ---- */
+function openDetail(id){
+  var o=null;
+  state.oaths.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o) return;
+  var c=catOf(o), t=todayStr(), done=checkedCount(o), counts=levelCounts(o);
+  var dayNo = o.state==="active" ? Math.min(dayDiff(o.startDate,t)+1,o.days) : done;
+  var rows="";
+  for(var i=0;i<o.days;i++){
+    var d=addDays(o.startDate,i), lv=levelOf(o,d), dotCls="dot", label=i+1, right="";
+    if(o.checkins[d]){
+      dotCls += lv ? " lv-"+lv : " done"; label="✓";
+      right = lv ? levelBadge(lv) : '<span class="day-state">Done</span>';
+    }else if(d===t && o.state==="active"){
+      dotCls+=" today"; right='<span class="day-state">Today — not yet</span>';
+    }else if(dayDiff(d,t)>0){
+      dotCls+=" missed"; label="✕"; right='<span class="day-state">Missed</span>';
+    }else{
+      right='<span class="day-state">Upcoming</span>';
+    }
+    rows+='<div class="day-row"><span class="'+dotCls+'">'+label+'</span>'
+      +'<div><div class="day-name">Day '+(i+1)+'</div><div class="day-date">'+prettyDate(d)+'</div></div>'
+      +right+'</div>';
+  }
+  var statusLine = o.state==="completed" ? "Completed — well kept."
+    : o.state==="failed" ? "This oath ended early."
+    : "Day "+dayNo+" of "+o.days+" · streak "+streakOf(o);
+  $("detailBody").innerHTML =
+    '<img class="detail-banner" src="'+c.img+'" alt="">'
+    +'<h3>'+esc(o.title)+'</h3><p class="sub">'+statusLine
+    +(o.withMoney ? ' · '+fmt(o.amount)+' demo coins locked' : ' · Free oath')+'</p>'
+    +'<div class="level-summary">'
+    +'<div class="stat"><b style="color:#046c4e">'+counts.easy+'</b><span>Easy days</span></div>'
+    +'<div class="stat"><b style="color:#7a5d06">'+counts.medium+'</b><span>Medium days</span></div>'
+    +'<div class="stat"><b style="color:#b42318">'+counts.hard+'</b><span>Hard days</span></div>'
+    +'</div>'
+    +rows
+    +'<div class="sheet-actions" style="margin-top:16px"><button class="btn btn-ghost" id="detailClose">Close</button></div>';
+  $("detailBack").classList.add("open");
+  $("detailClose").onclick=function(){ $("detailBack").classList.remove("open"); };
 }
 function renderCats(){
   $("catGrid").innerHTML=CATEGORIES.map(function(c){
@@ -672,6 +864,8 @@ $("heroStart").onclick=function(){
   toast("Pick one. Tap is enough.");
 };
 $("sheetBack").addEventListener("click",function(e){ if(e.target===this) closeCreate(); });
+$("checkinBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("detailBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
 $("resetDemo").onclick=function(){
   if(!confirm("Reset demo data? Balance returns to 5,000 coins and all oaths are cleared.")) return;
   state=freshState(); save(); render();
