@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<title>OathHold — Keep your word</title>
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --ink:#12211b; --muted:#5c6f66;
+  --emerald:#047857; --emerald-dark:#064e3b; --emerald-soft:#e6f4ee;
+  --gold:#c9a227; --gold-soft:#faf3dd; --danger:#b42318; --danger-soft:#fdecea;
+  --border:#e2e8e3; --shadow:0 10px 30px rgba(6,78,59,.10);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 110px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,243,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:760px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--emerald),var(--emerald-dark));display:grid;place-items:center;box-shadow:var(--shadow);flex:none}
+.logo svg{width:24px;height:24px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand span{color:var(--gold)}
+.tagline{font-size:12.5px;color:var(--muted);margin-top:-2px}
+.balance-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--gold-soft);border:1px solid #eadfae;padding:8px 14px;border-radius:999px;font-weight:800;font-size:15px}
+.balance-pill svg{width:18px;height:18px}
+.hero{margin-top:18px;border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#065f46 0%,#064e3b 55%,#04382a 100%);color:#fff;box-shadow:var(--shadow);position:relative}
+.hero-art{position:absolute;right:-30px;top:-30px;width:230px;height:230px;opacity:.9;pointer-events:none}
+.hero-in{position:relative;padding:26px 22px 22px}
+.hero h1{margin:0 0 8px;font-size:27px;line-height:1.15;letter-spacing:-.02em;max-width:420px}
+.hero h1 em{color:#f3d97b;font-style:normal}
+.hero p{margin:0 0 18px;color:#cfe8dc;max-width:430px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:800;font-size:16px;transition:transform .15s,box-shadow .15s,background .15s;min-height:52px}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(145deg,#e3c04a,var(--gold));color:#2c2203;box-shadow:0 8px 20px rgba(201,162,39,.35)}
+.btn-emerald{background:var(--emerald);color:#fff;box-shadow:0 8px 20px rgba(4,120,87,.30)}
+.btn-ghost{background:var(--surface);border:1.5px solid var(--border);color:var(--ink)}
+.btn-danger-ghost{background:var(--danger-soft);color:var(--danger)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.demo-note{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #eadfae;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
+.demo-note svg{width:20px;height:20px;flex:none;margin-top:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
+.section-sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.cat-grid{grid-template-columns:repeat(3,1fr)}}
+.cat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:0;overflow:hidden;text-align:left;transition:border-color .15s,transform .15s,box-shadow .15s;width:100%}
+.cat-card:active{transform:scale(.98)}
+.cat-card:hover{border-color:#bcd8cb;box-shadow:var(--shadow)}
+.cat-art{height:86px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cat-art svg{width:52px;height:52px;position:relative;z-index:1}
+.cat-art::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.20);right:-45px;top:-60px}
+.cat-body{padding:12px 14px 14px}
+.cat-body b{font-size:16px;display:block}
+.cat-body span{font-size:13px;color:var(--muted)}
+.oath-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(6,78,59,.05)}
+.oath-head{display:flex;align-items:flex-start;gap:12px}
+.oath-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.oath-icon svg{width:26px;height:26px}
+.oath-title{font-weight:800;font-size:17px}
+.oath-meta{color:var(--muted);font-size:13.5px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;margin-left:auto;flex:none}
+.badge-money{background:var(--gold-soft);color:#7a5d06;border:1px solid #eadfae}
+.badge-free{background:var(--emerald-soft);color:var(--emerald-dark)}
+.badge-done{background:var(--emerald);color:#fff}
+.badge-failed{background:var(--danger-soft);color:var(--danger)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted);background:#fff}
+.dot.done{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.dot.today{border-color:var(--gold);color:#7a5d06;background:var(--gold-soft)}
+.dot.missed{background:var(--danger-soft);border-color:#f3c2bd;color:var(--danger)}
+.progress{height:8px;background:var(--emerald-soft);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#10b981);border-radius:999px;transition:width .4s}
+.oath-actions{display:flex;gap:10px;margin-top:14px}
+.oath-actions .btn{flex:1;padding:12px 14px;min-height:48px;font-size:15px}
+.empty{background:var(--surface);border:1.5px dashed #c4d6cc;border-radius:var(--radius);padding:30px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:64px;height:64px;margin-bottom:10px}
+.empty b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.navbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;font-size:12px;font-weight:700;color:var(--muted);min-height:60px}
+.navbtn svg{width:24px;height:24px}
+.navbtn.active{color:var(--emerald-dark)}
+.navbtn.active svg{color:var(--emerald)}
+.sheet-back{position:fixed;inset:0;background:rgba(4,40,30,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 20px 30px;animation:up .25s ease}
+@media(min-width:640px){.sheet-back{align-items:center}.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-grip{width:44px;height:5px;border-radius:99px;background:#c9d6ce;margin:6px auto 16px}
+.sheet h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.sheet .sub{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+.step-dots{display:flex;gap:6px;margin-bottom:18px}
+.step-dots i{flex:1;height:5px;border-radius:99px;background:#d7e2db}
+.step-dots i.on{background:var(--emerald)}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.choice{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:16px 12px;text-align:center;font-weight:800;font-size:17px;transition:border-color .15s,background .15s;min-height:64px}
+.choice small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-top:2px}
+.choice.sel{border-color:var(--emerald);background:var(--emerald-soft)}
+.money-choice{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
+@media(min-width:520px){.money-choice{grid-template-columns:1fr 1fr}}
+.money-card{border:2px solid var(--border);background:var(--surface);border-radius:20px;padding:20px 16px;text-align:left;transition:border-color .15s,box-shadow .15s;width:100%}
+.money-card.sel{border-color:var(--gold);box-shadow:0 10px 24px rgba(201,162,39,.22)}
+.money-card.free.sel{border-color:var(--emerald);box-shadow:0 10px 24px rgba(4,120,87,.18)}
+.money-card svg{width:38px;height:38px;margin-bottom:10px}
+.money-card b{font-size:18px;display:block;margin-bottom:4px}
+.money-card p{margin:0;color:var(--muted);font-size:13.5px}
+.summary{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14.5px}
+.summary div{display:flex;justify-content:space-between;padding:5px 0}
+.summary div+div{border-top:1px dashed var(--border)}
+.summary span{color:var(--muted)}
+.sheet-actions{display:flex;gap:10px}
+.sheet-actions .btn{flex:1}
+.hist-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+.hist-item .oath-icon{width:40px;height:40px;border-radius:12px}
+.hist-amt{margin-left:auto;font-weight:800;flex:none}
+.pos{color:var(--emerald)} .neg{color:var(--danger)}
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.profile-card h4{margin:0 0 8px;font-size:16px}
+.profile-card p,.profile-card li{color:var(--muted);font-size:14.5px}
+.profile-card ul{margin:8px 0 0;padding-left:20px}
+.profile-card li{margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#0b2e23;color:#fff;padding:13px 20px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:all .25s;z-index:80;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.view{display:none}.view.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" fill="#f3d97b"/><path d="M9 12l2.2 2.2L15.5 10" stroke="#064e3b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div>
+      <div class="brand">Oath<span>Hold</span></div>
+      <div class="tagline">Keep your word. Keep your money.</div>
+    </div>
+    <div class="balance-pill" title="Demo balance">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#c9a227"/><circle cx="12" cy="12" r="6.2" fill="#e3c04a"/><path d="M12 8.6v6.8M9.8 10.2c.5-.8 1.3-1.1 2.2-1.1 1.2 0 2 .7 2 1.6 0 2.2-4.2 1.2-4.2 3 0 .9.9 1.5 2.2 1.5.9 0 1.7-.4 2.2-1.1" stroke="#7a5d06" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span id="balanceTop">5,000</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <svg class="hero-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <circle cx="100" cy="100" r="86" stroke="#f3d97b" stroke-opacity=".35" stroke-width="2"/>
+        <circle cx="100" cy="100" r="64" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+        <path d="M100 42l34 14v24c0 23-14.5 41-34 49-19.5-8-34-26-34-49V56l34-14z" fill="#f3d97b" fill-opacity=".92"/>
+        <path d="M84 99l11 11 22-23" stroke="#064e3b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="hero-in">
+        <h1>Make a promise.<br>Put money on it.<br><em>Keep both.</em></h1>
+        <p>Pick a ready-made oath, check in every day, and get your money back when you finish. Miss, and it is gone. That is the point.</p>
+        <button class="btn btn-gold" id="heroStart">Start an oath</button>
+      </div>
+    </div>
+
+    <div class="demo-note">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7a5d06" stroke-width="2"/><path d="M12 11v5" stroke="#7a5d06" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="#7a5d06"/></svg>
+      <div><b>Demo money — not real.</b> You start with 5,000 demo coins to test everything safely. Real money comes later.</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="statActive">0</b><span>Active oaths</span></div>
+      <div class="stat"><b id="statStreak">0</b><span>Best streak</span></div>
+      <div class="stat"><b id="statDone">0</b><span>Completed</span></div>
+    </div>
+
+    <h2 class="section">Your active oaths</h2>
+    <p class="section-sub">Check in once a day. One tap is enough.</p>
+    <div id="activeList"></div>
+
+    <h2 class="section">Pick your oath</h2>
+    <p class="section-sub">No typing. Just tap, choose your days, and begin.</p>
+    <div class="cat-grid" id="catGrid"></div>
+  </section>
+
+  <!-- OATHS -->
+  <section id="view-oaths" class="view">
+    <h2 class="section">My oaths</h2>
+    <p class="section-sub">Everything you have promised, in one place.</p>
+    <div id="allList"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-history" class="view">
+    <h2 class="section">History</h2>
+    <p class="section-sub">Every coin locked, returned or lost — recorded.</p>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="view">
+    <h2 class="section">Profile &amp; safety</h2>
+    <p class="section-sub">How OathHold works, and how your money stays safe.</p>
+    <div class="profile-card">
+      <h4>Your demo balance</h4>
+      <p><b id="balanceProfile" style="color:var(--ink);font-size:20px">5,000 coins</b><br>Demo money — not real. Testing version only.</p>
+      <button class="btn btn-ghost" id="resetDemo">Reset demo data</button>
+    </div>
+    <div class="profile-card">
+      <h4>The rules</h4>
+      <ul>
+        <li>Choose an oath and your days. At the final step, pick <b>With Money</b> or <b>Without Money</b>.</li>
+        <li>With Money: your coins lock until the oath ends. Finish every day and they come back in full.</li>
+        <li>Give up, and the locked coins are lost. That loss is what keeps you honest.</li>
+        <li>Without Money is completely free — same check-ins, same streak, no coins at risk.</li>
+        <li>One check-in per day. Yesterday cannot be fixed today.</li>
+      </ul>
+    </div>
+    <div class="profile-card">
+      <h4>How real money will stay safe</h4>
+      <ul>
+        <li>Real money will never sit inside the app. It stays with the payment gateway and the bank.</li>
+        <li>Refunds go only to the same account the payment came from — nobody can redirect your money.</li>
+        <li>There is no button, for anyone, to send your money to another account.</li>
+        <li>Google sign-in means no passwords are stored. Card details never touch the app.</li>
+        <li>Every money action is recorded in your history.</li>
+      </ul>
+    </div>
+    <div class="profile-card">
+      <h4>About this version</h4>
+      <p>OathHold testing version. Demo coins only — no real payment, no real loss. Your data is saved on this device and resumes where you left it.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <div class="bottomnav-in">
+    <button class="navbtn active" data-view="home"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</button>
+    <button class="navbtn" data-view="oaths"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>My oaths</button>
+    <button class="navbtn" data-view="history"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 10a8 8 0 1 1-.6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>History</button>
+    <button class="navbtn" data-view="profile"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Profile</button>
+  </div>
+</nav>
+
+<!-- CREATE SHEET -->
+<div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div class="step-dots" id="stepDots"><i></i><i></i><i></i></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ OathHold testing version — demo money only ============ */
+var STORE_KEY = "oathhold_test_v1";
+var START_BALANCE = 5000;
+
+var ICONS = {
+  book:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2V4z" fill="COLOR"/><path d="M5 18a2 2 0 0 1 2-2h13" stroke="#fff" stroke-width="2" fill="none"/>',
+  gym:'<path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10" stroke="COLOR" stroke-width="3" stroke-linecap="round" fill="none"/>',
+  sun:'<circle cx="12" cy="13" r="4.5" fill="COLOR"/><path d="M12 3v2.5M4.5 6l1.8 1.8M19.5 6l-1.8 1.8M3 20h18" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+  ban:'<circle cx="12" cy="12" r="8.5" stroke="COLOR" stroke-width="2.6" fill="none"/><path d="M6 6l12 12" stroke="COLOR" stroke-width="2.6" stroke-linecap="round"/>',
+  sprout:'<path d="M12 21v-8" stroke="COLOR" stroke-width="2.6" stroke-linecap="round"/><path d="M12 13C12 9 9 6.5 4.5 6.5c0 4.5 2.5 6.5 7.5 6.5zM12 11c0-4 3-6.5 7.5-6.5 0 4.5-2.5 6.5-7.5 6.5z" fill="COLOR"/>',
+  piggy:'<ellipse cx="11" cy="14" rx="7.5" ry="5.5" fill="COLOR"/><circle cx="17.5" cy="12.5" r="2.6" fill="COLOR"/><circle cx="12" cy="6.5" r="3" fill="#e3c04a"/><path d="M10.8 6.5h2.4" stroke="#7a5d06" stroke-width="1.6" stroke-linecap="round"/>',
+  lotus:'<path d="M12 5c1.8 2.4 1.8 5.6 0 8-1.8-2.4-1.8-5.6 0-8z" fill="COLOR"/><path d="M4.5 9.5c3 .2 5.4 2 6.3 4.8-3-.2-5.4-2-6.3-4.8zM19.5 9.5c-3 .2-5.4 2-6.3 4.8 3-.2 5.4-2 6.3-4.8zM4 16.5c2.4 2.3 5.2 3.5 8 3.5s5.6-1.2 8-3.5c-2.6.7-5.3 1-8 1s-5.4-.3-8-1z" fill="COLOR" opacity=".75"/>',
+  read:'<path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2z" fill="COLOR"/><path d="M12 6v14" stroke="#fff" stroke-width="2"/>',
+  run:'<circle cx="15" cy="4.5" r="2.3" fill="COLOR"/><path d="M13.5 8L10 11l2 3-1 6M10 11l-3.5 1.5M12 14l3.5 2 1 4.5M13.5 8l3 2 3 .5" stroke="COLOR" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="COLOR"/><path d="M10.5 18.8h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M5 5l14 14" stroke="#b42318" stroke-width="2.4" stroke-linecap="round"/>',
+  chat:'<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V5z" fill="COLOR"/><path d="M8 8h8M8 11.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  sugar:'<rect x="5" y="5" width="14" height="14" rx="3" fill="COLOR"/><path d="M5 5l14 14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+};
+function icon(name,color,size){
+  return '<svg viewBox="0 0 24 24" width="'+(size||26)+'" height="'+(size||26)+'" aria-hidden="true">'+ICONS[name].split("COLOR").join(color)+'</svg>';
+}
+
+var CATEGORIES = [
+  {id:"study",   title:"Study daily",       sub:"Books open, phone away",      icon:"book",   bg:"#e6f4ee", color:"#047857"},
+  {id:"gym",     title:"Gym / Fitness",     sub:"Show up, every day",          icon:"gym",    bg:"#faf3dd", color:"#a37e0a"},
+  {id:"wake",    title:"Wake up early",     sub:"Win the morning",             icon:"sun",    bg:"#fdf0e0", color:"#c26a0a"},
+  {id:"quit",    title:"Quit a bad habit",  sub:"Cigarette, gutkha, anything", icon:"ban",    bg:"#fdecea", color:"#b42318"},
+  {id:"habit",   title:"Build a good habit",sub:"Small steps, daily",          icon:"sprout", bg:"#e8f6ec", color:"#1d7a3a"},
+  {id:"saving",  title:"Save money",        sub:"A little, every day",         icon:"piggy",  bg:"#faf3dd", color:"#a37e0a"},
+  {id:"meditate",title:"Meditation",        sub:"Ten quiet minutes",           icon:"lotus",  bg:"#efeafd", color:"#6d4fc2"},
+  {id:"reading", title:"Reading",           sub:"Pages over scrolling",        icon:"read",   bg:"#e6f0fa", color:"#2456a6"},
+  {id:"running", title:"Running / Walk",    sub:"Move your body daily",        icon:"run",    bg:"#e6f4ee", color:"#047857"},
+  {id:"mobile",  title:"Less mobile",       sub:"Take your time back",         icon:"phone",  bg:"#fdecea", color:"#b42318"},
+  {id:"english", title:"English speaking",  sub:"Speak a little daily",        icon:"chat",   bg:"#e6f0fa", color:"#2456a6"},
+  {id:"sugar",   title:"No sugar",          sub:"Sweet without sugar",         icon:"sugar",  bg:"#fdf0e0", color:"#c26a0a"}
+];
+var DAY_OPTIONS = [7,14,21,30];
+var AMOUNT_OPTIONS = [100,200,500,1000];
+
+function todayStr(d){
+  d = d || new Date();
+  var m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function addDays(str,n){
+  var p = str.split("-"), d = new Date(+p[0], +p[1]-1, +p[2]);
+  d.setDate(d.getDate()+n);
+  return todayStr(d);
+}
+function dayDiff(a,b){ /* b - a in days */
+  var pa=a.split("-"), pb=b.split("-");
+  return Math.round((new Date(+pb[0],+pb[1]-1,+pb[2]) - new Date(+pa[0],+pa[1]-1,+pa[2]))/86400000);
+}
+function fmt(n){ return n.toLocaleString("en-IN"); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+function freshState(){
+  return { balance:START_BALANCE, oaths:[], history:[
+    {id:uid(), type:"grant", text:"Demo balance added — testing money, not real", amount:START_BALANCE, date:todayStr()}
+  ]};
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+var state;
+try{
+  var raw = localStorage.getItem(STORE_KEY);
+  state = raw ? JSON.parse(raw) : freshState();
+  if(typeof state.balance!=="number" || !Array.isArray(state.oaths)) state = freshState();
+}catch(e){ state = freshState(); }
+
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---- core logic (kept pure enough to verify) ---- */
+function oathStatus(o){
+  if(o.state!=="active") return o.state; /* completed | failed */
+  var elapsed = dayDiff(o.startDate, todayStr());
+  if(elapsed >= o.days) return "ended";
+  return "active";
+}
+function checkedCount(o){ return Object.keys(o.checkins).length; }
+function settleEnded(){
+  var changed=false;
+  state.oaths.forEach(function(o){
+    if(o.state==="active" && dayDiff(o.startDate, todayStr()) >= o.days){
+      if(checkedCount(o) >= o.days){
+        o.state="completed";
+        if(o.withMoney && o.amount>0){
+          state.balance += o.amount;
+          state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:o.amount,date:todayStr()});
+        }
+      }else{
+        o.state="failed";
+        if(o.withMoney && o.amount>0){
+          state.history.unshift({id:uid(),type:"lost",text:"Oath missed — "+o.title+" money lost",amount:-o.amount,date:todayStr()});
+        }
+      }
+      changed=true;
+    }
+  });
+  if(changed) save();
+}
+function createOath(cat, days, withMoney, amount){
+  if(withMoney){
+    if(amount>state.balance) return {ok:false,error:"Not enough demo coins. Pick a smaller amount or go free."};
+    state.balance -= amount;
+  }
+  var o = { id:uid(), catId:cat.id, title:cat.title, days:days,
+            withMoney:!!withMoney, amount:withMoney?amount:0,
+            startDate:todayStr(), checkins:{}, state:"active" };
+  state.oaths.unshift(o);
+  state.history.unshift({id:uid(),type:withMoney?"lock":"free",
+    text:(withMoney?("Locked for oath — "+cat.title+" ("+days+" days)"):("Free oath started — "+cat.title+" ("+days+" days)")),
+    amount:withMoney?-amount:0, date:todayStr()});
+  save();
+  return {ok:true,oath:o};
+}
+function checkIn(id){
+  var o=null;
+  state.oaths.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o || o.state!=="active") return {ok:false,error:"This oath is not active."};
+  var t=todayStr(), idx=dayDiff(o.startDate,t);
+  if(idx<0 || idx>=o.days) return {ok:false,error:"This oath has ended."};
+  if(o.checkins[t]) return {ok:false,error:"Already checked in today. Come back tomorrow."};
+  o.checkins[t]=true;
+  var done = checkedCount(o) >= o.days;
+  if(done){
+    o.state="completed";
+    if(o.withMoney && o.amount>0){
+      state.balance += o.amount;
+      state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:o.amount,date:t});
+    }
+  }
+  save();
+  return {ok:true,completed:done};
+}
+function giveUp(id){
+  var o=null;
+  state.oaths.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o || o.state!=="active") return {ok:false,error:"This oath is not active."};
+  o.state="failed";
+  if(o.withMoney && o.amount>0){
+    state.history.unshift({id:uid(),type:"lost",text:"Gave up — "+o.title+" money lost",amount:-o.amount,date:todayStr()});
+  }
+  save();
+  return {ok:true};
+}
+function streakOf(o){
+  var s=0, d=todayStr();
+  if(!o.checkins[d]) d=addDays(d,-1);
+  while(o.checkins[d]){ s++; d=addDays(d,-1); }
+  return s;
+}
+
+/* ---- UI ---- */
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+function catOf(o){
+  for(var i=0;i<CATEGORIES.length;i++) if(CATEGORIES[i].id===o.catId) return CATEGORIES[i];
+  return CATEGORIES[0];
+}
+function dotsHtml(o){
+  var t=todayStr(), html="";
+  for(var i=0;i<o.days;i++){
+    var d=addDays(o.startDate,i), cls="dot", label=i+1;
+    if(o.checkins[d]){ cls+=" done"; label="✓"; }
+    else if(d===t && o.state==="active"){ cls+=" today"; }
+    else if(dayDiff(d,t)>0){ cls+=" missed"; label="✕"; }
+    html+='<span class="'+cls+'">'+label+'</span>';
+  }
+  return '<div class="dots">'+html+'</div>';
+}
+function oathCard(o,showActions){
+  var c=catOf(o), done=checkedCount(o), pct=Math.round(done/o.days*100);
+  var badge, t=todayStr(), checkedToday=!!o.checkins[t];
+  if(o.state==="completed") badge='<span class="badge badge-done">Completed</span>';
+  else if(o.state==="failed") badge='<span class="badge badge-failed">Failed</span>';
+  else if(o.withMoney) badge='<span class="badge badge-money">'+fmt(o.amount)+' coins locked</span>';
+  else badge='<span class="badge badge-free">Free oath</span>';
+  var actions="";
+  if(showActions && o.state==="active"){
+    actions='<div class="oath-actions">'
+      +'<button class="btn btn-emerald" data-checkin="'+o.id+'" '+(checkedToday?"disabled":"")+'>'
+      +(checkedToday?"Checked in today ✓":"Check in for today")+'</button>'
+      +'<button class="btn btn-danger-ghost" data-giveup="'+o.id+'" style="flex:0 0 auto">Give up</button></div>';
+  }
+  return '<div class="oath-card"><div class="oath-head">'
+    +'<div class="oath-icon" style="background:'+c.bg+'">'+icon(c.icon,c.color,26)+'</div>'
+    +'<div><div class="oath-title">'+esc(o.title)+'</div>'
+    +'<div class="oath-meta">'+done+' of '+o.days+' days done · streak '+streakOf(o)+'</div></div>'
+    +badge+'</div>'
+    +dotsHtml(o)
+    +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
+    +actions+'</div>';
+}
+function emptyHtml(title,sub){
+  return '<div class="empty"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="#c4d6cc" stroke-width="3"/><path d="M32 14l13 5.5V29c0 8.6-5.5 15.5-13 18.5C24.5 44.5 19 37.6 19 29v-9.5L32 14z" fill="#e6f4ee"/><path d="M26 32l4.5 4.5L39 27" stroke="#047857" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    +'<b>'+title+'</b>'+sub+'</div>';
+}
+function render(){
+  settleEnded();
+  $("balanceTop").textContent=fmt(state.balance);
+  $("balanceProfile").textContent=fmt(state.balance)+" coins";
+  var active=state.oaths.filter(function(o){return o.state==="active";});
+  var done=state.oaths.filter(function(o){return o.state==="completed";});
+  var best=0;
+  state.oaths.forEach(function(o){ best=Math.max(best,streakOf(o),o.state==="completed"?o.days:0); });
+  $("statActive").textContent=active.length;
+  $("statStreak").textContent=best;
+  $("statDone").textContent=done.length;
+  $("activeList").innerHTML = active.length
+    ? active.map(function(o){return oathCard(o,true);}).join("")
+    : emptyHtml("No active oath yet","Pick one below. Seven days is a good start.");
+  $("allList").innerHTML = state.oaths.length
+    ? state.oaths.map(function(o){return oathCard(o,true);}).join("")
+    : emptyHtml("Nothing here yet","Your oaths will appear here once you start one.");
+  $("historyList").innerHTML = state.history.length
+    ? state.history.map(function(h){
+        var amt = h.amount===0 ? '<span class="hist-amt">Free</span>'
+          : '<span class="hist-amt '+(h.amount>0?"pos":"neg")+'">'+(h.amount>0?"+":"−")+fmt(Math.abs(h.amount))+'</span>';
+        return '<div class="hist-item"><div class="oath-icon" style="background:'+(h.amount<0?"#fdecea":"#e6f4ee")+'">'
+          +icon(h.amount<0?"ban":"piggy",h.amount<0?"#b42318":"#047857",22)+'</div>'
+          +'<div><div style="font-weight:700">'+esc(h.text)+'</div>'
+          +'<div class="oath-meta">'+esc(h.date)+'</div></div>'+amt+'</div>';
+      }).join("")
+    : emptyHtml("No history yet","Your coin record will appear here.");
+  bindOathButtons();
+}
+function bindOathButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-checkin]"),function(b){
+    b.onclick=function(){
+      var r=checkIn(b.getAttribute("data-checkin"));
+      if(!r.ok){ toast(r.error); return; }
+      toast(r.completed?"Oath completed. Your money is back.":"Checked in. See you tomorrow.");
+      render();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-giveup]"),function(b){
+    b.onclick=function(){
+      var o=null;
+      state.oaths.forEach(function(x){ if(x.id===b.getAttribute("data-giveup")) o=x; });
+      var msg = o && o.withMoney
+        ? "Give up this oath? Your locked "+fmt(o.amount)+" demo coins will be lost."
+        : "Give up this oath?";
+      if(!confirm(msg)) return;
+      var r=giveUp(b.getAttribute("data-giveup"));
+      toast(r.ok?"Oath closed. Start a new one when ready.":r.error);
+      render();
+    };
+  });
+}
+function renderCats(){
+  $("catGrid").innerHTML=CATEGORIES.map(function(c){
+    return '<button class="cat-card" data-cat="'+c.id+'">'
+      +'<div class="cat-art" style="background:linear-gradient(145deg,'+c.bg+',#ffffff)">'+icon(c.icon,c.color,52)+'</div>'
+      +'<div class="cat-body"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></div></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(b){
+    b.onclick=function(){ openCreate(b.getAttribute("data-cat")); };
+  });
+}
+
+/* ---- create flow: suggestion -> days -> With/Without Money ---- */
+var draft=null;
+function openCreate(catId){
+  var cat=null;
+  CATEGORIES.forEach(function(c){ if(c.id===catId) cat=c; });
+  draft={cat:cat||CATEGORIES[0], days:7, amount:200, withMoney:true, step:1};
+  $("sheetBack").classList.add("open");
+  renderSheet();
+}
+function closeCreate(){ $("sheetBack").classList.remove("open"); draft=null; }
+function renderSheet(){
+  var dots=$("stepDots").children;
+  for(var i=0;i<3;i++) dots[i].className = i<draft.step ? "on" : "";
+  var body=$("sheetBody"), c=draft.cat;
+  if(draft.step===1){
+    body.innerHTML='<h3>'+esc(c.title)+'</h3><p class="sub">How many days will you keep this oath?</p>'
+      +'<div class="choice-grid">'
+      +DAY_OPTIONS.map(function(d){
+          return '<button class="choice'+(draft.days===d?" sel":"")+'" data-days="'+d+'">'+d+' days<small>'+(d===7?"Good start":d===14?"Two weeks":d===21?"Habit forming":"Full month")+'</small></button>';
+        }).join("")
+      +'</div><div class="sheet-actions"><button class="btn btn-ghost" id="sheetCancel">Cancel</button>'
+      +'<button class="btn btn-emerald" id="sheetNext">Continue</button></div>';
+    Array.prototype.forEach.call(body.querySelectorAll("[data-days]"),function(b){
+      b.onclick=function(){ draft.days=+b.getAttribute("data-days"); renderSheet(); };
+    });
+    $("sheetCancel").onclick=closeCreate;
+    $("sheetNext").onclick=function(){ draft.step=2; renderSheet(); };
+  }
+  else if(draft.step===2){
+    body.innerHTML='<h3>How much will you lock?</h3><p class="sub">Demo coins only. Finish the oath and every coin comes back.</p>'
+      +'<div class="choice-grid">'
+      +AMOUNT_OPTIONS.map(function(a){
+          var dis=a>state.balance;
+          return '<button class="choice'+(draft.amount===a?" sel":"")+'" data-amt="'+a+'" '+(dis?"disabled style='opacity:.4'":"")+'>'+fmt(a)+' coins<small>'+(dis?"Not enough balance":"Demo money")+'</small></button>';
+        }).join("")
+      +'</div><p class="sub">Your demo balance: <b style="color:var(--ink)">'+fmt(state.balance)+' coins</b></p>'
+      +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
+      +'<button class="btn btn-emerald" id="sheetNext">Continue</button></div>';
+    Array.prototype.forEach.call(body.querySelectorAll("[data-amt]"),function(b){
+      b.onclick=function(){ draft.amount=+b.getAttribute("data-amt"); renderSheet(); };
+    });
+    $("sheetBackBtn").onclick=function(){ draft.step=1; renderSheet(); };
+    $("sheetNext").onclick=function(){ draft.step=3; renderSheet(); };
+  }
+  else{
+    body.innerHTML='<h3>One last choice</h3><p class="sub">Money makes the promise hard to break. Free is fine too.</p>'
+      +'<div class="money-choice">'
+      +'<button class="money-card'+(draft.withMoney?" sel":"")+'" id="pickMoney">'
+      +icon("piggy","#a37e0a",38)
+      +'<b>With Money</b><p>Lock '+fmt(draft.amount)+' demo coins. Finish and get them back. Give up and lose them.</p></button>'
+      +'<button class="money-card free'+(!draft.withMoney?" sel":"")+'" id="pickFree">'
+      +icon("sprout","#047857",38)
+      +'<b>Without Money</b><p>Completely free. Same daily check-ins, same streak, nothing at risk.</p></button>'
+      +'</div>'
+      +'<div class="summary">'
+      +'<div><span>Oath</span><b>'+esc(c.title)+'</b></div>'
+      +'<div><span>Duration</span><b>'+draft.days+' days</b></div>'
+      +'<div><span>Starts</span><b>Today</b></div>'
+      +'<div><span>You lock</span><b>'+(draft.withMoney?fmt(draft.amount)+" demo coins":"Nothing — free")+'</b></div>'
+      +'</div>'
+      +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
+      +'<button class="btn btn-gold" id="sheetStart">Start my oath</button></div>';
+    $("pickMoney").onclick=function(){ draft.withMoney=true; renderSheet(); };
+    $("pickFree").onclick=function(){ draft.withMoney=false; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ draft.step=2; renderSheet(); };
+    $("sheetStart").onclick=function(){
+      var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount);
+      if(!r.ok){ toast(r.error); return; }
+      closeCreate(); render();
+      toast("Oath started. Check in today to begin your streak.");
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+  }
+}
+
+/* ---- navigation & misc ---- */
+Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(x){x.classList.remove("active");});
+    b.classList.add("active");
+    Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){v.classList.remove("active");});
+    $("view-"+b.getAttribute("data-view")).classList.add("active");
+    window.scrollTo({top:0});
+  };
+});
+$("heroStart").onclick=function(){
+  var grid=$("catGrid");
+  grid.scrollIntoView({behavior:"smooth",block:"start"});
+  toast("Pick one. Tap is enough.");
+};
+$("sheetBack").addEventListener("click",function(e){ if(e.target===this) closeCreate(); });
+$("resetDemo").onclick=function(){
+  if(!confirm("Reset demo data? Balance returns to 5,000 coins and all oaths are cleared.")) return;
+  state=freshState(); save(); render();
+  toast("Demo reset. Fresh 5,000 coins.");
+};
+
+renderCats();
+render();
+</script>
+</body>
+</html>
