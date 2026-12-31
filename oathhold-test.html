@@ -194,7 +194,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="logo" aria-hidden="true"><img src="oathhold-img/hero.png" alt=""></div>
+    <div class="logo" aria-hidden="true"><img src="oathhold-img/logo.png" alt=""></div>
     <div>
       <div class="brand">Oath<span>Hold</span></div>
       <div class="tagline">Keep your word. Keep your money.</div>
@@ -629,10 +629,10 @@ function renderSheet(){
     body.innerHTML='<h3>One last choice</h3><p class="sub">Money makes the promise hard to break. Free is fine too.</p>'
       +'<div class="money-choice">'
       +'<button class="money-card'+(draft.withMoney?" sel":"")+'" id="pickMoney">'
-      +'<img src="oathhold-img/saving.png" alt="">'
+      +'<img src="oathhold-img/withmoney.png" alt="">'
       +'<b>With Money</b><p>Lock '+fmt(draft.amount)+' demo coins. Finish and get them back. Give up and lose them.</p></button>'
       +'<button class="money-card free'+(!draft.withMoney?" sel":"")+'" id="pickFree">'
-      +'<img src="oathhold-img/habit.png" alt="">'
+      +'<img src="oathhold-img/withoutmoney.png" alt="">'
       +'<b>Without Money</b><p>Completely free. Same daily check-ins, same streak, nothing at risk.</p></button>'
       +'</div>'
       +'<div class="summary">'
