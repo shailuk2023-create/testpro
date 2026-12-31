@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#064e3b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <title>OathHold — Keep your word</title>
 <style>
 :root{
@@ -29,7 +30,9 @@ input,select{font-family:inherit}
 .balance-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--gold-soft);border:1px solid #eadfae;padding:8px 14px;border-radius:999px;font-weight:800;font-size:15px}
 .balance-pill svg{width:18px;height:18px}
 .hero{margin-top:18px;border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#065f46 0%,#064e3b 55%,#04382a 100%);color:#fff;box-shadow:var(--shadow);position:relative}
-.hero-art{position:absolute;right:-30px;top:-30px;width:230px;height:230px;opacity:.9;pointer-events:none}
+.hero-art{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;object-position:center;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 38%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%)}
+@media(max-width:520px){.hero-art{width:52%;opacity:.55}}
+.hero-in{z-index:1}
 .hero-in{position:relative;padding:26px 22px 22px}
 .hero h1{margin:0 0 8px;font-size:27px;line-height:1.15;letter-spacing:-.02em;max-width:420px}
 .hero h1 em{color:#f3d97b;font-style:normal}
@@ -55,7 +58,8 @@ h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
 .cat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:0;overflow:hidden;text-align:left;transition:border-color .15s,transform .15s,box-shadow .15s;width:100%}
 .cat-card:active{transform:scale(.98)}
 .cat-card:hover{border-color:#bcd8cb;box-shadow:var(--shadow)}
-.cat-art{height:86px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cat-art{height:112px;position:relative;overflow:hidden;background:#e6f4ee}
+.cat-art img{width:100%;height:100%;object-fit:cover;display:block}
 .cat-art svg{width:52px;height:52px;position:relative;z-index:1}
 .cat-art::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.20);right:-45px;top:-60px}
 .cat-body{padding:12px 14px 14px}
@@ -82,7 +86,7 @@ h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
 .oath-actions{display:flex;gap:10px;margin-top:14px}
 .oath-actions .btn{flex:1;padding:12px 14px;min-height:48px;font-size:15px}
 .empty{background:var(--surface);border:1.5px dashed #c4d6cc;border-radius:var(--radius);padding:30px 20px;text-align:center;color:var(--muted)}
-.empty svg{width:64px;height:64px;margin-bottom:10px}
+.empty img{width:150px;height:150px;object-fit:cover;border-radius:20px;margin-bottom:14px;box-shadow:var(--shadow)}
 .empty b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -133,12 +137,64 @@ h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
 .hidden{display:none!important}
 .view{display:none}.view.active{display:block;animation:fade .2s ease}
 @keyframes fade{from{opacity:.4}to{opacity:1}}
+
+.sheet-banner{width:100%;height:150px;object-fit:cover;border-radius:18px;margin-bottom:16px;display:block;box-shadow:var(--shadow)}
+.money-card img{width:100%;height:96px;object-fit:cover;border-radius:14px;margin-bottom:12px;display:block}
+.oath-thumb{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none;box-shadow:0 4px 12px rgba(6,78,59,.15)}
+.success-back{position:fixed;inset:0;background:rgba(4,40,30,.6);z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
+.success-back.open{display:flex}
+.success-box{background:#fff;border-radius:26px;max-width:380px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:up .25s ease}
+.success-box img{width:100%;height:200px;object-fit:cover;border-radius:18px;margin-bottom:16px}
+.success-box h3{margin:0 0 6px;font-size:23px}
+.success-box p{color:var(--muted);margin:0 0 18px}
+
+/* ===== premium polish pass ===== */
+body{background:linear-gradient(180deg,#eef4ef 0,#f7f8f4 320px)}
+.topbar{background:rgba(247,248,244,.94)}
+.logo{overflow:hidden;padding:0;background:#064e3b}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.hero{min-height:238px;display:flex;align-items:center}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,56,42,.97) 0%,rgba(4,56,42,.88) 46%,rgba(4,56,42,.12) 78%);z-index:1}
+.hero-in{padding:30px 24px;max-width:520px}
+.hero h1{font-size:31px}
+.hero p{font-size:15.5px;line-height:1.55}
+.demo-note{box-shadow:0 6px 18px rgba(201,162,39,.12);align-items:center}
+.stat{box-shadow:0 6px 18px rgba(6,78,59,.06);padding:16px 10px}
+.stat b{color:var(--emerald-dark)}
+h2.section{display:flex;align-items:center;gap:10px;font-size:20px}
+h2.section::before{content:"";width:5px;height:22px;border-radius:99px;background:linear-gradient(180deg,var(--gold),var(--emerald))}
+.cat-grid{gap:14px}
+.cat-card{border:none;box-shadow:0 8px 24px rgba(6,78,59,.10);border-radius:20px}
+.cat-art{height:126px}
+.cat-art::after{display:none}
+.cat-body{padding:13px 15px 15px}
+.cat-body b{font-size:16.5px;letter-spacing:-.01em}
+.cat-body span{font-size:13px;line-height:1.35;display:block;margin-top:2px}
+.oath-card{border:none;box-shadow:0 8px 24px rgba(6,78,59,.09);border-radius:20px;padding:18px}
+.oath-thumb{width:60px;height:60px;border-radius:16px}
+.oath-title{font-size:18px}
+.empty{border:none;box-shadow:0 8px 24px rgba(6,78,59,.07);padding:26px 20px 30px}
+.empty img{width:170px;height:170px}
+.profile-card{border:none;box-shadow:0 8px 24px rgba(6,78,59,.07);border-radius:20px;padding:20px}
+.profile-card h4{font-size:17px;color:var(--emerald-dark)}
+.hist-item{border:none;box-shadow:0 6px 18px rgba(6,78,59,.06);border-radius:18px}
+.sheet{box-shadow:0 -18px 50px rgba(4,40,30,.35)}
+.sheet-banner{height:168px}
+.choice{box-shadow:0 4px 14px rgba(6,78,59,.05)}
+.choice.sel{box-shadow:0 8px 20px rgba(4,120,87,.16)}
+.money-card{box-shadow:0 6px 18px rgba(6,78,59,.06);padding:14px}
+.money-card img{height:112px}
+.summary{border:none;box-shadow:0 6px 18px rgba(6,78,59,.06)}
+.navbtn{position:relative}
+.navbtn.active::before{content:"";position:absolute;top:6px;width:52px;height:34px;border-radius:99px;background:var(--emerald-soft);z-index:-1}
+.btn{letter-spacing:.01em}
+@media(max-width:400px){.hero h1{font-size:27px}.hero-in{padding:26px 20px}.cat-art{height:108px}.brand{font-size:19px}.tagline{display:none}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" fill="#f3d97b"/><path d="M9 12l2.2 2.2L15.5 10" stroke="#064e3b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="logo" aria-hidden="true"><img src="oathhold-img/hero.png" alt=""></div>
     <div>
       <div class="brand">Oath<span>Hold</span></div>
       <div class="tagline">Keep your word. Keep your money.</div>
@@ -154,12 +210,7 @@ h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
   <!-- HOME -->
   <section id="view-home" class="view active">
     <div class="hero">
-      <svg class="hero-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-        <circle cx="100" cy="100" r="86" stroke="#f3d97b" stroke-opacity=".35" stroke-width="2"/>
-        <circle cx="100" cy="100" r="64" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
-        <path d="M100 42l34 14v24c0 23-14.5 41-34 49-19.5-8-34-26-34-49V56l34-14z" fill="#f3d97b" fill-opacity=".92"/>
-        <path d="M84 99l11 11 22-23" stroke="#064e3b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <img class="hero-art" src="oathhold-img/hero.png" alt="" loading="eager">
       <div class="hero-in">
         <h1>Make a promise.<br>Put money on it.<br><em>Keep both.</em></h1>
         <p>Pick a ready-made oath, check in every day, and get your money back when you finish. Miss, and it is gone. That is the point.</p>
@@ -255,6 +306,10 @@ h2.section{font-size:19px;margin:26px 0 4px;letter-spacing:-.01em}
   </div>
 </div>
 
+<div class="success-back" id="successBack"><div class="success-box">
+<img src="oathhold-img/success.png" alt="Oath completed">
+<h3>Oath completed</h3><p id="successText">You kept your word. Your money is back.</p>
+<button class="btn btn-gold btn-block" id="successClose">Great</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -281,18 +336,18 @@ function icon(name,color,size){
 }
 
 var CATEGORIES = [
-  {id:"study",   title:"Study daily",       sub:"Books open, phone away",      icon:"book",   bg:"#e6f4ee", color:"#047857"},
-  {id:"gym",     title:"Gym / Fitness",     sub:"Show up, every day",          icon:"gym",    bg:"#faf3dd", color:"#a37e0a"},
-  {id:"wake",    title:"Wake up early",     sub:"Win the morning",             icon:"sun",    bg:"#fdf0e0", color:"#c26a0a"},
-  {id:"quit",    title:"Quit a bad habit",  sub:"Cigarette, gutkha, anything", icon:"ban",    bg:"#fdecea", color:"#b42318"},
-  {id:"habit",   title:"Build a good habit",sub:"Small steps, daily",          icon:"sprout", bg:"#e8f6ec", color:"#1d7a3a"},
-  {id:"saving",  title:"Save money",        sub:"A little, every day",         icon:"piggy",  bg:"#faf3dd", color:"#a37e0a"},
-  {id:"meditate",title:"Meditation",        sub:"Ten quiet minutes",           icon:"lotus",  bg:"#efeafd", color:"#6d4fc2"},
-  {id:"reading", title:"Reading",           sub:"Pages over scrolling",        icon:"read",   bg:"#e6f0fa", color:"#2456a6"},
-  {id:"running", title:"Running / Walk",    sub:"Move your body daily",        icon:"run",    bg:"#e6f4ee", color:"#047857"},
-  {id:"mobile",  title:"Less mobile",       sub:"Take your time back",         icon:"phone",  bg:"#fdecea", color:"#b42318"},
-  {id:"english", title:"English speaking",  sub:"Speak a little daily",        icon:"chat",   bg:"#e6f0fa", color:"#2456a6"},
-  {id:"sugar",   title:"No sugar",          sub:"Sweet without sugar",         icon:"sugar",  bg:"#fdf0e0", color:"#c26a0a"}
+  {id:"study", img:"oathhold-img/study.png",   title:"Study daily",       sub:"Books open, phone away",      icon:"book",   bg:"#e6f4ee", color:"#047857"},
+  {id:"gym", img:"oathhold-img/gym.png",     title:"Gym / Fitness",     sub:"Show up, every day",          icon:"gym",    bg:"#faf3dd", color:"#a37e0a"},
+  {id:"wake", img:"oathhold-img/wake.png",    title:"Wake up early",     sub:"Win the morning",             icon:"sun",    bg:"#fdf0e0", color:"#c26a0a"},
+  {id:"quit", img:"oathhold-img/quit.png",    title:"Quit a bad habit",  sub:"Cigarette, gutkha, anything", icon:"ban",    bg:"#fdecea", color:"#b42318"},
+  {id:"habit", img:"oathhold-img/habit.png",   title:"Build a good habit",sub:"Small steps, daily",          icon:"sprout", bg:"#e8f6ec", color:"#1d7a3a"},
+  {id:"saving", img:"oathhold-img/saving.png",  title:"Save money",        sub:"A little, every day",         icon:"piggy",  bg:"#faf3dd", color:"#a37e0a"},
+  {id:"meditate", img:"oathhold-img/meditate.png",title:"Meditation",        sub:"Ten quiet minutes",           icon:"lotus",  bg:"#efeafd", color:"#6d4fc2"},
+  {id:"reading", img:"oathhold-img/reading.png", title:"Reading",           sub:"Pages over scrolling",        icon:"read",   bg:"#e6f0fa", color:"#2456a6"},
+  {id:"running", img:"oathhold-img/running.png", title:"Running / Walk",    sub:"Move your body daily",        icon:"run",    bg:"#e6f4ee", color:"#047857"},
+  {id:"mobile", img:"oathhold-img/mobile.png",  title:"Less mobile",       sub:"Take your time back",         icon:"phone",  bg:"#fdecea", color:"#b42318"},
+  {id:"english", img:"oathhold-img/english.png", title:"English speaking",  sub:"Speak a little daily",        icon:"chat",   bg:"#e6f0fa", color:"#2456a6"},
+  {id:"sugar", img:"oathhold-img/sugar.png",   title:"No sugar",          sub:"Sweet without sugar",         icon:"sugar",  bg:"#fdf0e0", color:"#c26a0a"}
 ];
 var DAY_OPTIONS = [7,14,21,30];
 var AMOUNT_OPTIONS = [100,200,500,1000];
@@ -451,7 +506,7 @@ function oathCard(o,showActions){
       +'<button class="btn btn-danger-ghost" data-giveup="'+o.id+'" style="flex:0 0 auto">Give up</button></div>';
   }
   return '<div class="oath-card"><div class="oath-head">'
-    +'<div class="oath-icon" style="background:'+c.bg+'">'+icon(c.icon,c.color,26)+'</div>'
+    +'<img class="oath-thumb" src="'+c.img+'" alt="" loading="lazy">'
     +'<div><div class="oath-title">'+esc(o.title)+'</div>'
     +'<div class="oath-meta">'+done+' of '+o.days+' days done · streak '+streakOf(o)+'</div></div>'
     +badge+'</div>'
@@ -460,7 +515,7 @@ function oathCard(o,showActions){
     +actions+'</div>';
 }
 function emptyHtml(title,sub){
-  return '<div class="empty"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="#c4d6cc" stroke-width="3"/><path d="M32 14l13 5.5V29c0 8.6-5.5 15.5-13 18.5C24.5 44.5 19 37.6 19 29v-9.5L32 14z" fill="#e6f4ee"/><path d="M26 32l4.5 4.5L39 27" stroke="#047857" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  return '<div class="empty"><img src="oathhold-img/empty.png" alt="" loading="lazy">'
     +'<b>'+title+'</b>'+sub+'</div>';
 }
 function render(){
@@ -497,7 +552,7 @@ function bindOathButtons(){
     b.onclick=function(){
       var r=checkIn(b.getAttribute("data-checkin"));
       if(!r.ok){ toast(r.error); return; }
-      toast(r.completed?"Oath completed. Your money is back.":"Checked in. See you tomorrow.");
+      if(r.completed){ $("successBack").classList.add("open"); } else { toast("Checked in. See you tomorrow."); }
       render();
     };
   });
@@ -518,7 +573,7 @@ function bindOathButtons(){
 function renderCats(){
   $("catGrid").innerHTML=CATEGORIES.map(function(c){
     return '<button class="cat-card" data-cat="'+c.id+'">'
-      +'<div class="cat-art" style="background:linear-gradient(145deg,'+c.bg+',#ffffff)">'+icon(c.icon,c.color,52)+'</div>'
+      +'<div class="cat-art"><img src="'+c.img+'" alt="" loading="lazy"></div>'
       +'<div class="cat-body"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></div></button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-cat]"),function(b){
@@ -541,7 +596,7 @@ function renderSheet(){
   for(var i=0;i<3;i++) dots[i].className = i<draft.step ? "on" : "";
   var body=$("sheetBody"), c=draft.cat;
   if(draft.step===1){
-    body.innerHTML='<h3>'+esc(c.title)+'</h3><p class="sub">How many days will you keep this oath?</p>'
+    body.innerHTML='<img class="sheet-banner" src="'+c.img+'" alt=""><h3>'+esc(c.title)+'</h3><p class="sub">How many days will you keep this oath?</p>'
       +'<div class="choice-grid">'
       +DAY_OPTIONS.map(function(d){
           return '<button class="choice'+(draft.days===d?" sel":"")+'" data-days="'+d+'">'+d+' days<small>'+(d===7?"Good start":d===14?"Two weeks":d===21?"Habit forming":"Full month")+'</small></button>';
@@ -574,10 +629,10 @@ function renderSheet(){
     body.innerHTML='<h3>One last choice</h3><p class="sub">Money makes the promise hard to break. Free is fine too.</p>'
       +'<div class="money-choice">'
       +'<button class="money-card'+(draft.withMoney?" sel":"")+'" id="pickMoney">'
-      +icon("piggy","#a37e0a",38)
+      +'<img src="oathhold-img/saving.png" alt="">'
       +'<b>With Money</b><p>Lock '+fmt(draft.amount)+' demo coins. Finish and get them back. Give up and lose them.</p></button>'
       +'<button class="money-card free'+(!draft.withMoney?" sel":"")+'" id="pickFree">'
-      +icon("sprout","#047857",38)
+      +'<img src="oathhold-img/habit.png" alt="">'
       +'<b>Without Money</b><p>Completely free. Same daily check-ins, same streak, nothing at risk.</p></button>'
       +'</div>'
       +'<div class="summary">'
@@ -623,6 +678,8 @@ $("resetDemo").onclick=function(){
   toast("Demo reset. Fresh 5,000 coins.");
 };
 
+$("successClose").onclick=function(){ $("successBack").classList.remove("open"); };
+$("successBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
 renderCats();
 render();
 </script>
