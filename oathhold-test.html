@@ -228,6 +228,24 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 .day-row .day-date{color:var(--muted);font-size:13px}
 .day-row .level-badge{margin-left:auto}
 .day-row .day-state{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700}
+
+/* ===== gift system ===== */
+.gift-choice{display:grid;gap:12px;margin-bottom:16px}
+.gift-card{border:2px solid var(--border);background:var(--surface);border-radius:20px;padding:16px;text-align:left;width:100%;box-shadow:0 6px 18px rgba(6,78,59,.06);transition:border-color .15s,box-shadow .15s}
+.gift-card.sel{border-color:var(--gold);box-shadow:0 10px 24px rgba(201,162,39,.22)}
+.gift-card b{font-size:17px;display:block;margin-bottom:3px}
+.gift-card p{margin:0;color:var(--muted);font-size:13.5px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+.field input{width:100%;padding:14px 16px;border:2px solid var(--border);border-radius:14px;font-size:16px;background:var(--surface);color:var(--ink);outline:none}
+.field input:focus{border-color:var(--emerald)}
+.gift-confirm{background:var(--gold-soft);border:1px solid #eadfae;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:14.5px}
+.gift-confirm b{color:#7a5d06}
+.gift-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:none;box-shadow:0 6px 18px rgba(6,78,59,.06);border-radius:18px;padding:14px;margin-bottom:10px}
+.gift-item .gift-amt{margin-left:auto;font-weight:800;color:#7a5d06;flex:none;text-align:right}
+.gift-item .gift-amt small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.gift-msg{font-size:13px;color:var(--muted);font-style:italic;margin-top:3px}
+.gift-chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:#7a5d06;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -272,6 +290,10 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
     <p class="section-sub">Check in once a day. One tap is enough.</p>
     <div id="activeList"></div>
 
+    <h2 class="section">Gifts sent</h2>
+    <p class="section-sub">Missed a day? The cut amount goes as a gift — not to the app. Only the 5% app fee stays.</p>
+    <div id="giftListHome"></div>
+
     <h2 class="section">Pick your oath</h2>
     <p class="section-sub">No typing. Just tap, choose your days, and begin.</p>
     <div class="cat-grid" id="catGrid"></div>
@@ -287,7 +309,8 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
   <!-- HISTORY -->
   <section id="view-history" class="view">
     <h2 class="section">History</h2>
-    <p class="section-sub">Every coin locked, returned or lost — recorded.</p>
+    <p class="section-sub">Every coin locked, returned, gifted or charged as fee — recorded.</p>
+    <div id="giftSummary"></div>
     <div id="historyList"></div>
   </section>
 
@@ -305,7 +328,9 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
       <ul>
         <li>Choose an oath and your days. At the final step, pick <b>With Money</b> or <b>Without Money</b>.</li>
         <li>With Money: your coins lock until the oath ends. Finish every day and they come back in full.</li>
-        <li>Give up, and the locked coins are lost. That loss is what keeps you honest.</li>
+        <li>Miss a day or give up, and that day's cut amount goes as a <b>gift</b> — to your friend, or to someone you trust. The app does not eat it.</li>
+        <li>Only a <b>5% app fee</b> is charged on the cut amount, shown separately in your history.</li>
+        <li>You can send the gift with your name, or fully anonymous — the receiver will not know who sent it.</li>
         <li>Without Money is completely free — same check-ins, same streak, no coins at risk.</li>
         <li>One check-in per day. Yesterday cannot be fixed today.</li>
         <li>At check-in, pick how the day felt — Easy, Medium or Hard. Your oath page keeps the full record.</li>
@@ -316,7 +341,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
       <ul>
         <li>Real money will never sit inside the app. It stays with the payment gateway and the bank.</li>
         <li>Refunds go only to the same account the payment came from — nobody can redirect your money.</li>
-        <li>There is no button, for anyone, to send your money to another account.</li>
+        <li>Gift money goes only to the pay ID you chose yourself when starting the oath — never anywhere else.</li>
         <li>Google sign-in means no passwords are stored. Card details never touch the app.</li>
         <li>Every money action is recorded in your history.</li>
       </ul>
@@ -341,7 +366,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 <div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true">
   <div class="sheet">
     <div class="sheet-grip"></div>
-    <div class="step-dots" id="stepDots"><i></i><i></i><i></i></div>
+    <div class="step-dots" id="stepDots"><i></i><i></i><i></i><i></i></div>
     <div id="sheetBody"></div>
   </div>
 </div>
@@ -385,7 +410,8 @@ var ICONS = {
   run:'<circle cx="15" cy="4.5" r="2.3" fill="COLOR"/><path d="M13.5 8L10 11l2 3-1 6M10 11l-3.5 1.5M12 14l3.5 2 1 4.5M13.5 8l3 2 3 .5" stroke="COLOR" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="COLOR"/><path d="M10.5 18.8h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M5 5l14 14" stroke="#b42318" stroke-width="2.4" stroke-linecap="round"/>',
   chat:'<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V5z" fill="COLOR"/><path d="M8 8h8M8 11.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-  sugar:'<rect x="5" y="5" width="14" height="14" rx="3" fill="COLOR"/><path d="M5 5l14 14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+  sugar:'<rect x="5" y="5" width="14" height="14" rx="3" fill="COLOR"/><path d="M5 5l14 14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  gift:'<rect x="4" y="10" width="16" height="10" rx="2" fill="COLOR"/><rect x="3" y="6.5" width="18" height="4" rx="1.6" fill="COLOR" opacity=".75"/><path d="M12 6.5V20" stroke="#fff" stroke-width="2.2"/><path d="M12 6.5c-2.8 0-4.5-1.2-4.5-2.8C7.5 2.2 9 1.5 10.2 2.2c1.3.8 1.8 2.6 1.8 4.3zm0 0c2.8 0 4.5-1.2 4.5-2.8 0-1.5-1.5-2.2-2.7-1.5-1.3.8-1.8 2.6-1.8 4.3z" fill="COLOR"/>'
 };
 function icon(name,color,size){
   return '<svg viewBox="0 0 24 24" width="'+(size||26)+'" height="'+(size||26)+'" aria-hidden="true">'+ICONS[name].split("COLOR").join(color)+'</svg>';
@@ -450,7 +476,7 @@ function fmt(n){ return n.toLocaleString("en-IN"); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
 function freshState(){
-  return { balance:START_BALANCE, oaths:[], history:[
+  return { balance:START_BALANCE, oaths:[], gifts:[], profileName:"", history:[
     {id:uid(), type:"grant", text:"Demo balance added — testing money, not real", amount:START_BALANCE, date:todayStr()}
   ]};
 }
@@ -461,6 +487,9 @@ try{
   var raw = localStorage.getItem(STORE_KEY);
   state = raw ? JSON.parse(raw) : freshState();
   if(typeof state.balance!=="number" || !Array.isArray(state.oaths)) state = freshState();
+  if(!Array.isArray(state.gifts)) state.gifts=[];
+  if(!Array.isArray(state.history)) state.history=[];
+  if(typeof state.profileName!=="string") state.profileName="";
 }catch(e){ state = freshState(); }
 
 function save(){
@@ -475,6 +504,63 @@ function oathStatus(o){
   return "active";
 }
 function checkedCount(o){ return Object.keys(o.checkins).length; }
+/* ---- gift system: cut amount goes as a gift, app keeps only 5% fee ---- */
+var APP_FEE_RATE = 0.05;
+function giftDestLabel(g){
+  if(!g) return "";
+  if(g.mode==="friend") return g.friendName || "your friend";
+  if(g.mode==="trusted") return g.receiverName || g.payId || "someone you trust";
+  if(g.mode==="anonymous") return g.receiverName || g.payId || "your chosen person";
+  return "";
+}
+function giftMessage(o,g){
+  if(g.mode==="anonymous") return "A gift for you. No name, just good wishes.";
+  var who = (g.senderName || state.profileName || "Your friend");
+  return who+" missed the \u201C"+o.title+"\u201D oath \u2014 this gift is for you.";
+}
+/* Send a gift from the locked amount. cutAmount is split: 95% gift, 5% app fee. */
+function sendGift(o, cutAmount, reason){
+  if(!o.withMoney || cutAmount<=0) return null;
+  var g = o.gift || {mode:"none"};
+  var fee = Math.round(cutAmount*APP_FEE_RATE);
+  var giftAmt = cutAmount - fee;
+  o.cutSoFar = (o.cutSoFar||0) + cutAmount;
+  var rec = { id:uid(), oathId:o.id, oathTitle:o.title, amount:giftAmt, fee:fee,
+              cut:cutAmount, mode:g.mode, to:giftDestLabel(g),
+              payId:g.payId||"", anonymous:g.mode==="anonymous",
+              message:giftMessage(o,g), reason:reason, date:todayStr(),
+              received: g.mode==="friend" };
+  state.gifts.unshift(rec);
+  if(g.mode==="none"){
+    state.history.unshift({id:uid(),type:"lost",text:"Oath missed \u2014 "+o.title+" money lost",amount:-cutAmount,date:todayStr()});
+  }else{
+    state.history.unshift({id:uid(),type:"gift",
+      text:"Gift sent to "+rec.to+" \u2014 "+o.title+" ("+reason+")"+(rec.anonymous?", anonymous":""),
+      amount:-giftAmt, date:todayStr()});
+    if(fee>0) state.history.unshift({id:uid(),type:"fee",
+      text:"App fee (5%) \u2014 "+o.title, amount:-fee, date:todayStr()});
+  }
+  return rec;
+}
+/* A missed day cuts that day's share and gifts it. Runs on every render. */
+function processMissedDays(){
+  var sent=[], t=todayStr();
+  state.oaths.forEach(function(o){
+    if(o.state!=="active" || !o.withMoney || !o.amount) return;
+    if(!Array.isArray(o.giftedDays)) o.giftedDays=[];
+    var share = Math.floor(o.amount/o.days);
+    for(var i=0;i<o.days;i++){
+      var d=addDays(o.startDate,i);
+      if(dayDiff(d,t)<=0) break; /* today and future days are not missed yet */
+      if(o.checkins[d] || o.giftedDays.indexOf(d)>=0) continue;
+      o.giftedDays.push(d);
+      var rec=sendGift(o, Math.min(share, o.amount-(o.cutSoFar||0)), "missed day "+(i+1));
+      if(rec) sent.push(rec);
+    }
+  });
+  return sent;
+}
+function remainingLocked(o){ return Math.max(0,(o.amount||0)-(o.cutSoFar||0)); }
 function settleEnded(){
   var changed=false;
   state.oaths.forEach(function(o){
@@ -482,27 +568,27 @@ function settleEnded(){
       if(checkedCount(o) >= o.days){
         o.state="completed";
         if(o.withMoney && o.amount>0){
-          state.balance += o.amount;
-          state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:o.amount,date:todayStr()});
+          var back=remainingLocked(o);
+          state.balance += back;
+          state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:back,date:todayStr()});
         }
       }else{
         o.state="failed";
-        if(o.withMoney && o.amount>0){
-          state.history.unshift({id:uid(),type:"lost",text:"Oath missed — "+o.title+" money lost",amount:-o.amount,date:todayStr()});
-        }
+        if(o.withMoney && o.amount>0) sendGift(o, remainingLocked(o), "oath ended");
       }
       changed=true;
     }
   });
   if(changed) save();
 }
-function createOath(cat, days, withMoney, amount){
+function createOath(cat, days, withMoney, amount, gift){
   if(withMoney){
     if(amount>state.balance) return {ok:false,error:"Not enough demo coins. Pick a smaller amount or go free."};
     state.balance -= amount;
   }
   var o = { id:uid(), catId:cat.id, title:cat.title, days:days,
             withMoney:!!withMoney, amount:withMoney?amount:0,
+            gift:withMoney?(gift||{mode:"none"}):null, cutSoFar:0, giftedDays:[],
             startDate:todayStr(), checkins:{}, state:"active" };
   state.oaths.unshift(o);
   state.history.unshift({id:uid(),type:withMoney?"lock":"free",
@@ -524,8 +610,9 @@ function checkIn(id,level){
   if(done){
     o.state="completed";
     if(o.withMoney && o.amount>0){
-      state.balance += o.amount;
-      state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:o.amount,date:t});
+      var back=remainingLocked(o);
+      state.balance += back;
+      state.history.unshift({id:uid(),type:"return",text:"Oath completed — "+o.title+" money returned",amount:back,date:t});
     }
   }
   save();
@@ -536,11 +623,10 @@ function giveUp(id){
   state.oaths.forEach(function(x){ if(x.id===id) o=x; });
   if(!o || o.state!=="active") return {ok:false,error:"This oath is not active."};
   o.state="failed";
-  if(o.withMoney && o.amount>0){
-    state.history.unshift({id:uid(),type:"lost",text:"Gave up — "+o.title+" money lost",amount:-o.amount,date:todayStr()});
-  }
+  var rec=null;
+  if(o.withMoney && o.amount>0) rec=sendGift(o, remainingLocked(o), "gave up");
   save();
-  return {ok:true};
+  return {ok:true,gift:rec};
 }
 function streakOf(o){
   var s=0, d=todayStr();
@@ -596,6 +682,8 @@ function oathCard(o,showActions){
     +badge+'</div>'
     +dotsHtml(o)
     +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
+    +(o.withMoney && o.gift && o.gift.mode!=="none"
+        ? '<span class="gift-chip">Miss a day \u2192 gift to '+esc(giftDestLabel(o.gift))+(o.gift.mode==="anonymous"?" (anonymous)":"")+'</span>' : '')
     +actions+'</div>';
 }
 function featuredHtml(o){
@@ -627,8 +715,40 @@ function emptyHtml(title,sub){
   return '<div class="empty"><img src="oathhold-img/empty.png" alt="" loading="lazy">'
     +'<b>'+title+'</b>'+sub+'</div>';
 }
+function giftItemHtml(g){
+  var modeLine = g.mode==="friend" ? "Friend competition gift"+(g.received?" · received by "+esc(g.to)+" \u2713 (demo)":"")
+    : g.anonymous ? "Anonymous gift — receiver does not know your name"
+    : "Gift with your name";
+  return '<div class="gift-item"><div class="oath-icon" style="background:var(--gold-soft)">'
+    +icon("gift","#a37e0a",24)+'</div>'
+    +'<div><div style="font-weight:800">Gift sent to '+esc(g.to)+'</div>'
+    +'<div class="oath-meta">'+esc(g.oathTitle)+' · '+esc(g.reason)+' · '+prettyDate(g.date)+'</div>'
+    +'<div class="oath-meta">'+modeLine+'</div>'
+    +'<div class="gift-msg">\u201C'+esc(g.message)+'\u201D</div></div>'
+    +'<div class="gift-amt">'+fmt(g.amount)+' coins<small>app fee '+fmt(g.fee)+' (5%)</small></div></div>';
+}
+function renderGifts(){
+  var home=$("giftListHome"), sum=$("giftSummary");
+  if(home) home.innerHTML = state.gifts.length
+    ? state.gifts.slice(0,5).map(giftItemHtml).join("")
+    : emptyHtml("No gifts sent yet","Finish your oaths and nothing will be cut. Miss a day, and that day's share goes as a gift to your chosen person.");
+  if(sum){
+    var totalGift=0,totalFee=0;
+    state.gifts.forEach(function(g){ totalGift+=g.amount; totalFee+=g.fee; });
+    sum.innerHTML = state.gifts.length
+      ? '<div class="profile-card"><h4>Gifts sent so far</h4><p><b style="color:var(--ink)">'+state.gifts.length+' gift'+(state.gifts.length===1?"":"s")+' · '+fmt(totalGift)+' demo coins gifted</b><br>App fees charged: '+fmt(totalFee)+' coins (5% of cut amounts). The rest went to your chosen people — not to the app.</p></div>'
+        + state.gifts.map(giftItemHtml).join("")
+      : "";
+  }
+}
 function render(){
+  var newGifts=processMissedDays();
   settleEnded();
+  if(newGifts.length){
+    var g0=newGifts[0];
+    setTimeout(function(){ toast("Missed day — "+fmt(g0.amount)+" coins gift sent to "+g0.to+" (app fee "+fmt(g0.fee)+")."); },350);
+  }
+  renderGifts();
   $("balanceTop").textContent=fmt(state.balance);
   $("balanceProfile").textContent=fmt(state.balance)+" coins";
   var active=state.oaths.filter(function(o){return o.state==="active";});
@@ -672,11 +792,17 @@ function bindOathButtons(){
       var o=null;
       state.oaths.forEach(function(x){ if(x.id===b.getAttribute("data-giveup")) o=x; });
       var msg = o && o.withMoney
-        ? "Give up this oath? Your locked "+fmt(o.amount)+" demo coins will be lost."
+        ? (o.gift && o.gift.mode!=="none"
+            ? "Give up this oath? The remaining "+fmt(remainingLocked(o))+" demo coins will go as a gift to "+giftDestLabel(o.gift)+" (5% app fee applies)."
+            : "Give up this oath? Your locked "+fmt(o.amount)+" demo coins will be lost.")
         : "Give up this oath?";
       if(!confirm(msg)) return;
       var r=giveUp(b.getAttribute("data-giveup"));
-      toast(r.ok?"Oath closed. Start a new one when ready.":r.error);
+      toast(r.ok
+        ? (r.gift && r.gift.mode!=="none"
+            ? "Oath closed. "+fmt(r.gift.amount)+" coins gift sent to "+r.gift.to+" (app fee "+fmt(r.gift.fee)+")."
+            : "Oath closed. Start a new one when ready.")
+        : r.error);
       render();
     };
   });
@@ -752,12 +878,22 @@ function openDetail(id){
     '<img class="detail-banner" src="'+c.img+'" alt="">'
     +'<h3>'+esc(o.title)+'</h3><p class="sub">'+statusLine
     +(o.withMoney ? ' · '+fmt(o.amount)+' demo coins locked' : ' · Free oath')+'</p>'
+    +(o.withMoney && o.gift && o.gift.mode!=="none"
+        ? '<div class="gift-confirm">Miss a day and that day\u2019s share goes as a <b>gift to '+esc(giftDestLabel(o.gift))+'</b>'
+          +(o.gift.mode==="anonymous"?" — anonymous, your name will not be shown.":".")
+          +' App fee is only 5% of the cut amount.</div>' : '')
     +'<div class="level-summary">'
     +'<div class="stat"><b style="color:#046c4e">'+counts.easy+'</b><span>Easy days</span></div>'
     +'<div class="stat"><b style="color:#7a5d06">'+counts.medium+'</b><span>Medium days</span></div>'
     +'<div class="stat"><b style="color:#b42318">'+counts.hard+'</b><span>Hard days</span></div>'
     +'</div>'
     +rows
+    +(function(){
+        var mine=state.gifts.filter(function(g){return g.oathId===o.id;});
+        if(!mine.length) return "";
+        return '<h3 style="margin:18px 0 10px;font-size:18px">Gifts sent from this oath</h3>'
+          + mine.map(giftItemHtml).join("");
+      })()
     +'<div class="sheet-actions" style="margin-top:16px"><button class="btn btn-ghost" id="detailClose">Close</button></div>';
   $("detailBack").classList.add("open");
   $("detailClose").onclick=function(){ $("detailBack").classList.remove("open"); };
@@ -778,14 +914,15 @@ var draft=null;
 function openCreate(catId){
   var cat=null;
   CATEGORIES.forEach(function(c){ if(c.id===catId) cat=c; });
-  draft={cat:cat||CATEGORIES[0], days:7, amount:200, withMoney:true, step:1};
+  draft={cat:cat||CATEGORIES[0], days:7, amount:200, withMoney:true, step:1,
+         giftMode:"trusted", friendName:"", receiverName:"", payId:"", senderName:state.profileName||""};
   $("sheetBack").classList.add("open");
   renderSheet();
 }
 function closeCreate(){ $("sheetBack").classList.remove("open"); draft=null; }
 function renderSheet(){
   var dots=$("stepDots").children;
-  for(var i=0;i<3;i++) dots[i].className = i<draft.step ? "on" : "";
+  for(var i=0;i<dots.length;i++) dots[i].className = i<draft.step ? "on" : "";
   var body=$("sheetBody"), c=draft.cat;
   if(draft.step===1){
     body.innerHTML='<img class="sheet-banner" src="'+c.img+'" alt=""><h3>'+esc(c.title)+'</h3><p class="sub">How many days will you keep this oath?</p>'
@@ -817,7 +954,7 @@ function renderSheet(){
     $("sheetBackBtn").onclick=function(){ draft.step=1; renderSheet(); };
     $("sheetNext").onclick=function(){ draft.step=3; renderSheet(); };
   }
-  else{
+  else if(draft.step===3){
     body.innerHTML='<h3>One last choice</h3><p class="sub">Money makes the promise hard to break. Free is fine too.</p>'
       +'<div class="money-choice">'
       +'<button class="money-card'+(draft.withMoney?" sel":"")+'" id="pickMoney">'
@@ -832,20 +969,108 @@ function renderSheet(){
       +'<div><span>Duration</span><b>'+draft.days+' days</b></div>'
       +'<div><span>Starts</span><b>Today</b></div>'
       +'<div><span>You lock</span><b>'+(draft.withMoney?fmt(draft.amount)+" demo coins":"Nothing — free")+'</b></div>'
+      +(draft.withMoney?'<div><span>If you miss</span><b>That day\u2019s share goes as a gift</b></div>':'')
       +'</div>'
       +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
-      +'<button class="btn btn-gold" id="sheetStart">Start my oath</button></div>';
+      +'<button class="btn btn-gold" id="sheetStart">'+(draft.withMoney?"Continue":"Start my oath")+'</button></div>';
     $("pickMoney").onclick=function(){ draft.withMoney=true; renderSheet(); };
     $("pickFree").onclick=function(){ draft.withMoney=false; renderSheet(); };
     $("sheetBackBtn").onclick=function(){ draft.step=2; renderSheet(); };
     $("sheetStart").onclick=function(){
-      var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount);
-      if(!r.ok){ toast(r.error); return; }
-      closeCreate(); render();
-      toast("Oath started. Check in today to begin your streak.");
-      window.scrollTo({top:0,behavior:"smooth"});
+      if(draft.withMoney){ draft.step=4; renderSheet(); return; }
+      startOathFromDraft();
     };
   }
+  else{ /* step 4: where should the cut amount go? */
+    var perDay=Math.floor(draft.amount/draft.days);
+    var feeDay=Math.round(perDay*APP_FEE_RATE);
+    body.innerHTML='<h3>If you miss a day, where should the cut amount go?</h3>'
+      +'<p class="sub">It will not go to the app. One missed day cuts about '+fmt(perDay)+' demo coins: '
+      +fmt(perDay-feeDay)+' goes as a gift, '+fmt(feeDay)+' is the 5% app fee.</p>'
+      +'<div class="gift-choice">'
+      +'<button class="gift-card'+(draft.giftMode==="friend"?" sel":"")+'" data-giftmode="friend"><b>To my friend</b>'
+      +'<p>Competition mode. Miss a day and your friend gets the gift. Keep going and you win.</p></button>'
+      +'<button class="gift-card'+(draft.giftMode==="trusted"?" sel":"")+'" data-giftmode="trusted"><b>Gift to someone I trust</b>'
+      +'<p>Add their pay ID. The gift reaches them with your name and a message.</p></button>'
+      +'<button class="gift-card'+(draft.giftMode==="anonymous"?" sel":"")+'" data-giftmode="anonymous"><b>Anonymous gift</b>'
+      +'<p>Add a pay ID. The gift reaches them, but they will never know who sent it.</p></button>'
+      +'</div>'
+      +giftFieldsHtml()
+      +giftConfirmHtml()
+      +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
+      +'<button class="btn btn-gold" id="sheetStart">Start my oath</button></div>';
+    Array.prototype.forEach.call(body.querySelectorAll("[data-giftmode]"),function(b){
+      b.onclick=function(){ draft.giftMode=b.getAttribute("data-giftmode"); renderSheet(); };
+    });
+    ["friendName","receiverName","payId","senderName"].forEach(function(k){
+      var el=$("gf-"+k);
+      if(el) el.oninput=function(){ draft[k]=el.value; var cf=$("giftConfirm"); if(cf) cf.innerHTML=giftConfirmInner(); };
+    });
+    $("sheetBackBtn").onclick=function(){ draft.step=3; renderSheet(); };
+    $("sheetStart").onclick=function(){
+      var err=validateGiftDraft();
+      if(err){ toast(err); return; }
+      startOathFromDraft();
+    };
+  }
+}
+function giftFieldsHtml(){
+  if(draft.giftMode==="friend"){
+    return '<div class="field"><label>Friend\u2019s name</label>'
+      +'<input id="gf-friendName" type="text" placeholder="e.g. Aman" value="'+esc(draft.friendName)+'" autocomplete="off"></div>'
+      +'<div class="field"><label>Your name (shown in the gift message)</label>'
+      +'<input id="gf-senderName" type="text" placeholder="e.g. Rahul" value="'+esc(draft.senderName)+'" autocomplete="off"></div>';
+  }
+  var anon=draft.giftMode==="anonymous";
+  return '<div class="field"><label>Receiver\u2019s name (only for your confirmation)</label>'
+    +'<input id="gf-receiverName" type="text" placeholder="e.g. Maa" value="'+esc(draft.receiverName)+'" autocomplete="off"></div>'
+    +'<div class="field"><label>Their pay ID (UPI ID)</label>'
+    +'<input id="gf-payId" type="text" placeholder="e.g. name@okhdfcbank" value="'+esc(draft.payId)+'" autocomplete="off" autocapitalize="none"></div>'
+    +(anon?'':'<div class="field"><label>Your name (shown in the gift message)</label>'
+      +'<input id="gf-senderName" type="text" placeholder="e.g. Rahul" value="'+esc(draft.senderName)+'" autocomplete="off"></div>');
+}
+function giftConfirmInner(){
+  if(draft.giftMode==="friend"){
+    return 'Gift will go to <b>'+esc(draft.friendName.trim()||"your friend")+'</b>. '
+      +'Message: \u201C'+esc((draft.senderName.trim()||"Your friend"))+' missed the oath \u2014 this gift is for you.\u201D';
+  }
+  var who=esc(draft.receiverName.trim()||"your chosen person");
+  var pid=esc(draft.payId.trim()||"their pay ID");
+  if(draft.giftMode==="anonymous"){
+    return 'Gift will go to <b>'+who+'</b> at <b>'+pid+'</b>, fully anonymous. '
+      +'They will not see your name. Demo coins only for now — no real money moves.';
+  }
+  return 'Gift will go to <b>'+who+'</b> at <b>'+pid+'</b>. '
+    +'Message: \u201C'+esc((draft.senderName.trim()||"Your friend"))+' missed the oath \u2014 this gift is for you.\u201D '
+    +'Demo coins only for now — no real money moves.';
+}
+function giftConfirmHtml(){
+  return '<div class="gift-confirm" id="giftConfirm">'+giftConfirmInner()+'</div>';
+}
+function validateGiftDraft(){
+  if(draft.giftMode==="friend"){
+    if(!draft.friendName.trim()) return "Write your friend\u2019s name first.";
+    return "";
+  }
+  if(!draft.receiverName.trim()) return "Write the receiver\u2019s name so you can confirm.";
+  var pid=draft.payId.trim();
+  if(pid.length<5 || (pid.indexOf("@")<0 && !/^[0-9]{10}$/.test(pid)))
+    return "Write a correct pay ID, like name@okhdfcbank.";
+  return "";
+}
+function startOathFromDraft(){
+  var gift=null;
+  if(draft.withMoney){
+    gift={ mode:draft.giftMode, friendName:draft.friendName.trim(),
+           receiverName:draft.receiverName.trim(), payId:draft.payId.trim(),
+           senderName:draft.senderName.trim() };
+    if(gift.senderName) state.profileName=gift.senderName;
+  }
+  var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount,gift);
+  if(!r.ok){ toast(r.error); return; }
+  closeCreate(); render();
+  toast("Oath started. Check in today to begin your streak.");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* ---- navigation & misc ---- */
