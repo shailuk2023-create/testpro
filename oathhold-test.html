@@ -446,6 +446,55 @@ html[data-theme="dark"] .toast{background:#f2f2ef;color:#17181a}
 .app-modal.closing{animation:popOut .2s ease-in forwards}
 @keyframes popOut{to{transform:scale(.95) translateY(8px);opacity:0}}
 .gu-card.gu-snap{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+
+/* ---- premium polish + avatars ---- */
+body{font-size:16.5px}
+.topbar-in{padding:22px 22px 8px}
+.brand{font-size:22px}
+.wrap{padding:18px 22px 128px}
+.greet{margin:14px 2px 22px;gap:14px}
+.greet img,.greet .avatar-fb{width:54px;height:54px;box-shadow:0 0 0 3px var(--surface),var(--shadow-sm)}
+.greet h2{font-size:26px}
+.hero,.today-banner{min-height:440px;border-radius:36px;margin-bottom:22px}
+.hero-in,.today-in{padding:30px 28px 28px}
+.hero h1{font-size:42px;line-height:1.05}
+.today-in h3{font-size:34px}
+h2.section{font-size:26px;margin:34px 2px 5px}
+.section-sub{margin-bottom:20px;font-size:15px}
+.panel,.profile-card{border-radius:32px;padding:27px 25px;margin-bottom:18px;box-shadow:0 18px 44px rgba(20,24,22,.07)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .profile-card{box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.cat-grid{gap:16px}
+.cat-card{height:255px;border-radius:32px}
+.cat-body{padding:20px}
+.cat-body b{font-size:19px}
+.btn{min-height:56px;padding:16px 28px}
+.bottomnav{box-shadow:0 20px 48px rgba(20,24,22,.18),inset 0 0 0 1px var(--border)}
+.stat{border-radius:28px;padding:21px 10px}
+.account-row img,.account-row .avatar-fb{width:68px;height:68px}
+.avatar-btn{position:relative;flex:none;border-radius:50%;padding:0;line-height:0;transition:transform .18s ease}
+.avatar-btn:active{transform:scale(.95)}
+.avatar-btn img{width:68px;height:68px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 3px var(--surface),var(--shadow-sm)}
+.avatar-edit{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#17181a;color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+html[data-theme="dark"] .avatar-edit{background:#f2f2ef;color:#17181a}
+.avatar-edit svg{width:12px;height:12px}
+.gender-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg);border-radius:999px;padding:5px;margin-top:18px}
+.gender-seg button{padding:12px;border-radius:999px;font-weight:600;font-size:14.5px;color:var(--muted);transition:background .2s ease,color .2s ease}
+.gender-seg button.sel{background:#17181a;color:#fff;box-shadow:var(--shadow-sm)}
+html[data-theme="dark"] .gender-seg button.sel{background:#f2f2ef;color:#17181a}
+.av-back{position:fixed;inset:0;background:rgba(12,16,14,.5);backdrop-filter:blur(6px);z-index:97;display:none;align-items:flex-end;justify-content:center}
+.av-back.open{display:flex}
+.av-sheet{background:var(--surface);width:100%;max-width:560px;border-radius:36px 36px 0 0;padding:14px 24px calc(26px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto;animation:sheetUp .34s cubic-bezier(.22,1,.36,1);box-shadow:0 -20px 60px rgba(0,0,0,.3)}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+.av-sheet h3{margin:10px 0 4px;font-size:25px}
+.av-sheet .sub{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.av-opt{border-radius:50%;padding:0;line-height:0;position:relative;transition:transform .18s ease}
+.av-opt:active{transform:scale(.93)}
+.av-opt img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block}
+.av-opt.sel{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--accent)}
+.av-actions{display:flex;gap:11px}
+.av-actions .btn{flex:1}
+@media(max-width:400px){.hero,.today-banner{min-height:390px}.hero h1{font-size:36px}.cat-card{height:225px}.wrap{padding-left:18px;padding-right:18px}}
 </style>
 </head>
 <body>
@@ -592,6 +641,25 @@ html[data-theme="dark"] .toast{background:#f2f2ef;color:#17181a}
 </nav>
 <div class="celebrate" id="celebrate"><div class="celebrate-box" id="celebrateBox"></div></div>
 
+
+<!-- AVATAR PICKER -->
+<div class="av-back" id="avatarBack" role="dialog" aria-modal="true" aria-label="Choose your avatar">
+  <div class="av-sheet">
+    <div class="sheet-grip"></div>
+    <h3>Choose your avatar</h3>
+    <p class="sub">Tap one to use it everywhere — home, top bar and profile.</p>
+    <div class="gender-seg" role="group" aria-label="Avatar type">
+      <button type="button" id="avTabMale">Male</button>
+      <button type="button" id="avTabFemale">Female</button>
+    </div>
+    <div class="av-grid" id="avGrid"></div>
+    <div class="av-actions">
+      <button class="btn btn-ghost" id="avShuffle">Shuffle</button>
+      <button class="btn btn-gold" id="avClose">Done</button>
+    </div>
+    <button class="btn btn-ghost btn-block hidden" id="avGoogle" style="margin-top:11px">Use my Google photo</button>
+  </div>
+</div>
 <!-- CREATE SHEET -->
 <div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true">
   <div class="sheet">
@@ -718,7 +786,7 @@ function fmt(n){ return n.toLocaleString("en-IN"); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
 function freshState(){
-  return { balance:START_BALANCE, oaths:[], gifts:[], profileName:"", history:[
+  return { balance:START_BALANCE, oaths:[], gifts:[], profileName:"", avatar:"", gender:"", history:[
     {id:uid(), type:"grant", text:"Demo balance added — testing money, not real", amount:START_BALANCE, date:todayStr()}
   ]};
 }
@@ -749,6 +817,8 @@ function loadStateFor(key){
     if(!Array.isArray(st.gifts)) st.gifts=[];
     if(!Array.isArray(st.history)) st.history=[];
     if(typeof st.profileName!=="string") st.profileName="";
+    if(typeof st.avatar!=="string") st.avatar="";
+    if(st.gender!=="male"&&st.gender!=="female") st.gender="";
     return st;
   }catch(e){ return freshState(); }
 }
@@ -2006,8 +2076,84 @@ $("successBack").addEventListener("click",function(e){ if(e.target===this) this.
 /* ---- splash, Google login (Firebase), guest mode ---- */
 function firstNameOf(name){ return (name||"").trim().split(/\s+/)[0] || ""; }
 function avatarHtml(photo,name,cls){
-  if(photo) return '<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;avatar-fb&quot;>'+esc((firstNameOf(name)||"O").charAt(0).toUpperCase())+'</span>\'">';
-  return '<span class="avatar-fb">'+esc((firstNameOf(name)||"G").charAt(0).toUpperCase())+'</span>';
+  var src=currentAvatarSrc();
+  return '<img src="'+esc(src)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;avatar-fb&quot;>'+esc((firstNameOf(name)||"O").charAt(0).toUpperCase())+'</span>\'">';
+}
+function avatarButtonHtml(){
+  return '<button type="button" class="avatar-btn" data-change-avatar="1" aria-label="Change avatar" title="Change avatar">'
+    +'<img src="'+esc(currentAvatarSrc())+'" alt="" referrerpolicy="no-referrer">'
+    +'<span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4.5L20 8.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20z" fill="currentColor"/></svg></span></button>';
+}
+function genderSegHtml(){
+  return '<div class="gender-seg" role="group" aria-label="I am">'
+    +'<button type="button" data-gender="male" class="'+(state.gender==="male"?"sel":"")+'">Male</button>'
+    +'<button type="button" data-gender="female" class="'+(state.gender==="female"?"sel":"")+'">Female</button></div>'
+    +'<button class="btn btn-ghost btn-block" data-change-avatar="1" style="margin-top:12px">Change avatar</button>';
+}
+
+/* ---- avatars: male/female sets, random for new users, changeable ---- */
+var AVATAR_IDS={male:["m1","m2","m3","m4","m5","m6","m7","m8"],
+                female:["f1","f2","f3","f4","f5","f6","f7","f8"]};
+function avatarSrc(id){ return "oathhold-img/avatars/"+id+".svg"; }
+function randomAvatarId(gender){
+  var pool = gender==="male" ? AVATAR_IDS.male
+           : gender==="female" ? AVATAR_IDS.female
+           : AVATAR_IDS.male.concat(AVATAR_IDS.female);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function ensureAvatar(){
+  if(!state.avatar){
+    state.avatar = (session && session.mode==="google" && session.photo) ? "google" : randomAvatarId(state.gender);
+    save();
+  }
+}
+function currentAvatarSrc(){
+  ensureAvatar();
+  if(state.avatar==="google" && session && session.mode==="google" && session.photo) return session.photo;
+  if(/^[mf][1-8]$/.test(state.avatar)) return avatarSrc(state.avatar);
+  if(session && session.mode==="google" && session.photo) return session.photo;
+  return avatarSrc(state.avatar=randomAvatarId(state.gender));
+}
+var avTab="male";
+function renderAvatarGrid(){
+  var grid=$("avGrid"); if(!grid) return;
+  $("avTabMale").className = avTab==="male" ? "sel" : "";
+  $("avTabFemale").className = avTab==="female" ? "sel" : "";
+  grid.innerHTML = AVATAR_IDS[avTab].map(function(id){
+    return '<button type="button" class="av-opt'+(state.avatar===id?" sel":"")+'" data-avatar="'+id+'" aria-label="Avatar '+id+'"><img src="'+avatarSrc(id)+'" alt="" loading="lazy"></button>';
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-avatar]"),function(b){
+    b.onclick=function(){
+      state.avatar=b.getAttribute("data-avatar");
+      state.gender=avTab;
+      save(); renderAvatarGrid(); render();
+      toast("Avatar updated.");
+    };
+  });
+  var g=$("avGoogle");
+  if(g) g.classList.toggle("hidden", !(session && session.mode==="google" && session.photo));
+}
+function openAvatarPicker(){
+  avTab = state.gender==="female" || /^f/.test(state.avatar||"") ? "female" : "male";
+  renderAvatarGrid();
+  $("avatarBack").classList.add("open");
+}
+function bindAvatarPicker(){
+  var back=$("avatarBack"); if(!back || back.dataset.bound) return;
+  back.dataset.bound="1";
+  back.addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+  $("avClose").onclick=function(){ back.classList.remove("open"); };
+  $("avTabMale").onclick=function(){ avTab="male"; renderAvatarGrid(); };
+  $("avTabFemale").onclick=function(){ avTab="female"; renderAvatarGrid(); };
+  $("avShuffle").onclick=function(){
+    state.avatar=randomAvatarId(avTab); state.gender=avTab;
+    save(); renderAvatarGrid(); render();
+    toast("New random avatar set.");
+  };
+  $("avGoogle").onclick=function(){
+    state.avatar="google"; save(); renderAvatarGrid(); render();
+    toast("Google photo is now your avatar.");
+  };
 }
 function greetingHtml(){
   var isGoogle = session && session.mode==="google";
@@ -2036,23 +2182,40 @@ function renderAccountUI(){
   if(card){
     if(isGoogle){
       card.innerHTML='<div class="profile-card"><div class="account-row">'
-        +avatarHtml(session.photo,session.name)
+        +avatarButtonHtml()
         +'<div style="flex:1;min-width:0"><b>'+esc(session.name||"Your account")+'</b>'
         +'<span>'+esc(session.email||"")+'</span><br>'
         +'<span style="color:var(--emerald);font-weight:800">Logged in with Google</span></div></div>'
-        +'<button class="btn btn-ghost btn-block" id="logoutBtn" style="margin-top:16px">Log out</button></div>';
+        +genderSegHtml()
+        +'<button class="btn btn-ghost btn-block" id="logoutBtn" style="margin-top:12px">Log out</button></div>';
       $("logoutBtn").onclick=doLogout;
     }else{
       card.innerHTML='<div class="profile-card"><div class="account-row">'
-        +avatarHtml("","Guest")
+        +avatarButtonHtml()
         +'<div style="flex:1;min-width:0"><b>Guest mode</b>'
         +'<span>Your oaths are saved only on this phone.</span></div></div>'
-        +'<button class="btn btn-emerald btn-block" data-login-now="1" style="margin-top:16px">Continue with Google</button>'
+        +genderSegHtml()
+        +'<button class="btn btn-emerald btn-block" data-login-now="1" style="margin-top:12px">Continue with Google</button>'
         +'<p style="margin:10px 0 0;font-size:13px">Login keeps your oaths tied to your account and makes witness &amp; gift personal. Guest oaths move over automatically.</p></div>';
     }
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-login-now]"),function(b){
     b.onclick=function(){ showLoginGate(false); };
+  });
+  bindAvatarPicker();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-change-avatar]"),function(b){
+    b.onclick=openAvatarPicker;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-gender]"),function(b){
+    b.onclick=function(){
+      var g=b.getAttribute("data-gender");
+      if(state.gender!==g){
+        state.gender=g;
+        if(state.avatar!=="google") state.avatar=randomAvatarId(g);
+        save(); render();
+        toast(g==="male"?"Male avatar set. Tap it to change.":"Female avatar set. Tap it to change.");
+      }
+    };
   });
 }
 function showLoginGate(withSplash){
