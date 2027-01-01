@@ -330,6 +330,50 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
   .field input{background:#101a15;color:var(--ink)}
   .navbtn.active{color:#7ee2b8}
 }
+
+/* ===== hard give-up: full-screen flashcards (Essence-style) ===== */
+.gu-back{position:fixed;inset:0;z-index:120;display:none;background:#04120d}
+.gu-back.open{display:block}
+.gu-card{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;color:#fff}
+.gu-card img.gu-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+.gu-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,17,.72),rgba(4,24,17,.45) 42%,rgba(4,24,17,.94))}
+.gu-in{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 24px 10px;max-width:560px;margin:0 auto;width:100%;overflow-y:auto}
+.gu-kicker{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f3d97b;margin-bottom:14px}
+.gu-big{font-size:31px;line-height:1.28;font-weight:800;letter-spacing:-.02em;margin:0 0 16px}
+.gu-big .hl{color:#f3d97b}
+.gu-sub{font-size:16.5px;line-height:1.55;color:#d8f0e4;margin:0 0 18px}
+.gu-quote{font-size:26px;line-height:1.45;font-weight:700;font-style:italic;border-left:5px solid #e3c04a;padding:6px 0 6px 18px;margin:0 0 18px}
+.gu-loss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.gu-loss div{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px}
+.gu-loss b{display:block;font-size:23px;color:#f3d97b}
+.gu-loss span{font-size:13px;color:#d8f0e4;font-weight:700}
+.gu-actions{position:relative;z-index:2;padding:14px 24px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;width:100%}
+.gu-keep{width:100%;padding:18px;border-radius:18px;background:linear-gradient(145deg,#10b981,#047857);color:#fff;font-weight:800;font-size:19px;box-shadow:0 14px 34px rgba(16,185,129,.45);min-height:62px}
+.gu-keep:active{transform:scale(.98)}
+.gu-cont{display:block;margin:14px auto 0;color:#9db3a7;font-weight:700;font-size:14px;padding:8px 14px;background:none}
+.gu-cont:disabled{opacity:.35}
+.gu-dots{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;z-index:3;display:flex;gap:6px;justify-content:center}
+.gu-dots i{width:34px;height:5px;border-radius:99px;background:rgba(255,255,255,.28)}
+.gu-dots i.on{background:#e3c04a}
+.breath-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;margin:8px 0 4px}
+.breath-circle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#7ee2b8,#047857 68%);display:grid;place-items:center;font-weight:800;font-size:30px;color:#fff;box-shadow:0 0 0 0 rgba(16,185,129,.45);animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.78)}50%{transform:scale(1.12)}}
+.breath-word{font-size:18px;font-weight:800;color:#d8f0e4}
+.gu-input{width:100%;padding:16px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-size:19px;font-weight:800;text-align:center;letter-spacing:.14em;text-transform:uppercase;outline:none;margin-bottom:12px}
+.gu-input:focus{border-color:#e3c04a}
+.gu-final{width:100%;padding:17px;border-radius:18px;background:linear-gradient(145deg,#f04438,#b42318);color:#fff;font-weight:800;font-size:17px;min-height:60px}
+.gu-final:disabled{opacity:.35}
+.gu-hold{position:relative;overflow:hidden;width:100%;padding:17px;border-radius:18px;border:2px solid rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:16px;min-height:60px;margin-top:12px;background:rgba(255,255,255,.06);touch-action:none;user-select:none;-webkit-user-select:none}
+.gu-hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(244,68,56,.55)}
+.gu-hold span{position:relative;z-index:1}
+.own-msg-box{background:var(--gold-soft);border:1px solid #eadfae;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.own-msg-box b{color:#7a5d06}
+textarea.own-input{width:100%;min-height:118px;padding:16px;border:2px solid var(--border);border-radius:16px;font-size:17px;font-family:inherit;background:var(--surface);color:var(--ink);outline:none;resize:vertical;line-height:1.5}
+textarea.own-input:focus{border-color:var(--emerald)}
+.sugg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.sugg-chip{padding:10px 14px;border-radius:999px;background:var(--emerald-soft);color:var(--emerald-dark);font-weight:700;font-size:13.5px;border:1.5px solid transparent;text-align:left}
+.sugg-chip.sel{border-color:var(--emerald);background:#d3ecdf}
+@media (prefers-color-scheme: dark){.sugg-chip{color:#7ee2b8}.sugg-chip.sel{background:#1d4536}}
 </style>
 </head>
 <body>
@@ -439,7 +483,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 <div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true">
   <div class="sheet">
     <div class="sheet-grip"></div>
-    <div class="step-dots" id="stepDots"><i></i><i></i><i></i><i></i></div>
+    <div class="step-dots" id="stepDots"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="sheetBody"></div>
   </div>
 </div>
@@ -464,6 +508,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 <img src="oathhold-img/success.png" alt="Oath completed">
 <h3>Oath completed</h3><p id="successText">You kept your word. Your money is back.</p>
 <button class="btn btn-gold btn-block" id="successClose">Great</button></div></div>
+<div class="gu-back" id="giveupBack" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -665,7 +710,7 @@ function settleEnded(){
   });
   if(changed) save();
 }
-function createOath(cat, days, withMoney, amount, gift){
+function createOath(cat, days, withMoney, amount, gift, ownMessage){
   if(withMoney){
     if(amount>state.balance) return {ok:false,error:"Not enough demo coins. Pick a smaller amount or go free."};
     state.balance -= amount;
@@ -674,7 +719,7 @@ function createOath(cat, days, withMoney, amount, gift){
             withMoney:!!withMoney, amount:withMoney?amount:0,
             gift:withMoney?(gift||{mode:"none"}):null, cutSoFar:0, giftedDays:[],
             commissionFree:withMoney?nextOathCommissionFree():false,
-            startDate:todayStr(), checkins:{}, state:"active" };
+            startDate:todayStr(), checkins:{}, state:"active", ownMessage:(ownMessage||"").trim() };
   state.oaths.unshift(o);
   state.history.unshift({id:uid(),type:withMoney?"lock":"free",
     text:(withMoney?("Locked for oath — "+cat.title+" ("+days+" days)"):("Free oath started — "+cat.title+" ("+days+" days)")),
@@ -703,6 +748,93 @@ function checkIn(id,level){
   save();
   return {ok:true,completed:done};
 }
+
+/* ---- hard give-up: personal flashcard messages per category ---- */
+var CATEGORY_MESSAGES = {
+  study:["Your exam does not care how you feel today. It only counts the days you showed up.",
+         "Every topper you admire had days exactly like this one. They studied anyway.",
+         "One skipped day becomes two. Two becomes \u2018I will start Monday\u2019. You know this pattern.",
+         "The syllabus will not shrink because you are tired. Only your preparation will."],
+  gym:["Your body does not change on the days you feel like it. It changes on days like today.",
+       "Nobody regrets a workout they finished. Everybody regrets the one they skipped.",
+       "The mirror will show this decision. So will your energy, your sleep, your confidence.",
+       "Motivation started this oath. Discipline is the only thing that finishes it."],
+  wake:["The morning you win decides the day you live. Lose the morning, chase the day.",
+        "Your alarm is not your enemy. The snooze button is — it steals your best hours quietly.",
+        "Every early riser you respect felt this exact pull of the blanket. They got up anyway.",
+        "One late morning will not ruin you. But it teaches your brain that your word is negotiable."],
+  quit:["The urge you feel right now will peak and pass in minutes. The regret lasts much longer.",
+        "You did not come this far to only come this far. Your lungs, your money, your family — all are counting.",
+        "One more will not satisfy you. It will only restart the counting from zero.",
+        "Think of the person who started this oath, sick of this habit. Do not betray that person today."],
+  habit:["Small steps look like nothing daily and like everything in a month. Do not break the chain.",
+         "You are not building a habit. You are building proof that you can trust yourself.",
+         "Miss today and tomorrow gets harder, not easier. That is how every streak dies.",
+         "Future you is watching this exact moment. Give that person something to be proud of."],
+  saving:["Wealth is not built by big income. It is built by small money not wasted, daily.",
+          "Every coin you save today is a problem your future self will not have to face.",
+          "You started this because money kept disappearing. It will disappear again the day you stop watching it.",
+          "Rich people are not lucky. They are consistent. Today is a consistency test."],
+  meditate:["Your mind is loud today. That is exactly why it needs these ten quiet minutes.",
+            "Peace is not found on calm days. It is trained on restless ones like this.",
+            "You cannot control the noise outside. You were learning to control the noise inside. Continue.",
+            "Ten minutes. That is all this oath asks. Your whole day changes after it."],
+  reading:["Every page is a conversation with someone wiser than you. Do not hang up mid-sentence.",
+           "Scrolling gives you noise. Reading gives you a mind. You chose the mind — keep choosing it.",
+           "The person you want to become has read books you keep postponing.",
+           "Ten pages today is nothing. Ten pages daily is a library inside your head in a year."],
+  running:["Your legs are tired. Your excuses are fresh. Only one of them should win today.",
+           "Nobody ever finished a run and wished they had stayed on the sofa instead.",
+           "Fitness is rented, and the rent is due every single day.",
+           "Slow is fine. Stopped is not. Even a walk keeps the oath alive."],
+  mobile:["The phone will still be there tomorrow. This hour of your life will not come back.",
+          "You are not missing anything online. You are missing your own life, one scroll at a time.",
+          "Every app on that screen is designed by experts to steal your attention. You were winning it back.",
+          "Boredom is not an emergency. It is where your own thoughts finally get a chance."],
+  english:["Fluency is not talent. It is embarrassing practice, repeated daily, without quitting.",
+           "Every fluent speaker you envy once sounded exactly like you do now. They kept speaking.",
+           "Ten minutes of speaking today beats two hours of grammar someday.",
+           "Your future job, your confidence, your opportunities — they are all waiting on this one habit."],
+  sugar:["The craving will pass in minutes. The waistline remembers for months.",
+         "You are not giving up sweetness. You are giving up the crash, the guilt, the sluggishness after it.",
+         "One sweet will not ruin you — but it reopens a door you worked hard to close.",
+         "Think how light and clear you felt on your best day of this oath. That feeling is the real reward."]
+};
+var GENERIC_MESSAGES = ["You made this promise when you were thinking clearly. Do not break it in a weak moment.",
+  "Feelings pass. Broken streaks stay broken. Wait one day and decide tomorrow.",
+  "You do not have to feel like it. You only have to do it. That was always the deal.",
+  "The hardest day of an oath is the day that makes it worth something."];
+function categoryMessage(o){
+  var list=CATEGORY_MESSAGES[o.catId]||GENERIC_MESSAGES;
+  var idx=checkedCount(o)%list.length;
+  return list[idx];
+}
+var OWN_MESSAGE_SUGGESTIONS = [
+  "I am doing this for the person I want to become.",
+  "I am tired of breaking promises to myself.",
+  "My family is counting on me. I will not stop.",
+  "One day I will thank myself for not quitting today.",
+  "Discipline today, freedom tomorrow.",
+  "I have started many times. This time I finish."
+];
+function canConfirmGiveUp(text){ return String(text||"").trim().toUpperCase()==="I GIVE UP"; }
+function giveUpLoss(o){
+  var done=checkedCount(o), left=Math.max(0,o.days-done);
+  return { streak:streakOf(o), done:done, daysLeft:left,
+           giftCoins:(o.withMoney?remainingLocked(o):0),
+           giftTo:(o.withMoney&&o.gift&&o.gift.mode!=="none")?giftDestLabel(o.gift):"",
+           xpAtStake:left*25, pct:o.days?Math.round(done/o.days*100):0 };
+}
+function giveUpCards(o){
+  var cards=[];
+  if(o.ownMessage) cards.push({kind:"own"});
+  cards.push({kind:"category"});
+  cards.push({kind:"loss"});
+  cards.push({kind:"breathe"});
+  cards.push({kind:"final"});
+  return cards;
+}
+
 function giveUp(id){
   var o=null;
   state.oaths.forEach(function(x){ if(x.id===id) o=x; });
@@ -1073,24 +1205,157 @@ function bindOathButtons(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-giveup]"),function(b){
     b.onclick=function(e){
       e.stopPropagation();
-      var o=null;
-      state.oaths.forEach(function(x){ if(x.id===b.getAttribute("data-giveup")) o=x; });
-      var msg = o && o.withMoney
-        ? (o.gift && o.gift.mode!=="none"
-            ? "Give up this oath? The remaining "+fmt(remainingLocked(o))+" demo coins will go as a gift to "+giftDestLabel(o.gift)+(isFirstMoneyOath(o)?" — 100%, no commission (first oath free).":" (5% app fee applies).")
-            : "Give up this oath? Your locked "+fmt(o.amount)+" demo coins will be lost.")
-        : "Give up this oath?";
-      if(!confirm(msg)) return;
-      var r=giveUp(b.getAttribute("data-giveup"));
-      toast(r.ok
-        ? (r.gift && r.gift.mode!=="none"
-            ? "Oath closed. "+fmt(r.gift.amount)+" coins gift sent to "+r.gift.to+(r.gift.fee>0?" (app fee "+fmt(r.gift.fee)+")":" (first oath free, no commission)")+"." 
-            : "Oath closed. Start a new one when ready.")
-        : r.error);
-      render();
+      openGiveUp(b.getAttribute("data-giveup"));
     };
   });
 }
+
+/* ---- hard give-up flow: full-screen flashcards, breathing, typed confirm ---- */
+var gu=null;
+function openGiveUp(id){
+  var o=null;
+  state.oaths.forEach(function(x){ if(x.id===id) o=x; });
+  if(!o || o.state!=="active") return;
+  $("detailBack").classList.remove("open");
+  gu={oath:o, cards:giveUpCards(o), idx:0, breathLeft:60, breathTimer:null, holdTimer:null};
+  $("giveupBack").classList.add("open");
+  document.body.style.overflow="hidden";
+  renderGiveUpCard();
+}
+function closeGiveUp(keepMsg){
+  if(gu && gu.breathTimer) clearInterval(gu.breathTimer);
+  if(gu && gu.holdTimer) clearInterval(gu.holdTimer);
+  gu=null;
+  $("giveupBack").classList.remove("open");
+  $("giveupBack").innerHTML="";
+  document.body.style.overflow="";
+  render();
+  if(keepMsg) toast(keepMsg);
+}
+function guDots(){
+  return '<div class="gu-dots">'+gu.cards.map(function(_,i){
+    return '<i class="'+(i<=gu.idx?"on":"")+'"></i>'; }).join("")+'</div>';
+}
+function renderGiveUpCard(){
+  if(!gu) return;
+  if(gu.breathTimer){ clearInterval(gu.breathTimer); gu.breathTimer=null; }
+  var o=gu.oath, c=catOf(o), kind=gu.cards[gu.idx].kind, loss=giveUpLoss(o);
+  var name=(state.profileName||"").trim();
+  var inner="", contLabel="Continue to give up", contDisabled=false;
+  if(kind==="own"){
+    inner='<div class="gu-kicker">Wait. Read this first</div>'
+      +'<p class="gu-sub">You wrote this on Day 1'+(name?", "+esc(name):"")+', when you started <b>'+esc(o.title)+'</b>:</p>'
+      +'<blockquote class="gu-quote">\u201C'+esc(o.ownMessage)+'\u201D</blockquote>'
+      +'<p class="gu-sub">That person believed in you. Do not prove them wrong today.</p>';
+  }else if(kind==="category"){
+    inner='<div class="gu-kicker">'+esc(o.title)+' · Day '+(loss.done+1)+' of '+o.days+'</div>'
+      +'<p class="gu-big">'+esc(categoryMessage(o))+'</p>'
+      +'<p class="gu-sub">You have already kept this oath for <b>'+loss.done+' day'+(loss.done===1?"":"s")+'</b>. '
+      +'Only <b>'+loss.daysLeft+' day'+(loss.daysLeft===1?"":"s")+'</b> stand between you and finishing.</p>';
+  }else if(kind==="loss"){
+    inner='<div class="gu-kicker">This is what giving up costs</div>'
+      +'<p class="gu-big">Giving up is not free. <span class="hl">Here is the bill.</span></p>'
+      +'<div class="gu-loss">'
+      +'<div><b>'+loss.streak+' days</b><span>Streak that will break</span></div>'
+      +'<div><b>'+loss.pct+'%</b><span>Roadmap thrown away</span></div>'
+      +(o.withMoney
+          ? '<div><b>'+fmt(loss.giftCoins)+' coins</b><span>Gift that will leave you'+(loss.giftTo?" — to "+esc(loss.giftTo):"")+'</span></div>'
+          : '<div><b>'+loss.daysLeft+' days</b><span>Left unfinished</span></div>')
+      +'<div><b>'+loss.xpAtStake+' XP</b><span>You will never earn</span></div>'
+      +'</div>'
+      +'<p class="gu-sub">All of it, gone in one tap. Or keep the oath and lose nothing.</p>';
+  }else if(kind==="breathe"){
+    contDisabled=true;
+    inner='<div class="gu-kicker">One minute. That is all</div>'
+      +'<p class="gu-big" style="text-align:center">Wait. Breathe.<br><span class="hl">The urge will pass.</span></p>'
+      +'<div class="breath-wrap"><div class="breath-circle" id="breathCount">60</div>'
+      +'<div class="breath-word" id="breathWord">Breathe in\u2026</div></div>'
+      +'<p class="gu-sub" style="text-align:center">Follow the circle. In as it grows, out as it shrinks. '
+      +'Most urges die within a minute. Let this one die too.</p>';
+  }else{ /* final */
+    inner='<div class="gu-kicker">Last step</div>'
+      +'<p class="gu-big">If you truly want to break your word, <span class="hl">type it.</span></p>'
+      +'<p class="gu-sub">Type <b>I GIVE UP</b> below'
+      +(o.withMoney&&loss.giftTo?' and '+fmt(loss.giftCoins)+' demo coins go as a gift to '+esc(loss.giftTo)+'.':'.')
+      +' Or press and hold the button for 5 seconds.</p>'
+      +'<input class="gu-input" id="guType" type="text" placeholder="I GIVE UP" autocomplete="off" autocapitalize="characters">'
+      +'<button class="gu-final" id="guFinalBtn" disabled>Break my oath</button>'
+      +'<button class="gu-hold" id="guHoldBtn"><i id="guHoldFill"></i><span>Hold for 5 seconds to give up</span></button>';
+  }
+  $("giveupBack").innerHTML=guDots()
+    +'<div class="gu-card"><img class="gu-bg" src="'+c.img+'" alt="">'
+    +'<div class="gu-in">'+inner+'</div>'
+    +'<div class="gu-actions">'
+    +'<button class="gu-keep" id="guKeep">Keep my oath</button>'
+    +(kind==="final"?"":'<button class="gu-cont" id="guContinue"'+(contDisabled?" disabled":"")+'>'+contLabel+'</button>')
+    +'</div></div>';
+  $("guKeep").onclick=function(){ closeGiveUp("Good. Your oath lives. Check in today."); };
+  var cont=$("guContinue");
+  if(cont) cont.onclick=function(){ gu.idx++; renderGiveUpCard(); };
+  if(kind==="breathe"){
+    gu.breathLeft=60;
+    gu.breathTimer=setInterval(function(){
+      if(!gu){ return; }
+      gu.breathLeft--;
+      var el=$("breathCount"), w=$("breathWord");
+      if(el) el.textContent=Math.max(0,gu.breathLeft);
+      if(w) w.textContent = (gu.breathLeft%8>=4) ? "Breathe in\u2026" : "Breathe out\u2026";
+      if(gu.breathLeft<=0){
+        clearInterval(gu.breathTimer); gu.breathTimer=null;
+        if(w) w.textContent="The minute is over. You are still here.";
+        var cb=$("guContinue"); if(cb) cb.disabled=false;
+      }
+    },1000);
+  }
+  if(kind==="final"){
+    var inp=$("guType"), btn=$("guFinalBtn");
+    inp.oninput=function(){ btn.disabled=!canConfirmGiveUp(inp.value); };
+    btn.onclick=function(){ if(canConfirmGiveUp(inp.value)) finishGiveUp(); };
+    var hold=$("guHoldBtn"), fill=$("guHoldFill"), held=0;
+    function holdStart(e){ e.preventDefault(); held=0;
+      gu.holdTimer=setInterval(function(){ held+=100;
+        fill.style.width=Math.min(100,held/50)+"%";
+        if(held>=5000){ clearInterval(gu.holdTimer); gu.holdTimer=null; finishGiveUp(); }
+      },100);
+    }
+    function holdEnd(){ if(gu&&gu.holdTimer){ clearInterval(gu.holdTimer); gu.holdTimer=null; } fill.style.width="0"; }
+    hold.addEventListener("pointerdown",holdStart);
+    hold.addEventListener("pointerup",holdEnd);
+    hold.addEventListener("pointerleave",holdEnd);
+    hold.addEventListener("pointercancel",holdEnd);
+  }
+}
+function finishGiveUp(){
+  if(!gu) return;
+  var o=gu.oath, loss=giveUpLoss(o);
+  if(gu.breathTimer) clearInterval(gu.breathTimer);
+  if(gu.holdTimer) clearInterval(gu.holdTimer);
+  var r=giveUp(o.id);
+  if(!r.ok){ closeGiveUp(r.error); return; }
+  var c=catOf(o);
+  $("giveupBack").innerHTML='<div class="gu-card"><img class="gu-bg" src="'+c.img+'" alt="">'
+    +'<div class="gu-in">'
+    +'<div class="gu-kicker">Oath closed</div>'
+    +'<p class="gu-big">It is done. <span class="hl">Here is what it cost.</span></p>'
+    +'<div class="gu-loss">'
+    +'<div><b>'+loss.streak+' days</b><span>Streak ended</span></div>'
+    +'<div><b>'+loss.done+' / '+o.days+'</b><span>Days you kept</span></div>'
+    +(r.gift&&r.gift.mode!=="none"
+        ? '<div><b>'+fmt(r.gift.amount)+' coins</b><span>Gift sent to '+esc(r.gift.to)+(r.gift.fee>0?" (app fee "+fmt(r.gift.fee)+")":" — 100%, no commission")+'</span></div>'
+        : '')
+    +'<div><b>'+loss.daysLeft+' days</b><span>Left unfinished</span></div>'
+    +'</div>'
+    +(o.ownMessage?'<blockquote class="gu-quote">\u201C'+esc(o.ownMessage)+'\u201D</blockquote>':'')
+    +'<p class="gu-sub">Falling is not failing. Staying down is. Start again — smaller, smarter, today.</p>'
+    +'</div><div class="gu-actions">'
+    +'<button class="gu-keep" id="guRestart">Start again</button>'
+    +'<button class="gu-cont" id="guClose">Close</button>'
+    +'</div></div>';
+  gu=null;
+  $("guRestart").onclick=function(){ closeGiveUp(); goView("new"); };
+  $("guClose").onclick=function(){ closeGiveUp(); };
+}
+
 /* ---- check-in: How was today? Easy / Medium / Hard ---- */
 function faceSvg(level){
   var mouth = level==="easy" ? 'M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2'
@@ -1169,6 +1434,7 @@ function openDetail(id){
               ? ' <b>First oath free — 100% goes as gift, no commission.</b>'
               : ' App fee is only 5% of the cut amount.')
           +'</div>' : '')
+    +(o.ownMessage?'<div class="own-msg-box"><b>Your message to yourself:</b><br>“'+esc(o.ownMessage)+'”</div>':'')
     +'<div class="level-summary">'
     +'<div class="stat"><b style="color:#046c4e">'+counts.easy+'</b><span>Easy days</span></div>'
     +'<div class="stat"><b style="color:#7a5d06">'+counts.medium+'</b><span>Medium days</span></div>'
@@ -1202,7 +1468,7 @@ function openCreate(catId){
   var cat=null;
   CATEGORIES.forEach(function(c){ if(c.id===catId) cat=c; });
   draft={cat:cat||CATEGORIES[0], days:7, amount:200, withMoney:true, step:1,
-         giftMode:"trusted", friendName:"", receiverName:"", payId:"", senderName:state.profileName||""};
+         giftMode:"trusted", friendName:"", receiverName:"", payId:"", senderName:state.profileName||"", ownMessage:"", ownSugg:-1};
   $("sheetBack").classList.add("open");
   renderSheet();
 }
@@ -1261,16 +1527,38 @@ function renderSheet(){
       +(draft.withMoney&&!nextOathCommissionFree()?'<div><span>Commission</span><b>5% app fee on cut amount</b></div>':'')
       +'</div>'
       +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
-      +'<button class="btn btn-gold" id="sheetStart">'+(draft.withMoney?"Continue":"Start my oath")+'</button></div>';
+      +'<button class="btn btn-gold" id="sheetStart">'+"Continue"+'</button></div>';
     $("pickMoney").onclick=function(){ draft.withMoney=true; renderSheet(); };
     $("pickFree").onclick=function(){ draft.withMoney=false; renderSheet(); };
     $("sheetBackBtn").onclick=function(){ draft.step=2; renderSheet(); };
+    $("sheetStart").onclick=function(){ draft.step=4; renderSheet(); };
+  }
+  else if(draft.step===4){
+    body.innerHTML='<h3>Write a message to your future self</h3>'
+      +'<p class="sub">Why are you doing this? On the day you want to give up, this message will be shown back to you — full screen. Write it like you mean it.</p>'
+      +'<textarea class="own-input" id="ownMsg" maxlength="240" placeholder="e.g. I am doing this because I am tired of breaking promises to myself. Future me — do not quit.">'+esc(draft.ownMessage)+'</textarea>'
+      +'<p class="sub" style="margin:12px 0 0">No words? Tap one:</p>'
+      +'<div class="sugg-chips">'
+      +OWN_MESSAGE_SUGGESTIONS.map(function(t,i){
+          return '<button class="sugg-chip'+(draft.ownSugg===i?" sel":"")+'" data-sugg="'+i+'">'+esc(t)+'</button>';
+        }).join("")
+      +'</div>'
+      +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
+      +'<button class="btn btn-gold" id="sheetStart">'+(draft.withMoney?"Continue":"Start my oath")+'</button></div>';
+    $("ownMsg").oninput=function(){ draft.ownMessage=this.value; draft.ownSugg=-1;
+      Array.prototype.forEach.call(body.querySelectorAll("[data-sugg]"),function(x){x.classList.remove("sel");}); };
+    Array.prototype.forEach.call(body.querySelectorAll("[data-sugg]"),function(b){
+      b.onclick=function(){ var i=+b.getAttribute("data-sugg");
+        draft.ownSugg=i; draft.ownMessage=OWN_MESSAGE_SUGGESTIONS[i]; renderSheet(); };
+    });
+    $("sheetBackBtn").onclick=function(){ draft.step=3; renderSheet(); };
     $("sheetStart").onclick=function(){
-      if(draft.withMoney){ draft.step=4; renderSheet(); return; }
+      if(!draft.ownMessage.trim()){ toast("Write one line to your future self first — or tap a suggestion."); return; }
+      if(draft.withMoney){ draft.step=5; renderSheet(); return; }
       startOathFromDraft();
     };
   }
-  else{ /* step 4: where should the cut amount go? */
+  else{ /* step 5: where should the cut amount go? */
     var perDay=Math.floor(draft.amount/draft.days);
     var firstFree=nextOathCommissionFree();
     var feeDay=firstFree?0:Math.round(perDay*APP_FEE_RATE);
@@ -1302,7 +1590,7 @@ function renderSheet(){
       var el=$("gf-"+k);
       if(el) el.oninput=function(){ draft[k]=el.value; var cf=$("giftConfirm"); if(cf) cf.innerHTML=giftConfirmInner(); };
     });
-    $("sheetBackBtn").onclick=function(){ draft.step=3; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ draft.step=4; renderSheet(); };
     $("sheetStart").onclick=function(){
       var err=validateGiftDraft();
       if(err){ toast(err); return; }
@@ -1362,7 +1650,7 @@ function startOathFromDraft(){
            senderName:draft.senderName.trim() };
     if(gift.senderName) state.profileName=gift.senderName;
   }
-  var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount,gift);
+  var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount,gift,draft.ownMessage);
   if(!r.ok){ toast(r.error); return; }
   selectedOathId=r.oath.id;
   closeCreate(); render(); goView("home");
