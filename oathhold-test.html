@@ -383,9 +383,89 @@ textarea.own-input:focus{border-color:var(--emerald)}
 .sugg-chip{padding:10px 14px;border-radius:999px;background:var(--emerald-soft);color:var(--emerald-dark);font-weight:700;font-size:13.5px;border:1.5px solid transparent;text-align:left}
 .sugg-chip.sel{border-color:var(--emerald);background:#d3ecdf}
 @media (prefers-color-scheme: dark){.sugg-chip{color:#7ee2b8}.sugg-chip.sel{background:#1d4536}}
+
+/* ===== splash + login gate ===== */
+.auth-gate{position:fixed;inset:0;z-index:200;background:linear-gradient(165deg,#065f46 0%,#064e3b 48%,#03241a 100%);color:#fff;overflow-y:auto;transition:opacity .45s ease,visibility .45s}
+.auth-gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+.auth-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;pointer-events:none}
+.auth-gate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,36,26,.55),rgba(3,36,26,.25) 40%,rgba(3,36,26,.96));pointer-events:none}
+.auth-in{position:relative;z-index:2;max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:34px 24px calc(30px + env(safe-area-inset-bottom));text-align:center}
+.splash-logo{width:104px;height:104px;border-radius:30px;margin:0 auto 20px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .6s ease;object-fit:cover;background:#064e3b}
+.splash-name{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:0}
+.splash-name span{color:#f3d97b}
+.splash-tag{color:#cfe8dc;font-size:16.5px;margin:8px 0 30px;font-weight:600}
+.splash-load{width:150px;height:6px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto;overflow:hidden}
+.splash-load i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#10b981,#e3c04a);animation:splashSlide 1.1s ease-in-out infinite}
+@keyframes splashSlide{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+.login-card{background:rgba(255,255,255,.97);color:#12211b;border-radius:28px;padding:26px 22px 22px;box-shadow:0 30px 70px rgba(0,0,0,.45);text-align:left;animation:up .4s ease}
+@media (prefers-color-scheme: dark){.login-card{background:#17211c;color:#eef5f0}}
+.login-card h2{margin:0 0 6px;font-size:25px;letter-spacing:-.02em}
+.login-card .login-sub{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+.benefit-list{list-style:none;margin:0 0 20px;padding:0}
+.benefit-list li{display:flex;gap:11px;align-items:flex-start;padding:8px 0;font-size:15px;font-weight:600}
+.benefit-list li+li{border-top:1px dashed var(--border)}
+.benefit-list .tick{flex:none;width:24px;height:24px;border-radius:50%;background:var(--emerald-soft);display:grid;place-items:center;margin-top:1px}
+.benefit-list small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1.5px solid #dadce0;border-radius:16px;padding:16px;font-size:17px;font-weight:800;min-height:60px;box-shadow:0 8px 22px rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s}
+.btn-google:active{transform:scale(.98)}
+.btn-google:disabled{opacity:.55}
+.btn-google svg{width:24px;height:24px;flex:none}
+.login-err{display:none;background:var(--danger-soft);color:var(--danger);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;margin-top:14px}
+.login-err.show{display:block}
+.btn-guest{display:block;margin:16px auto 0;color:var(--muted);font-weight:800;font-size:15px;padding:10px 16px;background:none}
+.login-note{text-align:center;color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.user-chip{display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--surface);border:1.5px solid var(--border);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;font-size:13.5px;max-width:150px}
+.user-chip img,.user-chip .avatar-fb{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.user-chip .avatar-fb{display:grid;place-items:center;background:linear-gradient(145deg,var(--emerald),var(--emerald-dark));color:#fff;font-size:14px}
+.user-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.balance-pill{margin-left:8px!important}
+@media(max-width:430px){.user-chip span{display:none}.user-chip{padding:4px}.tagline{display:none}}
+.greet{display:flex;align-items:center;gap:12px;margin-top:18px}
+.greet img,.greet .avatar-fb{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;box-shadow:var(--shadow)}
+.greet .avatar-fb{display:grid;place-items:center;background:linear-gradient(145deg,var(--emerald),var(--emerald-dark));color:#fff;font-weight:800;font-size:20px}
+.greet h2{margin:0;font-size:21px;letter-spacing:-.01em}
+.greet p{margin:2px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+.guest-banner{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:1px solid #eadfae;border-radius:16px;padding:13px 15px;margin-top:14px;font-size:14px}
+.guest-banner .btn{flex:none;padding:10px 16px;min-height:44px;font-size:14px}
+.account-row{display:flex;align-items:center;gap:14px}
+.account-row img,.account-row .avatar-fb{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.account-row .avatar-fb{display:grid;place-items:center;background:linear-gradient(145deg,var(--emerald),var(--emerald-dark));color:#fff;font-weight:800;font-size:24px}
+.account-row b{font-size:18px;display:block}
+.account-row span{color:var(--muted);font-size:13.5px;word-break:break-all}
+
 </style>
 </head>
 <body>
+<div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-label="OathHold welcome">
+  <img class="auth-bg" src="oathhold-img/hero.png" alt="">
+  <div class="auth-in">
+    <div id="splashView">
+      <img class="splash-logo" src="oathhold-img/logo.png" alt="OathHold logo">
+      <h1 class="splash-name">Oath<span>Hold</span></h1>
+      <p class="splash-tag">Keep your word. Keep your money.</p>
+      <div class="splash-load"><i></i></div>
+    </div>
+    <div id="loginView" class="hidden">
+      <img class="splash-logo" src="oathhold-img/logo.png" alt="OathHold logo" style="width:72px;height:72px;border-radius:22px;margin-bottom:14px">
+      <div class="login-card">
+        <h2>Welcome to OathHold</h2>
+        <p class="login-sub">One tap login. No password to remember, ever.</p>
+        <ul class="benefit-list">
+          <li><span class="tick"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Your oaths stay safe<small>Your streak, coins and roadmap stay tied to your account</small></div></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Fast login, every time<small>Opens straight to your roadmap — no password typing</small></div></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Witness &amp; gift ready<small>Your name and photo make gifts and witness messages personal</small></div></li>
+        </ul>
+        <button class="btn-google" id="googleLoginBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+          <span id="googleLoginTxt">Continue with Google</span>
+        </button>
+        <div class="login-err" id="loginErr"></div>
+        <button class="btn-guest" id="guestBtn">Continue as guest</button>
+        <p class="login-note">Guest mode works fully with demo coins. You can log in later — your guest oaths will move to your account.</p>
+      </div>
+    </div>
+  </div>
+</div>
 <header class="topbar">
   <div class="topbar-in">
     <div class="logo" aria-hidden="true"><img src="oathhold-img/logo.png" alt=""></div>
@@ -393,6 +473,7 @@ textarea.own-input:focus{border-color:var(--emerald)}
       <div class="brand">Oath<span>Hold</span></div>
       <div class="tagline">Keep your word. Keep your money.</div>
     </div>
+    <button class="user-chip hidden" id="userChip" title="Your account"></button>
     <div class="balance-pill" title="Demo balance">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#c9a227"/><circle cx="12" cy="12" r="6.2" fill="#e3c04a"/><path d="M12 8.6v6.8M9.8 10.2c.5-.8 1.3-1.1 2.2-1.1 1.2 0 2 .7 2 1.6 0 2.2-4.2 1.2-4.2 3 0 .9.9 1.5 2.2 1.5.9 0 1.7-.4 2.2-1.1" stroke="#7a5d06" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span id="balanceTop">5,000</span>
@@ -438,6 +519,7 @@ textarea.own-input:focus{border-color:var(--emerald)}
   <section id="view-profile" class="view">
     <h2 class="section">Profile &amp; safety</h2>
     <p class="section-sub">Your level, your coins, and how your money stays safe.</p>
+    <div id="accountCard"></div>
     <div id="profileStats"></div>
     <div class="profile-card">
       <h4>Your demo balance</h4>
@@ -609,18 +691,49 @@ function freshState(){
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
-var state;
-try{
-  var raw = localStorage.getItem(STORE_KEY);
-  state = raw ? JSON.parse(raw) : freshState();
-  if(typeof state.balance!=="number" || !Array.isArray(state.oaths)) state = freshState();
-  if(!Array.isArray(state.gifts)) state.gifts=[];
-  if(!Array.isArray(state.history)) state.history=[];
-  if(typeof state.profileName!=="string") state.profileName="";
-}catch(e){ state = freshState(); }
+/* ---- account session + account-wise storage ----
+   Guest data lives under STORE_KEY (the old key, so nothing is lost).
+   A Google account gets its own key, so two accounts on one phone
+   never mix. Guest oaths move into the account on first login. */
+var SESSION_KEY = "oathhold_session_v1";
+function accountKeyFor(uid){ return uid ? STORE_KEY+"_"+uid : STORE_KEY; }
+function loadSession(){
+  try{ var r=localStorage.getItem(SESSION_KEY); return r?JSON.parse(r):null; }catch(e){ return null; }
+}
+function saveSession(sess){
+  try{
+    if(sess) localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    else localStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+}
+var session = loadSession(); /* {mode:"google",uid,name,email,photo} | {mode:"guest"} | null */
+var currentStoreKey = accountKeyFor(session && session.mode==="google" ? session.uid : null);
+function loadStateFor(key){
+  try{
+    var raw = localStorage.getItem(key);
+    var st = raw ? JSON.parse(raw) : freshState();
+    if(typeof st.balance!=="number" || !Array.isArray(st.oaths)) st = freshState();
+    if(!Array.isArray(st.gifts)) st.gifts=[];
+    if(!Array.isArray(st.history)) st.history=[];
+    if(typeof st.profileName!=="string") st.profileName="";
+    return st;
+  }catch(e){ return freshState(); }
+}
+function stateHasProgress(st){
+  return !!(st && (st.oaths.length || st.gifts.length || st.history.length>1));
+}
+function shouldMigrateGuest(guestSt, accountSt){
+  return stateHasProgress(guestSt) && !stateHasProgress(accountSt);
+}
+var state = loadStateFor(currentStoreKey);
 
 function save(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem(currentStoreKey, JSON.stringify(state)); }catch(e){}
+}
+function switchStoreTo(key){
+  currentStoreKey = key;
+  state = loadStateFor(key);
+  selectedOathId = null;
 }
 
 /* ---- core logic (kept pure enough to verify) ---- */
@@ -1062,10 +1175,11 @@ function ringHtml(pct){
 }
 var selectedOathId=null;
 function homeHtml(){
+  var greet=greetingHtml();
   var active=state.oaths.filter(function(o){return o.state==="active";});
   if(!active.length){
     var li=levelInfo();
-    return '<div class="hero"><img class="hero-art" src="oathhold-img/hero.png" alt="">'
+    return greet+'<div class="hero"><img class="hero-art" src="oathhold-img/hero.png" alt="">'
       +'<div class="hero-in"><h1>Your word.<br>Your money.<br><em>Your streak.</em></h1>'
       +'<p>No active oath right now. Pick one, lock demo coins if you want, and watch your roadmap fill up day by day.</p>'
       +'<button class="btn btn-gold" data-goto="new">Start an oath</button></div></div>'
@@ -1092,7 +1206,7 @@ function homeHtml(){
   var status=checkedToday
     ? 'Today is <b>done ✓</b>'+(todayLv?' — a <b>'+LEVELS[todayLv].label+'</b> day. +'+XP_BY_LEVEL[todayLv]+' XP earned.':'')
     : 'Today is <b>not done yet</b>. One check-in keeps the streak alive.';
-  return chips
+  return greet+chips
     +'<div class="today-banner"><img class="bg" src="'+c.img+'" alt=""><div class="today-in">'
     +'<div class="day-line">Day '+dayNo+' of '+o.days+' · '+esc(o.title)+'</div>'
     +'<h3>'+(checkedToday?"Great — today is in the bag":"Did you keep it today?")+'</h3>'
@@ -1186,6 +1300,7 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){
     b.onclick=function(){ goView(b.getAttribute("data-goto")); };
   });
+  renderAccountUI(); /* after home HTML so guest-banner login button binds */
   $("allList").innerHTML = state.oaths.length
     ? state.oaths.map(function(o){return oathCard(o,true);}).join("")
     : emptyHtml("Nothing here yet","Your oaths will appear here once you start one from the New tab.");
@@ -1796,8 +1911,228 @@ $("resetDemo").onclick=function(){
 
 $("successClose").onclick=function(){ $("successBack").classList.remove("open"); };
 $("successBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+
+/* ---- splash, Google login (Firebase), guest mode ---- */
+function firstNameOf(name){ return (name||"").trim().split(/\s+/)[0] || ""; }
+function avatarHtml(photo,name,cls){
+  if(photo) return '<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;avatar-fb&quot;>'+esc((firstNameOf(name)||"O").charAt(0).toUpperCase())+'</span>\'">';
+  return '<span class="avatar-fb">'+esc((firstNameOf(name)||"G").charAt(0).toUpperCase())+'</span>';
+}
+function greetingHtml(){
+  var isGoogle = session && session.mode==="google";
+  var name = isGoogle ? firstNameOf(session.name) : "";
+  var h = new Date().getHours();
+  var wish = h<12 ? "Good morning" : (h<17 ? "Good afternoon" : "Good evening");
+  var html = '<div class="greet">'+avatarHtml(isGoogle?session.photo:"", isGoogle?session.name:"Guest")
+    +'<div><h2>'+wish+(name?", "+esc(name):"")+'</h2>'
+    +'<p>'+(isGoogle?"Logged in with Google · your oaths are tied to your account":"Guest mode · demo coins, saved on this phone")+'</p></div></div>';
+  if(!isGoogle){
+    html += '<div class="guest-banner"><div style="flex:1"><b>Log in to keep your oaths safe.</b><br>'
+      +'<span style="color:var(--muted)">Your guest oaths move to your account automatically.</span></div>'
+      +'<button class="btn btn-emerald" data-login-now="1">Log in</button></div>';
+  }
+  return html;
+}
+function renderAccountUI(){
+  var chip=$("userChip"), card=$("accountCard");
+  var isGoogle = session && session.mode==="google";
+  if(chip){
+    chip.classList.remove("hidden");
+    chip.innerHTML = avatarHtml(isGoogle?session.photo:"", isGoogle?session.name:"Guest")
+      +'<span>'+esc(isGoogle?firstNameOf(session.name)||"Account":"Guest")+'</span>';
+    chip.onclick=function(){ goView("profile"); };
+  }
+  if(card){
+    if(isGoogle){
+      card.innerHTML='<div class="profile-card"><div class="account-row">'
+        +avatarHtml(session.photo,session.name)
+        +'<div style="flex:1;min-width:0"><b>'+esc(session.name||"Your account")+'</b>'
+        +'<span>'+esc(session.email||"")+'</span><br>'
+        +'<span style="color:var(--emerald);font-weight:800">Logged in with Google</span></div></div>'
+        +'<button class="btn btn-ghost btn-block" id="logoutBtn" style="margin-top:16px">Log out</button></div>';
+      $("logoutBtn").onclick=doLogout;
+    }else{
+      card.innerHTML='<div class="profile-card"><div class="account-row">'
+        +avatarHtml("","Guest")
+        +'<div style="flex:1;min-width:0"><b>Guest mode</b>'
+        +'<span>Your oaths are saved only on this phone.</span></div></div>'
+        +'<button class="btn btn-emerald btn-block" data-login-now="1" style="margin-top:16px">Continue with Google</button>'
+        +'<p style="margin:10px 0 0;font-size:13px">Login keeps your oaths tied to your account and makes witness &amp; gift personal. Guest oaths move over automatically.</p></div>';
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-login-now]"),function(b){
+    b.onclick=function(){ showLoginGate(false); };
+  });
+}
+function showLoginGate(withSplash){
+  var gate=$("authGate");
+  gate.classList.remove("hide");
+  document.body.style.overflow="hidden";
+  if(withSplash){
+    $("splashView").classList.remove("hidden");
+    $("loginView").classList.add("hidden");
+    setTimeout(function(){
+      if(session){ hideAuthGate(); }
+      else{
+        $("splashView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+      }
+    }, session?950:1250);
+  }else{
+    $("splashView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+  }
+}
+function hideAuthGate(){
+  $("authGate").classList.add("hide");
+  document.body.style.overflow="";
+}
+function loginError(msg){
+  var e=$("loginErr");
+  e.textContent=msg;
+  e.classList.add("show");
+}
+function setGoogleBusy(busy){
+  var b=$("googleLoginBtn");
+  b.disabled=busy;
+  $("googleLoginTxt").textContent=busy?"Opening Google…":"Continue with Google";
+}
+function handleGoogleUser(user){
+  if(!user || !user.uid) return;
+  var guestSt = loadStateFor(STORE_KEY);
+  var acctKey = accountKeyFor(user.uid);
+  var acctSt = loadStateFor(acctKey);
+  var migrated=false;
+  if(shouldMigrateGuest(guestSt, acctSt)){
+    try{ localStorage.setItem(acctKey, JSON.stringify(guestSt)); migrated=true; }catch(e){}
+  }
+  session={mode:"google", uid:user.uid, name:user.displayName||"", email:user.email||"", photo:user.photoURL||""};
+  saveSession(session);
+  if(session.name && !state.profileName){ /* filled after switch below */ }
+  switchStoreTo(acctKey);
+  if(session.name && !state.profileName){ state.profileName=firstNameOf(session.name); save(); }
+  setGoogleBusy(false);
+  hideAuthGate();
+  render();
+  toast("Welcome"+(firstNameOf(session.name)?", "+firstNameOf(session.name):"")+"!"+(migrated?" Your guest oaths moved to your account.":""));
+}
+function doGuest(){
+  if(session && session.mode==="google"){ hideAuthGate(); return; }
+  session={mode:"guest"};
+  saveSession(session);
+  switchStoreTo(STORE_KEY);
+  hideAuthGate();
+  render();
+  toast("Guest mode on. You can log in anytime from Profile.");
+}
+function doLogout(){
+  var done=function(){
+    session=null;
+    saveSession(null);
+    switchStoreTo(STORE_KEY);
+    render();
+    showLoginGate(false);
+    toast("Logged out. Your account oaths stay safe in your account.");
+  };
+  if(window.OHAuth && window.OHAuth.signOut){
+    window.OHAuth.signOut().then(done).catch(done);
+  }else done();
+}
+function doGoogleLogin(){
+  $("loginErr").classList.remove("show");
+  if(!window.OHAuth || !window.OHAuth.signIn){
+    loginError("Google login is still loading or needs internet. Wait a few seconds and try again — or continue as guest, everything works.");
+    return;
+  }
+  setGoogleBusy(true);
+  window.OHAuth.signIn().then(function(user){
+    if(user) handleGoogleUser(user);
+    else setGoogleBusy(false); /* redirect flow: page will reload signed in */
+  }).catch(function(err){
+    setGoogleBusy(false);
+    var code=(err && err.code)||"";
+    if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request"){
+      loginError("Google window was closed before login finished. Tap Continue with Google again, or continue as guest.");
+    }else if(code==="auth/network-request-failed"){
+      loginError("No internet connection. Check your network and try again, or continue as guest.");
+    }else if(code==="auth/unauthorized-domain"){
+      loginError("This website address is not allowed for Google login yet. Continue as guest for now — everything works.");
+    }else{
+      loginError("Google login could not finish. Try again, or continue as guest — everything works.");
+    }
+  });
+}
+/* Firebase module calls these when auth state is known (incl. redirect return) */
+window.__ohOnAuth=function(user){
+  if(user){
+    if(!session || session.mode!=="google" || session.uid!==user.uid){
+      handleGoogleUser(user);
+    }else{
+      session.name=user.displayName||session.name;
+      session.email=user.email||session.email;
+      session.photo=user.photoURL||session.photo;
+      saveSession(session);
+      renderAccountUI();
+    }
+  }
+  /* user==null: keep any saved local session (offline / slow network must
+     not kick the user out); logout is explicit from Profile. */
+};
+$("googleLoginBtn").onclick=doGoogleLogin;
+$("guestBtn").onclick=doGuest;
+
 renderCats();
 render();
+showLoginGate(true);
+</script>
+
+<script type="module">
+/* Google sign-in via Firebase Auth (same public project config as TESTPRO).
+   This is the public client config, not a secret. If the SDK cannot load
+   (offline), the app still works fully in guest mode. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBp18NsYFPq4XR4qKQ1jDfqZ_Xrv0iO_UU',
+  authDomain: 'testpro777.firebaseapp.com',
+  projectId: 'testpro777',
+  storageBucket: 'testpro777.firebasestorage.app',
+  messagingSenderId: '627666336409',
+  appId: '1:627666336409:web:82b1c2c0f6f15a23bb5608'
+};
+try {
+  const [{ initializeApp }, authMod] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js")
+  ]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = authMod.getAuth(app);
+  try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch(e) {}
+  const provider = new authMod.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  window.OHAuth = {
+    signIn: async () => {
+      try {
+        const res = await authMod.signInWithPopup(auth, provider);
+        return res.user;
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          await authMod.signInWithRedirect(auth, provider);
+          return null; /* page reloads, onAuthStateChanged finishes login */
+        }
+        throw err;
+      }
+    },
+    signOut: () => authMod.signOut(auth)
+  };
+  try {
+    const redir = await authMod.getRedirectResult(auth);
+    if (redir && redir.user && window.__ohOnAuth) window.__ohOnAuth(redir.user);
+  } catch(e) {}
+  authMod.onAuthStateChanged(auth, (user) => {
+    if (window.__ohOnAuth) window.__ohOnAuth(user);
+  });
+} catch (e) {
+  window.OHAuth = null; /* offline: guest mode still works */
+}
 </script>
 </body>
 </html>
