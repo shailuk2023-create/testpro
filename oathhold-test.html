@@ -2097,9 +2097,9 @@ function genderSegHtml(){
 }
 
 /* ---- avatars: male/female sets, random for new users, changeable ---- */
-var AVATAR_IDS={male:["m1","m2","m3","m4","m5","m6","m7","m8","m9"],
-                female:["f1","f2","f3","f4","f5","f6","f7","f8","f9"]};
-function avatarSrc(id){ if(id==="m10")id="m9"; if(id==="f10")id="f9"; return "oathhold-img/avatars/"+id+".png"; }
+var AVATAR_IDS={male:["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12"],
+                female:["f1","f2","f3","f4","f5","f6","f7","f8","f9","f10","f11","f12"]};
+function avatarSrc(id){ return "oathhold-img/avatars/"+id+".webp?v=3"; }
 function randomAvatarId(gender){
   var pool = gender==="male" ? AVATAR_IDS.male
            : gender==="female" ? AVATAR_IDS.female
@@ -2115,7 +2115,7 @@ function ensureAvatar(){
 function currentAvatarSrc(){
   ensureAvatar();
   if(state.avatar==="google" && session && session.mode==="google" && session.photo) return session.photo;
-  if(/^[mf]([1-9]|10)$/.test(state.avatar)) return avatarSrc(state.avatar);
+  if(/^[mf]([1-9]|1[0-2])$/.test(state.avatar)) return avatarSrc(state.avatar);
   if(session && session.mode==="google" && session.photo) return session.photo;
   return avatarSrc(state.avatar=randomAvatarId(state.gender));
 }
