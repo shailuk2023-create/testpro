@@ -355,6 +355,15 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 .gu-dots{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;z-index:3;display:flex;gap:6px;justify-content:center}
 .gu-dots i{width:34px;height:5px;border-radius:99px;background:rgba(255,255,255,.28)}
 .gu-dots i.on{background:#e3c04a}
+.gu-card{touch-action:pan-y;will-change:transform}
+.gu-card.gu-snap{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.gu-card.gu-shake{animation:guShake .4s ease}
+@keyframes guShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}55%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+.gu-waitbar{position:absolute;top:calc(32px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;width:min(280px,72vw);height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.gu-waitbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#10b981,#e3c04a)}
+.gu-waitlabel{position:absolute;top:calc(44px + env(safe-area-inset-top));left:0;right:0;z-index:3;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#f3d97b;text-transform:uppercase}
+.gu-swipehint{text-align:center;color:#7d968a;font-size:12.5px;font-weight:700;margin-top:10px;letter-spacing:.04em}
+.gu-swipehint b{color:#b9d8c9}
 .breath-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;margin:8px 0 4px}
 .breath-circle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#7ee2b8,#047857 68%);display:grid;place-items:center;font-weight:800;font-size:30px;color:#fff;box-shadow:0 0 0 0 rgba(16,185,129,.45);animation:breathe 8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.78)}50%{transform:scale(1.12)}}
@@ -1211,13 +1220,22 @@ function bindOathButtons(){
 }
 
 /* ---- hard give-up flow: full-screen flashcards, breathing, typed confirm ---- */
+/* Har card kam se kam 5 second screen par rahega: Continue aur left-swipe
+   5s pure hone ke baad hi khulenge. Breathing card ka 60s timer alag hai.
+   "Keep my oath" hamesha turant kaam karta hai. */
+var GU_WAIT_MS=5000;
+function guAdvanceAllowed(kind,waitDone,breathDone){
+  if(kind==="breathe") return !!breathDone;
+  return !!waitDone;
+}
 var gu=null;
 function openGiveUp(id){
   var o=null;
   state.oaths.forEach(function(x){ if(x.id===id) o=x; });
   if(!o || o.state!=="active") return;
   $("detailBack").classList.remove("open");
-  gu={oath:o, cards:giveUpCards(o), idx:0, breathLeft:60, breathTimer:null, holdTimer:null};
+  gu={oath:o, cards:giveUpCards(o), idx:0, breathLeft:60, breathTimer:null, holdTimer:null,
+      waitTimer:null, waitDone:false, waitSeen:{}, breathDone:false};
   $("giveupBack").classList.add("open");
   document.body.style.overflow="hidden";
   renderGiveUpCard();
@@ -1225,6 +1243,7 @@ function openGiveUp(id){
 function closeGiveUp(keepMsg){
   if(gu && gu.breathTimer) clearInterval(gu.breathTimer);
   if(gu && gu.holdTimer) clearInterval(gu.holdTimer);
+  if(gu && gu.waitTimer) clearInterval(gu.waitTimer);
   gu=null;
   $("giveupBack").classList.remove("open");
   $("giveupBack").innerHTML="";
@@ -1239,9 +1258,15 @@ function guDots(){
 function renderGiveUpCard(){
   if(!gu) return;
   if(gu.breathTimer){ clearInterval(gu.breathTimer); gu.breathTimer=null; }
+  if(gu.waitTimer){ clearInterval(gu.waitTimer); gu.waitTimer=null; }
   var o=gu.oath, c=catOf(o), kind=gu.cards[gu.idx].kind, loss=giveUpLoss(o);
   var name=(state.profileName||"").trim();
+  /* Pehli baar dikhne wale har card par 5s wait; breathing par 60s hi wait hai.
+     Jo card ek baar 5s padha ja chuka, wapas aane par dobara wait nahi. */
+  gu.waitDone = (kind==="breathe") || !!gu.waitSeen[gu.idx];
+  var needWait = !gu.waitDone;
   var inner="", contLabel="Continue to give up", contDisabled=false;
+  if(needWait) contLabel="Wait 5s — read this card";
   if(kind==="own"){
     inner='<div class="gu-kicker">Wait. Read this first</div>'
       +'<p class="gu-sub">You wrote this on Day 1'+(name?", "+esc(name):"")+', when you started <b>'+esc(o.title)+'</b>:</p>'
@@ -1265,11 +1290,12 @@ function renderGiveUpCard(){
       +'</div>'
       +'<p class="gu-sub">All of it, gone in one tap. Or keep the oath and lose nothing.</p>';
   }else if(kind==="breathe"){
-    contDisabled=true;
+    contDisabled=!gu.breathDone;
+    if(gu.breathDone) contLabel="Continue to give up";
     inner='<div class="gu-kicker">One minute. That is all</div>'
       +'<p class="gu-big" style="text-align:center">Wait. Breathe.<br><span class="hl">The urge will pass.</span></p>'
-      +'<div class="breath-wrap"><div class="breath-circle" id="breathCount">60</div>'
-      +'<div class="breath-word" id="breathWord">Breathe in\u2026</div></div>'
+      +'<div class="breath-wrap"><div class="breath-circle" id="breathCount">'+(gu.breathDone?0:60)+'</div>'
+      +'<div class="breath-word" id="breathWord">'+(gu.breathDone?"The minute is over. You are still here.":"Breathe in\u2026")+'</div></div>'
       +'<p class="gu-sub" style="text-align:center">Follow the circle. In as it grows, out as it shrinks. '
       +'Most urges die within a minute. Let this one die too.</p>';
   }else{ /* final */
@@ -1278,21 +1304,35 @@ function renderGiveUpCard(){
       +'<p class="gu-sub">Type <b>I GIVE UP</b> below'
       +(o.withMoney&&loss.giftTo?' and '+fmt(loss.giftCoins)+' demo coins go as a gift to '+esc(loss.giftTo)+'.':'.')
       +' Or press and hold the button for 5 seconds.</p>'
-      +'<input class="gu-input" id="guType" type="text" placeholder="I GIVE UP" autocomplete="off" autocapitalize="characters">'
+      +'<input class="gu-input" id="guType" type="text" placeholder="'+(needWait?"Wait 5s\u2026":"I GIVE UP")+'" autocomplete="off" autocapitalize="characters"'+(needWait?" disabled":"")+'>'
       +'<button class="gu-final" id="guFinalBtn" disabled>Break my oath</button>'
       +'<button class="gu-hold" id="guHoldBtn"><i id="guHoldFill"></i><span>Hold for 5 seconds to give up</span></button>';
   }
   $("giveupBack").innerHTML=guDots()
-    +'<div class="gu-card"><img class="gu-bg" src="'+c.img+'" alt="">'
+    +(needWait?'<div class="gu-waitbar"><i id="guWaitFill"></i></div>'
+      +'<div class="gu-waitlabel" id="guWaitLabel">Read this card — 5s</div>':"")
+    +'<div class="gu-card" id="guCard"><img class="gu-bg" src="'+c.img+'" alt="">'
     +'<div class="gu-in">'+inner+'</div>'
     +'<div class="gu-actions">'
     +'<button class="gu-keep" id="guKeep">Keep my oath</button>'
-    +(kind==="final"?"":'<button class="gu-cont" id="guContinue"'+(contDisabled?" disabled":"")+'>'+contLabel+'</button>')
+    +(kind==="final"?"":'<button class="gu-cont" id="guContinue"'+((contDisabled||needWait)?" disabled":"")+'>'+contLabel+'</button>')
+    +'<div class="gu-swipehint" id="guSwipeHint">'
+    +(kind==="breathe"&&!gu.breathDone
+        ? 'Breathe first — swipe unlocks after the minute'
+        : needWait ? 'Swipe unlocks in <b>5s</b> — read this card first'
+        : kind==="final" ? 'Swipe right to go back'
+        : (gu.idx>0?'Swipe right to go back &nbsp;·&nbsp; swipe left to continue':'Swipe left to continue'))
+    +'</div>'
     +'</div></div>';
   $("guKeep").onclick=function(){ closeGiveUp("Good. Your oath lives. Check in today."); };
   var cont=$("guContinue");
-  if(cont) cont.onclick=function(){ gu.idx++; renderGiveUpCard(); };
-  if(kind==="breathe"){
+  if(cont) cont.onclick=function(){
+    if(!guAdvanceAllowed(kind,gu.waitDone,gu.breathDone)) return;
+    gu.idx++; renderGiveUpCard();
+  };
+  attachGuSwipe(kind);
+  if(needWait) startGuWait(kind);
+  if(kind==="breathe" && !gu.breathDone){
     gu.breathLeft=60;
     gu.breathTimer=setInterval(function(){
       if(!gu){ return; }
@@ -1302,8 +1342,10 @@ function renderGiveUpCard(){
       if(w) w.textContent = (gu.breathLeft%8>=4) ? "Breathe in\u2026" : "Breathe out\u2026";
       if(gu.breathLeft<=0){
         clearInterval(gu.breathTimer); gu.breathTimer=null;
+        gu.breathDone=true;
         if(w) w.textContent="The minute is over. You are still here.";
-        var cb=$("guContinue"); if(cb) cb.disabled=false;
+        var cb=$("guContinue"); if(cb){ cb.disabled=false; cb.textContent="Continue to give up"; }
+        var sh=$("guSwipeHint"); if(sh) sh.innerHTML='Swipe right to go back &nbsp;·&nbsp; swipe left to continue';
       }
     },1000);
   }
@@ -1312,7 +1354,7 @@ function renderGiveUpCard(){
     inp.oninput=function(){ btn.disabled=!canConfirmGiveUp(inp.value); };
     btn.onclick=function(){ if(canConfirmGiveUp(inp.value)) finishGiveUp(); };
     var hold=$("guHoldBtn"), fill=$("guHoldFill"), held=0;
-    function holdStart(e){ e.preventDefault(); held=0;
+    function holdStart(e){ e.preventDefault(); if(!gu.waitDone) return; held=0;
       gu.holdTimer=setInterval(function(){ held+=100;
         fill.style.width=Math.min(100,held/50)+"%";
         if(held>=5000){ clearInterval(gu.holdTimer); gu.holdTimer=null; finishGiveUp(); }
@@ -1325,11 +1367,93 @@ function renderGiveUpCard(){
     hold.addEventListener("pointercancel",holdEnd);
   }
 }
+/* 5-second card wait: progress bar + countdown, phir Continue/swipe khulta hai */
+function startGuWait(kind){
+  var started=Date.now();
+  gu.waitTimer=setInterval(function(){
+    if(!gu){ return; }
+    var left=GU_WAIT_MS-(Date.now()-started);
+    var fill=$("guWaitFill"), label=$("guWaitLabel"), cont=$("guContinue"), hint=$("guSwipeHint");
+    if(left>0){
+      var secs=Math.ceil(left/1000);
+      if(fill) fill.style.width=((GU_WAIT_MS-left)/GU_WAIT_MS*100)+"%";
+      if(label) label.textContent="Read this card — "+secs+"s";
+      if(cont) cont.textContent="Wait "+secs+"s — read this card";
+      if(hint) hint.innerHTML='Swipe unlocks in <b>'+secs+'s</b> — read this card first';
+      return;
+    }
+    clearInterval(gu.waitTimer); gu.waitTimer=null;
+    gu.waitDone=true; gu.waitSeen[gu.idx]=true;
+    if(fill) fill.style.width="100%";
+    if(label) label.textContent="Now decide";
+    if(cont){ cont.disabled=false; cont.textContent="Continue to give up"; }
+    if(hint) hint.innerHTML = kind==="final" ? 'Swipe right to go back'
+      : (gu.idx>0?'Swipe right to go back &nbsp;·&nbsp; swipe left to continue':'Swipe left to continue');
+    if(kind==="final"){
+      var inp=$("guType");
+      if(inp){ inp.disabled=false; inp.placeholder="I GIVE UP"; }
+    }
+  },50);
+}
+/* Finger swipe: left = agla card (wait ke baad hi), right = pichla card.
+   Card finger ke saath chalta hai; jaldi swipe par hilkar wapas aata hai. */
+function attachGuSwipe(kind){
+  var card=$("guCard"); if(!card) return;
+  var startX=0, startY=0, dx=0, dragging=false, horizontal=false;
+  card.addEventListener("pointerdown",function(e){
+    if(e.target.closest("button,input,textarea,a")) return;
+    startX=e.clientX; startY=e.clientY; dx=0; dragging=true; horizontal=false;
+    card.classList.remove("gu-snap","gu-shake");
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var mx=e.clientX-startX, my=e.clientY-startY;
+    if(!horizontal && Math.abs(mx)>12 && Math.abs(mx)>Math.abs(my)*1.4){
+      horizontal=true;
+      try{ card.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    if(!horizontal) return;
+    dx=mx;
+    card.style.transform="translateX("+(dx*0.65)+"px) rotate("+(dx*0.012)+"deg)";
+  });
+  function endSwipe(){
+    if(!dragging) return;
+    dragging=false;
+    card.classList.add("gu-snap");
+    card.style.transform="";
+    if(!horizontal || Math.abs(dx)<70){ dx=0; return; }
+    var goNext=dx<0; dx=0;
+    if(!gu) return;
+    if(goNext){
+      if(kind==="final") return;
+      if(guAdvanceAllowed(kind,gu.waitDone,gu.breathDone)){
+        gu.idx++; renderGiveUpCard();
+      }else{
+        /* jaldi swipe: card hilkar wapas, wait ka sanket */
+        card.classList.remove("gu-snap");
+        void card.offsetWidth;
+        card.classList.add("gu-shake");
+        var label=$("guWaitLabel"), hint=$("guSwipeHint");
+        if(kind==="breathe"){
+          if(hint) hint.innerHTML='Wait — breathe first. <b>'+Math.max(0,gu.breathLeft)+'s</b> left';
+        }else{
+          if(label) label.textContent="Wait 5 seconds — read this card";
+          if(hint) hint.innerHTML='<b>Wait 5 seconds</b> — read this card first';
+        }
+      }
+    }else if(gu.idx>0){
+      gu.idx--; renderGiveUpCard();
+    }
+  }
+  card.addEventListener("pointerup",endSwipe);
+  card.addEventListener("pointercancel",endSwipe);
+}
 function finishGiveUp(){
   if(!gu) return;
   var o=gu.oath, loss=giveUpLoss(o);
   if(gu.breathTimer) clearInterval(gu.breathTimer);
   if(gu.holdTimer) clearInterval(gu.holdTimer);
+  if(gu.waitTimer) clearInterval(gu.waitTimer);
   var r=giveUp(o.id);
   if(!r.ok){ closeGiveUp(r.error); return; }
   var c=catOf(o);
