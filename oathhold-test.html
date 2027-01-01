@@ -474,9 +474,12 @@ html[data-theme="dark"] .panel,html[data-theme="dark"] .profile-card{box-shadow:
 .avatar-btn{position:relative;flex:none;border-radius:50%;padding:0;line-height:0;transition:transform .18s ease}
 .avatar-btn:active{transform:scale(.95)}
 .avatar-btn img{width:68px;height:68px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 3px var(--surface),var(--shadow-sm)}
-.avatar-edit{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#17181a;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px var(--surface),0 6px 16px rgba(0,0,0,.28)}
-html[data-theme="dark"] .avatar-edit{background:#f2f2ef;color:#17181a}
-.avatar-edit svg{width:13px;height:13px;display:block}
+.avatar-edit{position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;border-radius:50%;background:#fff;color:#17181a;display:grid;place-items:center;border:1px solid rgba(20,24,22,.10);box-shadow:0 0 0 3px var(--surface),0 4px 12px rgba(20,24,22,.20);transition:transform .18s ease}
+.avatar-btn:hover .avatar-edit,.avatar-btn:active .avatar-edit{transform:scale(1.08)}
+.avatar-edit svg{width:16px;height:16px;display:block}
+.avatar-btn.sm img{width:54px;height:54px}
+.avatar-btn.sm .avatar-edit{width:22px;height:22px;right:-2px;bottom:-2px}
+.avatar-btn.sm .avatar-edit svg{width:12px;height:12px}
 /* topbar avatar: clean pill, face never cropped */
 .user-chip{margin-left:auto;width:auto;height:46px;border-radius:999px;overflow:visible;flex:none;background:var(--surface);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;font-weight:700;font-size:14.5px;color:var(--ink)}
 .user-chip img,.user-chip .avatar-fb{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center;display:block;flex:none}
@@ -1103,6 +1106,9 @@ function toast(msg){
 /* App's own card modal — replaces every browser system popup */
 var appModalResolve=null, appModalPrevOverflow="";
 function closeAppModal(result){
+  navCloseUI("modal",function(){ closeAppModalRaw(result); });
+}
+function closeAppModalRaw(result){
   var back=$("appModalBack"), card=$("appModalCard");
   if(!back.classList.contains("open")) return;
   card.classList.add("closing");
@@ -1133,6 +1139,7 @@ function appConfirm(opts){
     appModalPrevOverflow=document.body.style.overflow;
     document.body.style.overflow="hidden";
     back.classList.add("open");
+    navPush("modal",function(){ closeAppModalRaw(false); });
     setTimeout(function(){ (opts.danger?cancel:ok).focus(); },60);
   });
 }
@@ -1423,13 +1430,55 @@ function celebrate(xp,level,completed){
   wrap.classList.add("open");
   setTimeout(function(){ wrap.classList.remove("open"); },2100);
 }
-function goView(name){
+/* ---- stepwise back navigation ----
+   Phone/browser back = one step back: modal/sheet/picker first,
+   then form step, then tab -> Home, Home -> exit. */
+var navStack=[], navSuppress=0, currentView="home";
+function navPush(id,closeFn){
+  for(var i=0;i<navStack.length;i++){
+    if(navStack[i].id===id && !navStack[i].dead){ navStack[i].close=closeFn; return; }
+  }
+  var entry={id:id,close:closeFn,dead:false,pushed:false};
+  navStack.push(entry);
+  try{ history.pushState({oh:id},""); entry.pushed=true; }catch(e){}
+}
+function navMarkDead(id){
+  navStack.forEach(function(e){ if(e.id===id) e.dead=true; });
+}
+function navCloseUI(id,closeFn){
+  var top=navStack[navStack.length-1];
+  if(top && top.id===id && !top.dead){
+    navStack.pop();
+    if(top.pushed){ navSuppress++; history.back(); }
+  }else{
+    navMarkDead(id);
+  }
+  if(closeFn) closeFn();
+}
+window.addEventListener("popstate",function(){
+  if(navSuppress>0){ navSuppress--; return; }
+  var entry=navStack.pop();
+  if(!entry) return; /* Home: browser exits normally */
+  if(entry.dead){ history.back(); return; } /* skip already-closed steps */
+  if(entry.close) entry.close();
+});
+function goViewRaw(name){
+  currentView=name;
   Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(x){
     x.classList.toggle("active",x.getAttribute("data-view")===name);
   });
   Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){v.classList.remove("active");});
   $("view-"+name).classList.add("active");
   var sc=document.querySelector("main.wrap"); if(sc) sc.scrollTop=0;
+}
+function goView(name){
+  if(name===currentView){ goViewRaw(name); return; }
+  if(name!=="home"){
+    if(currentView==="home") navPush("tab",function(){ goViewRaw("home"); });
+    goViewRaw(name);
+  }else{
+    navCloseUI("tab",function(){ goViewRaw("home"); });
+  }
 }
 
 function render(){
@@ -1510,14 +1559,18 @@ function openGiveUp(id){
   var o=null;
   state.oaths.forEach(function(x){ if(x.id===id) o=x; });
   if(!o || o.state!=="active") return;
-  $("detailBack").classList.remove("open");
+  $("detailBack").classList.remove("open"); navMarkDead("detail");
   gu={oath:o, cards:giveUpCards(o), idx:0, breathLeft:60, breathTimer:null, holdTimer:null,
       waitTimer:null, waitDone:false, waitSeen:{}, breathDone:false};
   $("giveupBack").classList.add("open");
   document.body.style.overflow="hidden";
+  navPush("giveup",function(){ closeGiveUpRaw(); });
   renderGiveUpCard();
 }
 function closeGiveUp(keepMsg){
+  navCloseUI("giveup",function(){ closeGiveUpRaw(keepMsg); });
+}
+function closeGiveUpRaw(keepMsg){
   if(gu && gu.breathTimer) clearInterval(gu.breathTimer);
   if(gu && gu.holdTimer) clearInterval(gu.holdTimer);
   if(gu && gu.waitTimer) clearInterval(gu.waitTimer);
@@ -1783,15 +1836,16 @@ function openCheckin(id){
     +'</div>'
     +'<div class="sheet-actions"><button class="btn btn-ghost" id="checkinCancel">Not yet</button></div>';
   $("checkinBack").classList.add("open");
-  $("checkinCancel").onclick=function(){ $("checkinBack").classList.remove("open"); };
+  navPush("checkin",function(){ $("checkinBack").classList.remove("open"); });
+  $("checkinCancel").onclick=function(){ navCloseUI("checkin",function(){ $("checkinBack").classList.remove("open"); }); };
   Array.prototype.forEach.call($("checkinBody").querySelectorAll("[data-level]"),function(b){
     b.onclick=function(){
       var level=b.getAttribute("data-level");
       var r=checkIn(id,level);
-      $("checkinBack").classList.remove("open");
+      navCloseUI("checkin",function(){ $("checkinBack").classList.remove("open"); });
       if(!r.ok){ toast(r.error); render(); return; }
       celebrate(XP_BY_LEVEL[level],level,r.completed);
-      if(r.completed){ setTimeout(function(){ $("successBack").classList.add("open"); },1200); }
+      if(r.completed){ setTimeout(function(){ $("successBack").classList.add("open"); navPush("success",function(){ $("successBack").classList.remove("open"); }); },1200); }
       render();
     };
   });
@@ -1850,7 +1904,8 @@ function openDetail(id){
       })()
     +'<div class="sheet-actions" style="margin-top:16px"><button class="btn btn-ghost" id="detailClose">Close</button></div>';
   $("detailBack").classList.add("open");
-  $("detailClose").onclick=function(){ $("detailBack").classList.remove("open"); };
+  navPush("detail",function(){ $("detailBack").classList.remove("open"); });
+  $("detailClose").onclick=function(){ navCloseUI("detail",function(){ $("detailBack").classList.remove("open"); }); };
 }
 function renderCats(){
   $("catGrid").innerHTML=CATEGORIES.map(function(c){
@@ -1871,9 +1926,22 @@ function openCreate(catId){
   draft={cat:cat||CATEGORIES[0], days:7, amount:200, withMoney:true, step:1,
          giftMode:"trusted", friendName:"", receiverName:"", payId:"", senderName:state.profileName||"", ownMessage:"", ownSugg:-1};
   $("sheetBack").classList.add("open");
+  navPush("create1",function(){ closeCreateRaw(); });
   renderSheet();
 }
-function closeCreate(){ $("sheetBack").classList.remove("open"); draft=null; }
+function closeCreateRaw(){ $("sheetBack").classList.remove("open"); draft=null; }
+function closeCreate(){
+  ["create1","create2","create3","create4","create5"].forEach(navMarkDead);
+  closeCreateRaw();
+}
+function createNext(step){
+  draft.step=step;
+  navPush("create"+step,function(){
+    if(!draft) return;
+    draft.step=step-1; renderSheet();
+  });
+  renderSheet();
+}
 function renderSheet(){
   var dots=$("stepDots").children;
   for(var i=0;i<dots.length;i++) dots[i].className = i<draft.step ? "on" : "";
@@ -1889,8 +1957,8 @@ function renderSheet(){
     Array.prototype.forEach.call(body.querySelectorAll("[data-days]"),function(b){
       b.onclick=function(){ draft.days=+b.getAttribute("data-days"); renderSheet(); };
     });
-    $("sheetCancel").onclick=closeCreate;
-    $("sheetNext").onclick=function(){ draft.step=2; renderSheet(); };
+    $("sheetCancel").onclick=function(){ navCloseUI("create1",function(){ closeCreateRaw(); }); };
+    $("sheetNext").onclick=function(){ createNext(2); };
   }
   else if(draft.step===2){
     body.innerHTML='<h3>How much will you lock?</h3><p class="sub">Demo coins only. Finish the oath and every coin comes back.</p>'
@@ -1905,8 +1973,8 @@ function renderSheet(){
     Array.prototype.forEach.call(body.querySelectorAll("[data-amt]"),function(b){
       b.onclick=function(){ draft.amount=+b.getAttribute("data-amt"); renderSheet(); };
     });
-    $("sheetBackBtn").onclick=function(){ draft.step=1; renderSheet(); };
-    $("sheetNext").onclick=function(){ draft.step=3; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ history.back(); };
+    $("sheetNext").onclick=function(){ createNext(3); };
   }
   else if(draft.step===3){
     body.innerHTML='<h3>One last choice</h3><p class="sub">Money makes the promise hard to break. Free is fine too.</p>'
@@ -1931,8 +1999,8 @@ function renderSheet(){
       +'<button class="btn btn-gold" id="sheetStart">'+"Continue"+'</button></div>';
     $("pickMoney").onclick=function(){ draft.withMoney=true; renderSheet(); };
     $("pickFree").onclick=function(){ draft.withMoney=false; renderSheet(); };
-    $("sheetBackBtn").onclick=function(){ draft.step=2; renderSheet(); };
-    $("sheetStart").onclick=function(){ draft.step=4; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ history.back(); };
+    $("sheetStart").onclick=function(){ createNext(4); };
   }
   else if(draft.step===4){
     body.innerHTML='<h3>Write a message to your future self</h3>'
@@ -1952,10 +2020,10 @@ function renderSheet(){
       b.onclick=function(){ var i=+b.getAttribute("data-sugg");
         draft.ownSugg=i; draft.ownMessage=OWN_MESSAGE_SUGGESTIONS[i]; renderSheet(); };
     });
-    $("sheetBackBtn").onclick=function(){ draft.step=3; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ history.back(); };
     $("sheetStart").onclick=function(){
       if(!draft.ownMessage.trim()){ toast("Write one line to your future self first — or tap a suggestion."); return; }
-      if(draft.withMoney){ draft.step=5; renderSheet(); return; }
+      if(draft.withMoney){ createNext(5); return; }
       startOathFromDraft();
     };
   }
@@ -1991,7 +2059,7 @@ function renderSheet(){
       var el=$("gf-"+k);
       if(el) el.oninput=function(){ draft[k]=el.value; var cf=$("giftConfirm"); if(cf) cf.innerHTML=giftConfirmInner(); };
     });
-    $("sheetBackBtn").onclick=function(){ draft.step=4; renderSheet(); };
+    $("sheetBackBtn").onclick=function(){ history.back(); };
     $("sheetStart").onclick=function(){
       var err=validateGiftDraft();
       if(err){ toast(err); return; }
@@ -2063,8 +2131,8 @@ Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(b){
   b.onclick=function(){ goView(b.getAttribute("data-view")); };
 });
 $("sheetBack").addEventListener("click",function(e){ if(e.target===this) closeCreate(); });
-$("checkinBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
-$("detailBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("checkinBack").addEventListener("click",function(e){ if(e.target===this) navCloseUI("checkin",function(){ $("checkinBack").classList.remove("open"); }); });
+$("detailBack").addEventListener("click",function(e){ if(e.target===this) navCloseUI("detail",function(){ $("detailBack").classList.remove("open"); }); });
 $("resetDemo").onclick=function(){
   appConfirm({icon:"reset", danger:true, title:"Reset demo data?",
     text:"Your balance returns to 5,000 demo coins and all oaths, gifts and history are cleared. This cannot be undone.",
@@ -2075,8 +2143,8 @@ $("resetDemo").onclick=function(){
   });
 };
 
-$("successClose").onclick=function(){ $("successBack").classList.remove("open"); };
-$("successBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("successClose").onclick=function(){ navCloseUI("success",function(){ $("successBack").classList.remove("open"); }); };
+$("successBack").addEventListener("click",function(e){ if(e.target===this) navCloseUI("success",function(){ $("successBack").classList.remove("open"); }); });
 
 /* ---- splash, Google login (Firebase), guest mode ---- */
 function firstNameOf(name){ return (name||"").trim().split(/\s+/)[0] || ""; }
@@ -2084,10 +2152,10 @@ function avatarHtml(photo,name,cls){
   var src=currentAvatarSrc();
   return '<img src="'+esc(src)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;avatar-fb&quot;>'+esc((firstNameOf(name)||"O").charAt(0).toUpperCase())+'</span>\'">';
 }
-function avatarButtonHtml(){
-  return '<button type="button" class="avatar-btn" data-change-avatar="1" aria-label="Change avatar" title="Change avatar">'
+function avatarButtonHtml(small){
+  return '<button type="button" class="avatar-btn'+(small?" sm":"")+'" data-change-avatar="1" aria-label="Change avatar" title="Change avatar">'
     +'<img src="'+esc(currentAvatarSrc())+'" alt="" referrerpolicy="no-referrer">'
-    +'<span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span></button>';
+    +'<span class="avatar-edit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span></button>';
 }
 function genderSegHtml(){
   return '<div class="gender-seg" role="group" aria-label="I am">'
@@ -2142,12 +2210,13 @@ function openAvatarPicker(){
   avTab = state.gender==="female" || /^f/.test(state.avatar||"") ? "female" : "male";
   renderAvatarGrid();
   $("avatarBack").classList.add("open");
+  navPush("avatar",function(){ $("avatarBack").classList.remove("open"); });
 }
 function bindAvatarPicker(){
   var back=$("avatarBack"); if(!back || back.dataset.bound) return;
   back.dataset.bound="1";
-  back.addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
-  $("avClose").onclick=function(){ back.classList.remove("open"); };
+  back.addEventListener("click",function(e){ if(e.target===this) navCloseUI("avatar",function(){ back.classList.remove("open"); }); });
+  $("avClose").onclick=function(){ navCloseUI("avatar",function(){ back.classList.remove("open"); }); };
   $("avTabMale").onclick=function(){ avTab="male"; renderAvatarGrid(); };
   $("avTabFemale").onclick=function(){ avTab="female"; renderAvatarGrid(); };
   $("avShuffle").onclick=function(){
@@ -2165,7 +2234,7 @@ function greetingHtml(){
   var name = isGoogle ? firstNameOf(session.name) : "";
   var h = new Date().getHours();
   var wish = h<12 ? "Good morning" : (h<17 ? "Good afternoon" : "Good evening");
-  var html = '<div class="greet">'+avatarHtml(isGoogle?session.photo:"", isGoogle?session.name:"Guest")
+  var html = '<div class="greet">'+avatarButtonHtml(true)
     +'<div><h2>'+wish+(name?", "+esc(name):"")+'</h2>'
     +'<p>'+(isGoogle?"Logged in with Google · your oaths are tied to your account":"Guest mode · demo coins, saved on this phone")+'</p></div></div>';
   if(!isGoogle){
@@ -2240,9 +2309,13 @@ function showLoginGate(withSplash){
   }else{
     $("splashView").classList.add("hidden");
     $("loginView").classList.remove("hidden");
+    navPush("auth",function(){ hideAuthGateRaw(); });
   }
 }
 function hideAuthGate(){
+  navCloseUI("auth",function(){ hideAuthGateRaw(); });
+}
+function hideAuthGateRaw(){
   $("authGate").classList.add("hide");
   document.body.style.overflow="";
 }
