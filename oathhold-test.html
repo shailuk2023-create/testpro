@@ -246,6 +246,90 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 .gift-item .gift-amt small{display:block;color:var(--muted);font-weight:700;font-size:12px}
 .gift-msg{font-size:13px;color:var(--muted);font-style:italic;margin-top:3px}
 .gift-chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:#7a5d06;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-top:10px}
+
+/* ===== redesign: roadmap home, tabs, tracking ===== */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--surface);border:1.5px solid var(--border);font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 4px 12px rgba(6,78,59,.06)}
+.chip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.chip.sel{background:var(--emerald-dark);color:#fff;border-color:var(--emerald-dark)}
+.today-banner{border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#065f46,#04382a);color:#fff;box-shadow:0 14px 34px rgba(6,78,59,.22);position:relative;margin-bottom:14px}
+.today-banner img.bg{position:absolute;right:0;top:0;width:48%;height:100%;object-fit:cover;opacity:.5;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.today-in{position:relative;padding:20px}
+.today-in .day-line{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#f3d97b}
+.today-in h3{margin:3px 0 6px;font-size:26px;letter-spacing:-.02em}
+.today-status{font-size:16px;font-weight:700;color:#d8f0e4;margin-bottom:14px}
+.today-status b{color:#fff}
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 13px;border-radius:999px;font-weight:800;font-size:13.5px}
+.pill svg{width:16px;height:16px}
+.xp-wrap{background:rgba(255,255,255,.14);border-radius:14px;padding:11px 14px;margin-bottom:14px}
+.xp-top{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:7px}
+.xp-bar{height:11px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden}
+.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,#f3d97b,#e3c04a);border-radius:99px;transition:width .7s ease}
+.panel{background:var(--surface);border-radius:22px;box-shadow:0 8px 24px rgba(6,78,59,.09);padding:18px;margin-bottom:14px}
+.panel h4{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.panel .panel-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.roadmap{position:relative;margin:6px auto 2px;max-width:380px}
+.roadmap svg.path{position:absolute;left:0;top:0;width:100%;height:100%}
+.rm-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}
+.rm-circle{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;background:#e8efe9;color:#8aa294;border:3px solid #d7e2db;box-shadow:0 5px 0 #cfdcd2;position:relative}
+.rm-circle svg{width:26px;height:26px}
+.rm-node.done .rm-circle{background:linear-gradient(145deg,#10b981,#047857);color:#fff;border-color:#047857;box-shadow:0 5px 0 #065f46}
+.rm-node.done.lv-medium .rm-circle{background:linear-gradient(145deg,#e3c04a,#c9a227);border-color:#a37e0a;box-shadow:0 5px 0 #8a6d08;color:#fff}
+.rm-node.done.lv-hard .rm-circle{background:linear-gradient(145deg,#f04438,#b42318);border-color:#912018;box-shadow:0 5px 0 #7a271a;color:#fff}
+.rm-node.missed .rm-circle{background:#fdecea;color:#d92d20;border-color:#f3c2bd;box-shadow:0 5px 0 #eec5c0}
+.rm-node.today .rm-circle{width:70px;height:70px;font-size:20px;background:linear-gradient(145deg,#f6dd7e,#e3c04a);color:#4a3803;border-color:#c9a227;box-shadow:0 6px 0 #a37e0a,0 0 0 0 rgba(227,192,74,.55);animation:pulse 1.6s infinite}
+.rm-node.milestone .rm-circle{background:linear-gradient(145deg,#fff7dd,#faf3dd);border-color:var(--gold);color:#a37e0a}
+.rm-node.milestone.done .rm-circle{background:linear-gradient(145deg,#e3c04a,#c9a227);color:#fff}
+.rm-label{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--surface);padding:1px 8px;border-radius:99px}
+.rm-node.today .rm-label{color:#7a5d06;background:var(--gold-soft)}
+@keyframes pulse{0%{box-shadow:0 6px 0 #a37e0a,0 0 0 0 rgba(227,192,74,.5)}70%{box-shadow:0 6px 0 #a37e0a,0 0 0 18px rgba(227,192,74,0)}100%{box-shadow:0 6px 0 #a37e0a,0 0 0 0 rgba(227,192,74,0)}}
+.week-graph{display:flex;align-items:flex-end;gap:8px;height:118px;padding-top:8px}
+.wg-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wg-bar{width:100%;max-width:38px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#10b981,#047857);min-height:5px;transition:height .6s ease;position:relative}
+.wg-bar.zero{background:#e2e8e3}
+.wg-bar.today-bar{background:linear-gradient(180deg,#f3d97b,#c9a227)}
+.wg-val{font-size:12px;font-weight:800;color:var(--emerald-dark)}
+.wg-day{font-size:12px;font-weight:700;color:var(--muted)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heat-cell{aspect-ratio:1;border-radius:8px;background:#e8efe9;display:grid;place-items:center;font-size:11px;font-weight:800;color:#8aa294}
+.heat-cell.h-easy{background:#10b981;color:#fff}.heat-cell.h-medium{background:#e3c04a;color:#4a3803}
+.heat-cell.h-hard{background:#d92d20;color:#fff}.heat-cell.h-missed{background:#fdecea;color:#d92d20}
+.heat-cell.h-today{outline:3px solid var(--gold);outline-offset:1px}
+.track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.track-stat{background:var(--emerald-soft);border-radius:16px;padding:14px}
+.track-stat.gold{background:var(--gold-soft)}
+.track-stat b{display:block;font-size:21px;letter-spacing:-.02em;color:var(--emerald-dark)}
+.track-stat.gold b{color:#7a5d06}
+.track-stat span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.big-ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .ring-txt{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:21px}
+.ring .ring-txt small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.celebrate{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;pointer-events:none}
+.celebrate.open{display:flex}
+.celebrate-box{background:#0b2e23;color:#fff;border-radius:24px;padding:24px 30px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.celebrate-box .xp-big{font-size:38px;font-weight:800;color:#f3d97b}
+.celebrate-box p{margin:4px 0 0;color:#cfe8dc;font-weight:700}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:absolute;top:-10px;width:9px;height:15px;border-radius:3px;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0d1512;--surface:#17211c;--ink:#eef5f0;--muted:#9db3a7;--border:#26352d;--emerald-soft:#14342a;--gold-soft:#33290f;--danger-soft:#3a1714;--shadow:0 10px 30px rgba(0,0,0,.4)}
+  body{background:linear-gradient(180deg,#0a120e,#0d1512 320px)}
+  .topbar{background:rgba(13,21,18,.94)}
+  .bottomnav{background:rgba(18,28,23,.97)}
+  .dot{background:#17211c}.choice,.money-card,.gift-card,.level-choice,.day-row{background:var(--surface)}
+  .success-box{background:#17211c}
+  .rm-circle{background:#223129;border-color:#2e4237;box-shadow:0 5px 0 #1a2720}
+  .wg-bar.zero{background:#26352d}.heat-cell{background:#223129}
+  .stat b{color:#7ee2b8}.track-stat b{color:#7ee2b8}.wg-val{color:#7ee2b8}
+  .profile-card h4{color:#7ee2b8}
+  .field input{background:#101a15;color:var(--ink)}
+  .navbtn.active{color:#7ee2b8}
+}
 </style>
 </head>
 <body>
@@ -264,60 +348,44 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 </header>
 
 <main class="wrap">
-  <!-- HOME -->
+  <!-- HOME: only the selected oath, roadmap first -->
   <section id="view-home" class="view active">
+    <div id="homeContent"></div>
+  </section>
+
+  <!-- NEW: all suggestions -->
+  <section id="view-new" class="view">
     <div class="hero">
       <img class="hero-art" src="oathhold-img/hero.png" alt="" loading="eager">
       <div class="hero-in">
         <h1>Make a promise.<br>Put money on it.<br><em>Keep both.</em></h1>
-        <p>Pick a ready-made oath, check in every day, and get your money back when you finish. Miss, and it is gone. That is the point.</p>
-        <button class="btn btn-gold" id="heroStart">Start an oath</button>
+        <p>Pick a ready-made oath, check in every day, and get your money back when you finish. Miss, and it goes as a gift. That is the point.</p>
       </div>
     </div>
-
     <div class="demo-note">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#7a5d06" stroke-width="2"/><path d="M12 11v5" stroke="#7a5d06" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="#7a5d06"/></svg>
       <div><b>Demo money — not real.</b> You start with 5,000 demo coins to test everything safely. Real money comes later.</div>
     </div>
-
-    <div class="stats">
-      <div class="stat"><b id="statActive">0</b><span>Active oaths</span></div>
-      <div class="stat"><b id="statStreak">0</b><span>Best streak</span></div>
-      <div class="stat"><b id="statDone">0</b><span>Completed</span></div>
-    </div>
-
-    <h2 class="section">Your active oaths</h2>
-    <p class="section-sub">Check in once a day. One tap is enough.</p>
-    <div id="activeList"></div>
-
-    <h2 class="section">Gifts sent</h2>
-    <p class="section-sub">Missed a day? The cut amount goes as a gift — not to the app. Your first oath is 100% gift, no commission. From the second oath, only a 5% app fee stays.</p>
-    <div id="giftListHome"></div>
-
     <h2 class="section">Pick your oath</h2>
-    <p class="section-sub">No typing. Just tap, choose your days, and begin.</p>
+    <p class="section-sub">No typing. Just tap, choose your days, and begin. Your first oath is 100% gift on a miss — no commission.</p>
     <div class="cat-grid" id="catGrid"></div>
   </section>
 
-  <!-- OATHS -->
+  <!-- MY OATHS + tracking -->
   <section id="view-oaths" class="view">
     <h2 class="section">My oaths</h2>
-    <p class="section-sub">Everything you have promised, in one place.</p>
+    <p class="section-sub">Every promise, and how you are doing on each.</p>
     <div id="allList"></div>
+    <h2 class="section">Gifts sent</h2>
+    <p class="section-sub">Missed a day? The cut amount goes as a gift — not to the app. First oath 100% gift, from the second only a 5% app fee stays.</p>
+    <div id="giftListHome"></div>
   </section>
 
-  <!-- HISTORY -->
-  <section id="view-history" class="view">
-    <h2 class="section">History</h2>
-    <p class="section-sub">Every coin locked, returned, gifted or charged as fee — recorded.</p>
-    <div id="giftSummary"></div>
-    <div id="historyList"></div>
-  </section>
-
-  <!-- PROFILE -->
+  <!-- PROFILE + HISTORY -->
   <section id="view-profile" class="view">
     <h2 class="section">Profile &amp; safety</h2>
-    <p class="section-sub">How OathHold works, and how your money stays safe.</p>
+    <p class="section-sub">Your level, your coins, and how your money stays safe.</p>
+    <div id="profileStats"></div>
     <div class="profile-card">
       <h4>Your demo balance</h4>
       <p><b id="balanceProfile" style="color:var(--ink);font-size:20px">5,000 coins</b><br>Demo money — not real. Testing version only.</p>
@@ -327,25 +395,29 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
       <h4>The rules</h4>
       <ul>
         <li>Choose an oath and your days. At the final step, pick <b>With Money</b> or <b>Without Money</b>.</li>
-        <li>With Money: your coins lock until the oath ends. Finish every day and they come back in full.</li>
+        <li>With Money: your coins lock until the oath ends. Finish every day and they come back.</li>
         <li>Miss a day or give up, and that day's cut amount goes as a <b>gift</b> — to your friend, or to someone you trust. The app does not eat it.</li>
-        <li><b>Your first oath is free of commission</b> — 100% of any cut amount goes as a gift. From your second oath, a <b>5% app fee</b> is charged on the cut amount, shown separately in your history.</li>
-        <li>You can send the gift with your name, or fully anonymous — the receiver will not know who sent it.</li>
+        <li><b>Your first oath is free of commission</b> — 100% of any cut amount goes as a gift. From your second oath, a <b>5% app fee</b> is charged on the cut amount, shown separately.</li>
+        <li>You can send the gift with your name, or fully anonymous.</li>
         <li>Without Money is completely free — same check-ins, same streak, no coins at risk.</li>
         <li>One check-in per day. Yesterday cannot be fixed today.</li>
-        <li>At check-in, pick how the day felt — Easy, Medium or Hard. Your oath page keeps the full record.</li>
+        <li>At check-in, pick how the day felt — Easy, Medium or Hard. Hard days earn the most XP.</li>
       </ul>
     </div>
     <div class="profile-card">
       <h4>How real money will stay safe</h4>
       <ul>
         <li>Real money will never sit inside the app. It stays with the payment gateway and the bank.</li>
-        <li>Refunds go only to the same account the payment came from — nobody can redirect your money.</li>
-        <li>Gift money goes only to the pay ID you chose yourself when starting the oath — never anywhere else.</li>
+        <li>Refunds go only to the same account the payment came from.</li>
+        <li>Gift money goes only to the pay ID you chose yourself when starting the oath.</li>
         <li>Google sign-in means no passwords are stored. Card details never touch the app.</li>
-        <li>Every money action is recorded in your history.</li>
+        <li>Every money action is recorded in your history below.</li>
       </ul>
     </div>
+    <h2 class="section">History</h2>
+    <p class="section-sub">Every coin locked, returned, gifted or charged as fee — recorded.</p>
+    <div id="giftSummary"></div>
+    <div id="historyList"></div>
     <div class="profile-card">
       <h4>About this version</h4>
       <p>OathHold testing version. Demo coins only — no real payment, no real loss. Your data is saved on this device and resumes where you left it.</p>
@@ -356,11 +428,12 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
 <nav class="bottomnav">
   <div class="bottomnav-in">
     <button class="navbtn active" data-view="home"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</button>
-    <button class="navbtn" data-view="oaths"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>My oaths</button>
-    <button class="navbtn" data-view="history"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 10a8 8 0 1 1-.6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>History</button>
+    <button class="navbtn" data-view="new"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New</button>
+    <button class="navbtn" data-view="oaths"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>My Oaths</button>
     <button class="navbtn" data-view="profile"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Profile</button>
   </div>
 </nav>
+<div class="celebrate" id="celebrate"><div class="celebrate-box" id="celebrateBox"></div></div>
 
 <!-- CREATE SHEET -->
 <div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true">
@@ -760,6 +833,188 @@ function renderGifts(){
       : "";
   }
 }
+
+/* ===== XP, level, roadmap, tracking (redesign) ===== */
+var XP_BY_LEVEL={easy:10,medium:15,hard:25};
+function xpOfCheckin(o,d){ var lv=levelOf(o,d); return lv?XP_BY_LEVEL[lv]:10; }
+function totalXp(){
+  var xp=0;
+  state.oaths.forEach(function(o){ Object.keys(o.checkins).forEach(function(d){ xp+=xpOfCheckin(o,d); }); });
+  return xp;
+}
+function levelInfo(){
+  var xp=totalXp(), level=Math.floor(xp/100)+1, inLevel=xp%100;
+  return {xp:xp,level:level,inLevel:inLevel,toNext:100-inLevel,pct:inLevel};
+}
+function flameSvg(){ return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5c.8 3.2-.6 5-2 6.6C8.7 10.6 7.5 12 7.5 14a4.7 4.7 0 0 0 9.4 0c0-1.6-.7-2.9-1.6-4.2-.5 1-1.2 1.7-2.1 2.1.6-2.9.1-6.4-1.2-9.4z" fill="#f97316"/><path d="M12 21.5a2.9 2.9 0 0 1-2.9-2.9c0-1.9 1.6-2.9 2.9-4.6 1.3 1.7 2.9 2.7 2.9 4.6A2.9 2.9 0 0 1 12 21.5z" fill="#fbbf24"/></svg>'; }
+function trophySvg(){ return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#c9a227"/><path d="M7 5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5h2.5a2.5 2.5 0 0 1-2.6 4.4" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M12 14v3M8.5 20.5h7M10 17h4l.7 3.5H9.3L10 17z" fill="#a37e0a"/></svg>'; }
+function chestSvg(){ return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 5.5 0 0 1 16 0H4z" fill="#a37e0a"/><rect x="4" y="10" width="16" height="9" rx="2" fill="#c9a227"/><rect x="10.4" y="9" width="3.2" height="5" rx="1" fill="#7a5d06"/><circle cx="12" cy="11.6" r="1.1" fill="#f3d97b"/></svg>'; }
+function lockSvg(){ return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5" fill="currentColor" opacity=".55"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none" opacity=".55"/></svg>'; }
+function checkSvg(){ return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+function milestoneDays(days){
+  var m=[3,7,14,21,30].filter(function(d){return d<days;});
+  m.push(days); return m;
+}
+function nextMilestone(o){
+  var done=checkedCount(o), ms=milestoneDays(o.days);
+  for(var i=0;i<ms.length;i++) if(done<ms[i]) return ms[i];
+  return null;
+}
+/* Winding roadmap: Day 1 at bottom, final day at top (Duolingo/Spokify style) */
+function roadmapHtml(o){
+  var t=todayStr(), rowH=92, H=o.days*rowH, nodes="", pts=[];
+  var ms=milestoneDays(o.days);
+  for(var i=0;i<o.days;i++){
+    var dayNo=i+1, d=addDays(o.startDate,i);
+    var x=50+30*Math.sin(i*0.85), y=H-(i*rowH+rowH/2);
+    pts.push([x,y]);
+    var lv=levelOf(o,d), isMile=ms.indexOf(dayNo)>=0, isFinal=dayNo===o.days;
+    var cls="rm-node", inner;
+    if(o.checkins[d]){ cls+=" done"+(lv?" lv-"+lv:""); inner=isMile?trophySvg():checkSvg(); }
+    else if(d===t && o.state==="active"){ cls+=" today"; inner=String(dayNo); }
+    else if(dayDiff(d,t)>0){ cls+=" missed"; inner="✕"; }
+    else { cls+=isMile?" milestone":""; inner=isFinal?trophySvg():(isMile?chestSvg():lockSvg()); }
+    var label=isFinal?"Finish · Day "+dayNo:(isMile?"Milestone · Day "+dayNo:"Day "+dayNo);
+    nodes+='<div class="'+cls+'" style="left:'+x+'%;top:'+y+'px">'
+      +'<div class="rm-circle">'+inner+'</div><span class="rm-label">'+label+'</span></div>';
+  }
+  var path="M "+pts.map(function(pt){return (pt[0]*3.8).toFixed(0)+" "+pt[1];}).join(" L ");
+  return '<div class="roadmap" style="height:'+H+'px">'
+    +'<svg class="path" viewBox="0 0 380 '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="'+path+'" fill="none" stroke="#cfe3d6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="'+path+'" fill="none" stroke="#047857" stroke-width="4" stroke-dasharray="1 14" stroke-linecap="round"/></svg>'
+    +nodes+'</div>';
+}
+function weekGraphHtml(){
+  var t=todayStr(), days=[], max=1;
+  for(var i=6;i>=0;i--){
+    var d=addDays(t,-i), xp=0;
+    state.oaths.forEach(function(o){ if(o.checkins[d]) xp+=xpOfCheckin(o,d); });
+    days.push({d:d,xp:xp}); if(xp>max) max=xp;
+  }
+  var names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  return '<div class="week-graph">'+days.map(function(x){
+    var p=x.d.split("-"), dt=new Date(+p[0],+p[1]-1,+p[2]);
+    var h=x.xp?Math.max(14,Math.round(x.xp/max*78)):5;
+    return '<div class="wg-col"><span class="wg-val">'+(x.xp||"")+'</span>'
+      +'<div class="wg-bar'+(x.xp?"":" zero")+(x.d===t?" today-bar":"")+'" style="height:'+h+'px"></div>'
+      +'<span class="wg-day">'+(x.d===t?"Today":names[dt.getDay()])+'</span></div>';
+  }).join("")+'</div>';
+}
+function heatmapHtml(o){
+  var t=todayStr(), cells="";
+  for(var i=0;i<o.days;i++){
+    var d=addDays(o.startDate,i), lv=levelOf(o,d), cls="heat-cell", label=i+1;
+    if(o.checkins[d]){ cls+=" h-"+(lv||"easy"); label="✓"; }
+    else if(dayDiff(d,t)>0){ cls+=" h-missed"; label="✕"; }
+    if(d===t) cls+=" h-today";
+    cells+='<div class="'+cls+'" title="Day '+(i+1)+' · '+prettyDate(d)+'">'+label+'</div>';
+  }
+  return '<div class="heat">'+cells+'</div>';
+}
+function ringHtml(pct){
+  var r=44, c=2*Math.PI*r, off=c-(pct/100)*c;
+  return '<div class="ring"><svg width="104" height="104" viewBox="0 0 104 104">'
+    +'<circle cx="52" cy="52" r="'+r+'" fill="none" stroke="#e2e8e3" stroke-width="11"/>'
+    +'<circle cx="52" cy="52" r="'+r+'" fill="none" stroke="#047857" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'
+    +'<div class="ring-txt"><div>'+pct+'%<small>complete</small></div></div></div>';
+}
+var selectedOathId=null;
+function homeHtml(){
+  var active=state.oaths.filter(function(o){return o.state==="active";});
+  if(!active.length){
+    var li=levelInfo();
+    return '<div class="hero"><img class="hero-art" src="oathhold-img/hero.png" alt="">'
+      +'<div class="hero-in"><h1>Your word.<br>Your money.<br><em>Your streak.</em></h1>'
+      +'<p>No active oath right now. Pick one, lock demo coins if you want, and watch your roadmap fill up day by day.</p>'
+      +'<button class="btn btn-gold" data-goto="new">Start an oath</button></div></div>'
+      +(state.oaths.length?'<div class="panel" style="margin-top:14px"><h4>Level '+li.level+' · '+li.xp+' XP</h4>'
+        +'<p class="panel-sub">'+li.toNext+' XP to Level '+(li.level+1)+'. Hard days earn the most.</p>'
+        +'<div class="xp-wrap" style="background:var(--emerald-soft)"><div class="xp-bar" style="background:#d7e2db"><i style="width:'+li.pct+'%"></i></div></div></div>':"")
+      +'<div style="margin-top:14px">'+emptyHtml("No active oath yet","Tap Start an oath — seven days is a good first target.")+'</div>';
+  }
+  var o=null;
+  active.forEach(function(x){ if(x.id===selectedOathId) o=x; });
+  if(!o){ o=active[0]; selectedOathId=o.id; }
+  var c=catOf(o), t=todayStr(), done=checkedCount(o), pct=Math.round(done/o.days*100);
+  var checkedToday=!!o.checkins[t], todayLv=levelOf(o,t);
+  var dayNo=Math.min(dayDiff(o.startDate,t)+1,o.days), li=levelInfo(), counts=levelCounts(o);
+  var nm=nextMilestone(o), perDay=o.withMoney?Math.floor(o.amount/o.days):0;
+  var chips="";
+  if(active.length>1){
+    chips='<div class="chips">'+active.map(function(x){
+      var xc=catOf(x);
+      return '<button class="chip'+(x.id===o.id?" sel":"")+'" data-chip="'+x.id+'"><img src="'+xc.img+'" alt="">'+esc(x.title)
+        +(x.checkins[t]?' ✓':'')+'</button>';
+    }).join("")+'</div>';
+  }
+  var status=checkedToday
+    ? 'Today is <b>done ✓</b>'+(todayLv?' — a <b>'+LEVELS[todayLv].label+'</b> day. +'+XP_BY_LEVEL[todayLv]+' XP earned.':'')
+    : 'Today is <b>not done yet</b>. One check-in keeps the streak alive.';
+  return chips
+    +'<div class="today-banner"><img class="bg" src="'+c.img+'" alt=""><div class="today-in">'
+    +'<div class="day-line">Day '+dayNo+' of '+o.days+' · '+esc(o.title)+'</div>'
+    +'<h3>'+(checkedToday?"Great — today is in the bag":"Did you keep it today?")+'</h3>'
+    +'<div class="today-status">'+status+'</div>'
+    +'<div class="stat-row">'
+    +'<span class="pill">'+flameSvg()+' '+streakOf(o)+' day streak</span>'
+    +'<span class="pill">Level '+li.level+'</span>'
+    +'<span class="pill">'+done+'/'+o.days+' days · '+pct+'%</span>'
+    +(o.withMoney?'<span class="pill">'+fmt(remainingLocked(o))+' coins still locked</span>':'<span class="pill">Free oath</span>')
+    +'</div>'
+    +'<div class="xp-wrap"><div class="xp-top"><span>'+li.xp+' XP</span><span>'+li.toNext+' XP to Level '+(li.level+1)+'</span></div>'
+    +'<div class="xp-bar"><i style="width:'+li.pct+'%"></i></div></div>'
+    +'<div class="oath-actions" style="margin:0">'
+    +'<button class="btn btn-gold" data-checkin="'+o.id+'" '+(checkedToday?"disabled":"")+'>'
+    +(checkedToday?"Checked in today ✓":"Check in for today")+'</button>'
+    +'<button class="btn btn-ghost" data-detail="'+o.id+'" style="flex:0 0 auto">Details</button>'
+    +'</div></div></div>'
+    +'<div class="panel"><h4>Your '+o.days+'-day roadmap</h4>'
+    +'<p class="panel-sub">Green = done · gold = medium · red = hard or missed · glowing = today. Chests are milestones.</p>'
+    +roadmapHtml(o)+'</div>'
+    +'<div class="panel"><h4>This week</h4><p class="panel-sub">XP earned each day, all oaths together.</p>'
+    +weekGraphHtml()+'</div>'
+    +'<div class="panel"><h4>Tracking</h4><p class="panel-sub">Kab kiya, kab nahi — sab yahan saaf dikhta hai.</p>'
+    +'<div class="big-ring-wrap">'+ringHtml(pct)
+    +'<div class="track-grid" style="flex:1">'
+    +'<div class="track-stat"><b>'+counts.easy+' / '+counts.medium+' / '+counts.hard+'</b><span>Easy / Medium / Hard days</span></div>'
+    +'<div class="track-stat"><b>'+streakOf(o)+' days</b><span>Current streak</span></div>'
+    +(o.withMoney
+      ? '<div class="track-stat gold"><b>'+fmt(remainingLocked(o))+' coins</b><span>Still locked · comes back on finish</span></div>'
+        +'<div class="track-stat gold"><b>'+(nm?("Day "+nm):"Done")+'</b><span>Next milestone'+(nm?' · miss a day = '+fmt(perDay)+' coins gift to '+esc(giftDestLabel(o.gift)||"your person"):'')+'</span></div>'
+      : '<div class="track-stat gold"><b>Free</b><span>No coins at risk on this oath</span></div>'
+        +'<div class="track-stat gold"><b>'+(nm?("Day "+nm):"Done")+'</b><span>Next milestone</span></div>')
+    +'</div></div>'
+    +'<h4 style="margin-top:18px">Day-by-day record</h4><p class="panel-sub">Every day of this oath, one box each.</p>'
+    +heatmapHtml(o)
+    +'<div class="oath-actions"><button class="btn btn-danger-ghost" data-giveup="'+o.id+'">Give up this oath</button></div>'
+    +'</div>';
+}
+function celebrate(xp,level,completed){
+  var box=$("celebrateBox"), wrap=$("celebrate");
+  var msgs={easy:"Smooth day. Streak alive!",medium:"Effort counted. Well done!",hard:"Hard day conquered. Respect!"};
+  box.innerHTML='<div class="xp-big">+'+xp+' XP</div><p>'+(completed?"Oath completed!":msgs[level])+'</p>';
+  var colors=["#10b981","#e3c04a","#f97316","#f3d97b","#ffffff"];
+  for(var i=0;i<36;i++){
+    var cf=document.createElement("div"); cf.className="confetti";
+    cf.style.left=(Math.random()*100)+"vw";
+    cf.style.background=colors[i%colors.length];
+    cf.style.animationDelay=(Math.random()*0.35)+"s";
+    wrap.appendChild(cf);
+    (function(el){ setTimeout(function(){ el.remove(); },2200); })(cf);
+  }
+  wrap.classList.add("open");
+  setTimeout(function(){ wrap.classList.remove("open"); },2100);
+}
+function goView(name){
+  Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(x){
+    x.classList.toggle("active",x.getAttribute("data-view")===name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){v.classList.remove("active");});
+  $("view-"+name).classList.add("active");
+  window.scrollTo({top:0});
+}
+
 function render(){
   var newGifts=processMissedDays();
   settleEnded();
@@ -770,19 +1025,29 @@ function render(){
   renderGifts();
   $("balanceTop").textContent=fmt(state.balance);
   $("balanceProfile").textContent=fmt(state.balance)+" coins";
-  var active=state.oaths.filter(function(o){return o.state==="active";});
-  var done=state.oaths.filter(function(o){return o.state==="completed";});
+  var li=levelInfo();
   var best=0;
   state.oaths.forEach(function(o){ best=Math.max(best,streakOf(o),o.state==="completed"?o.days:0); });
-  $("statActive").textContent=active.length;
-  $("statStreak").textContent=best;
-  $("statDone").textContent=done.length;
-  $("activeList").innerHTML = active.length
-    ? featuredHtml(active[0]) + active.slice(1).map(function(o){return oathCard(o,true);}).join("")
-    : emptyHtml("No active oath yet","Pick one below. Seven days is a good start.");
+  var doneCount=state.oaths.filter(function(o){return o.state==="completed";}).length;
+  $("profileStats").innerHTML='<div class="panel"><div class="big-ring-wrap">'
+    +'<div class="ring"><svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="#e2e8e3" stroke-width="11"/><circle cx="52" cy="52" r="44" fill="none" stroke="#c9a227" stroke-width="11" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="'+(276.5-(li.pct/100)*276.5).toFixed(1)+'"/></svg>'
+    +'<div class="ring-txt"><div>Lv '+li.level+'<small>'+li.xp+' XP</small></div></div></div>'
+    +'<div class="track-grid" style="flex:1">'
+    +'<div class="track-stat"><b>'+best+' days</b><span>Best streak</span></div>'
+    +'<div class="track-stat"><b>'+doneCount+'</b><span>Oaths completed</span></div>'
+    +'<div class="track-stat gold"><b>'+fmt(state.balance)+'</b><span>Demo coins</span></div>'
+    +'<div class="track-stat gold"><b>'+li.toNext+' XP</b><span>To Level '+(li.level+1)+'</span></div>'
+    +'</div></div></div>';
+  $("homeContent").innerHTML=homeHtml();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chip]"),function(b){
+    b.onclick=function(){ selectedOathId=b.getAttribute("data-chip"); render(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){
+    b.onclick=function(){ goView(b.getAttribute("data-goto")); };
+  });
   $("allList").innerHTML = state.oaths.length
     ? state.oaths.map(function(o){return oathCard(o,true);}).join("")
-    : emptyHtml("Nothing here yet","Your oaths will appear here once you start one.");
+    : emptyHtml("Nothing here yet","Your oaths will appear here once you start one from the New tab.");
   $("historyList").innerHTML = state.history.length
     ? state.history.map(function(h){
         var amt = h.amount===0 ? '<span class="hist-amt">Free</span>'
@@ -859,8 +1124,8 @@ function openCheckin(id){
       var r=checkIn(id,level);
       $("checkinBack").classList.remove("open");
       if(!r.ok){ toast(r.error); render(); return; }
-      if(r.completed){ $("successBack").classList.add("open"); }
-      else toast("Checked in — "+LEVELS[level].label+" day. See you tomorrow.");
+      celebrate(XP_BY_LEVEL[level],level,r.completed);
+      if(r.completed){ setTimeout(function(){ $("successBack").classList.add("open"); },1200); }
       render();
     };
   });
@@ -1099,26 +1364,15 @@ function startOathFromDraft(){
   }
   var r=createOath(draft.cat,draft.days,draft.withMoney,draft.amount,gift);
   if(!r.ok){ toast(r.error); return; }
-  closeCreate(); render();
-  toast("Oath started. Check in today to begin your streak.");
-  window.scrollTo({top:0,behavior:"smooth"});
+  selectedOathId=r.oath.id;
+  closeCreate(); render(); goView("home");
+  toast("Oath started. Your roadmap is ready — check in today.");
 }
 
 /* ---- navigation & misc ---- */
 Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(b){
-  b.onclick=function(){
-    Array.prototype.forEach.call(document.querySelectorAll(".navbtn"),function(x){x.classList.remove("active");});
-    b.classList.add("active");
-    Array.prototype.forEach.call(document.querySelectorAll(".view"),function(v){v.classList.remove("active");});
-    $("view-"+b.getAttribute("data-view")).classList.add("active");
-    window.scrollTo({top:0});
-  };
+  b.onclick=function(){ goView(b.getAttribute("data-view")); };
 });
-$("heroStart").onclick=function(){
-  var grid=$("catGrid");
-  grid.scrollIntoView({behavior:"smooth",block:"start"});
-  toast("Pick one. Tap is enough.");
-};
 $("sheetBack").addEventListener("click",function(e){ if(e.target===this) closeCreate(); });
 $("checkinBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
 $("detailBack").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
