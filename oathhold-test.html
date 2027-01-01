@@ -474,9 +474,14 @@ html[data-theme="dark"] .panel,html[data-theme="dark"] .profile-card{box-shadow:
 .avatar-btn{position:relative;flex:none;border-radius:50%;padding:0;line-height:0;transition:transform .18s ease}
 .avatar-btn:active{transform:scale(.95)}
 .avatar-btn img{width:68px;height:68px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 3px var(--surface),var(--shadow-sm)}
-.avatar-edit{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#17181a;color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.avatar-edit{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#17181a;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px var(--surface),0 6px 16px rgba(0,0,0,.28)}
 html[data-theme="dark"] .avatar-edit{background:#f2f2ef;color:#17181a}
-.avatar-edit svg{width:12px;height:12px}
+.avatar-edit svg{width:13px;height:13px;display:block}
+/* topbar avatar: clean pill, face never cropped */
+.user-chip{margin-left:auto;width:auto;height:46px;border-radius:999px;overflow:visible;flex:none;background:var(--surface);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.user-chip img,.user-chip .avatar-fb{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center;display:block;flex:none}
+.user-chip span{white-space:nowrap}
+@media(max-width:420px){.user-chip span{display:none}.user-chip{padding:4px}}
 .gender-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg);border-radius:999px;padding:5px;margin-top:18px}
 .gender-seg button{padding:12px;border-radius:999px;font-weight:600;font-size:14.5px;color:var(--muted);transition:background .2s ease,color .2s ease}
 .gender-seg button.sel{background:#17181a;color:#fff;box-shadow:var(--shadow-sm)}
@@ -2082,7 +2087,7 @@ function avatarHtml(photo,name,cls){
 function avatarButtonHtml(){
   return '<button type="button" class="avatar-btn" data-change-avatar="1" aria-label="Change avatar" title="Change avatar">'
     +'<img src="'+esc(currentAvatarSrc())+'" alt="" referrerpolicy="no-referrer">'
-    +'<span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4.5L20 8.5a2.1 2.1 0 0 0-3-3L5.5 17 4 20z" fill="currentColor"/></svg></span></button>';
+    +'<span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span></button>';
 }
 function genderSegHtml(){
   return '<div class="gender-seg" role="group" aria-label="I am">'
@@ -2092,8 +2097,8 @@ function genderSegHtml(){
 }
 
 /* ---- avatars: male/female sets, random for new users, changeable ---- */
-var AVATAR_IDS={male:["m1","m2","m3","m4","m5","m6","m7","m8"],
-                female:["f1","f2","f3","f4","f5","f6","f7","f8"]};
+var AVATAR_IDS={male:["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10"],
+                female:["f1","f2","f3","f4","f5","f6","f7","f8","f9","f10"]};
 function avatarSrc(id){ return "oathhold-img/avatars/"+id+".svg"; }
 function randomAvatarId(gender){
   var pool = gender==="male" ? AVATAR_IDS.male
@@ -2110,7 +2115,7 @@ function ensureAvatar(){
 function currentAvatarSrc(){
   ensureAvatar();
   if(state.avatar==="google" && session && session.mode==="google" && session.photo) return session.photo;
-  if(/^[mf][1-8]$/.test(state.avatar)) return avatarSrc(state.avatar);
+  if(/^[mf]([1-9]|10)$/.test(state.avatar)) return avatarSrc(state.avatar);
   if(session && session.mode==="google" && session.photo) return session.photo;
   return avatarSrc(state.avatar=randomAvatarId(state.gender));
 }
