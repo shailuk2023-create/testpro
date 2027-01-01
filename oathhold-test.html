@@ -291,7 +291,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
     <div id="activeList"></div>
 
     <h2 class="section">Gifts sent</h2>
-    <p class="section-sub">Missed a day? The cut amount goes as a gift — not to the app. Only the 5% app fee stays.</p>
+    <p class="section-sub">Missed a day? The cut amount goes as a gift — not to the app. Your first oath is 100% gift, no commission. From the second oath, only a 5% app fee stays.</p>
     <div id="giftListHome"></div>
 
     <h2 class="section">Pick your oath</h2>
@@ -329,7 +329,7 @@ h2.section::before{content:"";width:5px;height:22px;border-radius:99px;backgroun
         <li>Choose an oath and your days. At the final step, pick <b>With Money</b> or <b>Without Money</b>.</li>
         <li>With Money: your coins lock until the oath ends. Finish every day and they come back in full.</li>
         <li>Miss a day or give up, and that day's cut amount goes as a <b>gift</b> — to your friend, or to someone you trust. The app does not eat it.</li>
-        <li>Only a <b>5% app fee</b> is charged on the cut amount, shown separately in your history.</li>
+        <li><b>Your first oath is free of commission</b> — 100% of any cut amount goes as a gift. From your second oath, a <b>5% app fee</b> is charged on the cut amount, shown separately in your history.</li>
         <li>You can send the gift with your name, or fully anonymous — the receiver will not know who sent it.</li>
         <li>Without Money is completely free — same check-ins, same streak, no coins at risk.</li>
         <li>One check-in per day. Yesterday cannot be fixed today.</li>
@@ -506,6 +506,16 @@ function oathStatus(o){
 function checkedCount(o){ return Object.keys(o.checkins).length; }
 /* ---- gift system: cut amount goes as a gift, app keeps only 5% fee ---- */
 var APP_FEE_RATE = 0.05;
+/* First With-Money oath: 100% gift, zero commission. From the second: 5% fee. */
+function isFirstMoneyOath(o){
+  if(o && typeof o.commissionFree==="boolean") return o.commissionFree;
+  var money=state.oaths.filter(function(x){return x.withMoney;});
+  if(!money.length) return true;
+  return o ? money[money.length-1]===o : false; /* oaths are newest-first, oldest is last */
+}
+function nextOathCommissionFree(){
+  return !state.oaths.some(function(x){return x.withMoney;});
+}
 function giftDestLabel(g){
   if(!g) return "";
   if(g.mode==="friend") return g.friendName || "your friend";
@@ -522,13 +532,14 @@ function giftMessage(o,g){
 function sendGift(o, cutAmount, reason){
   if(!o.withMoney || cutAmount<=0) return null;
   var g = o.gift || {mode:"none"};
-  var fee = Math.round(cutAmount*APP_FEE_RATE);
+  var fee = isFirstMoneyOath(o) ? 0 : Math.round(cutAmount*APP_FEE_RATE);
   var giftAmt = cutAmount - fee;
   o.cutSoFar = (o.cutSoFar||0) + cutAmount;
   var rec = { id:uid(), oathId:o.id, oathTitle:o.title, amount:giftAmt, fee:fee,
               cut:cutAmount, mode:g.mode, to:giftDestLabel(g),
               payId:g.payId||"", anonymous:g.mode==="anonymous",
               message:giftMessage(o,g), reason:reason, date:todayStr(),
+              commissionFree:isFirstMoneyOath(o),
               received: g.mode==="friend" };
   state.gifts.unshift(rec);
   if(g.mode==="none"){
@@ -589,6 +600,7 @@ function createOath(cat, days, withMoney, amount, gift){
   var o = { id:uid(), catId:cat.id, title:cat.title, days:days,
             withMoney:!!withMoney, amount:withMoney?amount:0,
             gift:withMoney?(gift||{mode:"none"}):null, cutSoFar:0, giftedDays:[],
+            commissionFree:withMoney?nextOathCommissionFree():false,
             startDate:todayStr(), checkins:{}, state:"active" };
   state.oaths.unshift(o);
   state.history.unshift({id:uid(),type:withMoney?"lock":"free",
@@ -683,7 +695,8 @@ function oathCard(o,showActions){
     +dotsHtml(o)
     +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
     +(o.withMoney && o.gift && o.gift.mode!=="none"
-        ? '<span class="gift-chip">Miss a day \u2192 gift to '+esc(giftDestLabel(o.gift))+(o.gift.mode==="anonymous"?" (anonymous)":"")+'</span>' : '')
+        ? '<span class="gift-chip">Miss a day \u2192 gift to '+esc(giftDestLabel(o.gift))+(o.gift.mode==="anonymous"?" (anonymous)":"")
+          +(isFirstMoneyOath(o)?" · first oath free, 100% gift":"")+'</span>' : '')
     +actions+'</div>';
 }
 function featuredHtml(o){
@@ -725,7 +738,9 @@ function giftItemHtml(g){
     +'<div class="oath-meta">'+esc(g.oathTitle)+' · '+esc(g.reason)+' · '+prettyDate(g.date)+'</div>'
     +'<div class="oath-meta">'+modeLine+'</div>'
     +'<div class="gift-msg">\u201C'+esc(g.message)+'\u201D</div></div>'
-    +'<div class="gift-amt">'+fmt(g.amount)+' coins<small>app fee '+fmt(g.fee)+' (5%)</small></div></div>';
+    +'<div class="gift-amt">'+fmt(g.amount)+' coins<small>'
+    +(g.fee>0 ? 'app fee '+fmt(g.fee)+' (5%)' : 'no commission — first oath free')
+    +'</small></div></div>';
 }
 function renderGifts(){
   var home=$("giftListHome"), sum=$("giftSummary");
@@ -736,7 +751,11 @@ function renderGifts(){
     var totalGift=0,totalFee=0;
     state.gifts.forEach(function(g){ totalGift+=g.amount; totalFee+=g.fee; });
     sum.innerHTML = state.gifts.length
-      ? '<div class="profile-card"><h4>Gifts sent so far</h4><p><b style="color:var(--ink)">'+state.gifts.length+' gift'+(state.gifts.length===1?"":"s")+' · '+fmt(totalGift)+' demo coins gifted</b><br>App fees charged: '+fmt(totalFee)+' coins (5% of cut amounts). The rest went to your chosen people — not to the app.</p></div>'
+      ? '<div class="profile-card"><h4>Gifts sent so far</h4><p><b style="color:var(--ink)">'+state.gifts.length+' gift'+(state.gifts.length===1?"":"s")+' · '+fmt(totalGift)+' demo coins gifted</b><br>'
+          +(totalFee>0
+              ? 'App fees charged: '+fmt(totalFee)+' coins (5% of cut amounts, from the second oath). The rest went to your chosen people — not to the app.'
+              : 'No commission charged yet — your first oath is 100% gift.')
+          +'</p></div>'
         + state.gifts.map(giftItemHtml).join("")
       : "";
   }
@@ -746,7 +765,7 @@ function render(){
   settleEnded();
   if(newGifts.length){
     var g0=newGifts[0];
-    setTimeout(function(){ toast("Missed day — "+fmt(g0.amount)+" coins gift sent to "+g0.to+" (app fee "+fmt(g0.fee)+")."); },350);
+    setTimeout(function(){ toast("Missed day — "+fmt(g0.amount)+" coins gift sent to "+g0.to+(g0.fee>0?" (app fee "+fmt(g0.fee)+")":" (first oath free, no commission)")+"."); },350);
   }
   renderGifts();
   $("balanceTop").textContent=fmt(state.balance);
@@ -793,14 +812,14 @@ function bindOathButtons(){
       state.oaths.forEach(function(x){ if(x.id===b.getAttribute("data-giveup")) o=x; });
       var msg = o && o.withMoney
         ? (o.gift && o.gift.mode!=="none"
-            ? "Give up this oath? The remaining "+fmt(remainingLocked(o))+" demo coins will go as a gift to "+giftDestLabel(o.gift)+" (5% app fee applies)."
+            ? "Give up this oath? The remaining "+fmt(remainingLocked(o))+" demo coins will go as a gift to "+giftDestLabel(o.gift)+(isFirstMoneyOath(o)?" — 100%, no commission (first oath free).":" (5% app fee applies).")
             : "Give up this oath? Your locked "+fmt(o.amount)+" demo coins will be lost.")
         : "Give up this oath?";
       if(!confirm(msg)) return;
       var r=giveUp(b.getAttribute("data-giveup"));
       toast(r.ok
         ? (r.gift && r.gift.mode!=="none"
-            ? "Oath closed. "+fmt(r.gift.amount)+" coins gift sent to "+r.gift.to+" (app fee "+fmt(r.gift.fee)+")."
+            ? "Oath closed. "+fmt(r.gift.amount)+" coins gift sent to "+r.gift.to+(r.gift.fee>0?" (app fee "+fmt(r.gift.fee)+")":" (first oath free, no commission)")+"." 
             : "Oath closed. Start a new one when ready.")
         : r.error);
       render();
@@ -881,7 +900,10 @@ function openDetail(id){
     +(o.withMoney && o.gift && o.gift.mode!=="none"
         ? '<div class="gift-confirm">Miss a day and that day\u2019s share goes as a <b>gift to '+esc(giftDestLabel(o.gift))+'</b>'
           +(o.gift.mode==="anonymous"?" — anonymous, your name will not be shown.":".")
-          +' App fee is only 5% of the cut amount.</div>' : '')
+          +(isFirstMoneyOath(o)
+              ? ' <b>First oath free — 100% goes as gift, no commission.</b>'
+              : ' App fee is only 5% of the cut amount.')
+          +'</div>' : '')
     +'<div class="level-summary">'
     +'<div class="stat"><b style="color:#046c4e">'+counts.easy+'</b><span>Easy days</span></div>'
     +'<div class="stat"><b style="color:#7a5d06">'+counts.medium+'</b><span>Medium days</span></div>'
@@ -970,6 +992,8 @@ function renderSheet(){
       +'<div><span>Starts</span><b>Today</b></div>'
       +'<div><span>You lock</span><b>'+(draft.withMoney?fmt(draft.amount)+" demo coins":"Nothing — free")+'</b></div>'
       +(draft.withMoney?'<div><span>If you miss</span><b>That day\u2019s share goes as a gift</b></div>':'')
+      +(draft.withMoney&&nextOathCommissionFree()?'<div><span>Commission</span><b>First oath free — 100% gift</b></div>':'')
+      +(draft.withMoney&&!nextOathCommissionFree()?'<div><span>Commission</span><b>5% app fee on cut amount</b></div>':'')
       +'</div>'
       +'<div class="sheet-actions"><button class="btn btn-ghost" id="sheetBackBtn">Back</button>'
       +'<button class="btn btn-gold" id="sheetStart">'+(draft.withMoney?"Continue":"Start my oath")+'</button></div>';
@@ -983,10 +1007,17 @@ function renderSheet(){
   }
   else{ /* step 4: where should the cut amount go? */
     var perDay=Math.floor(draft.amount/draft.days);
-    var feeDay=Math.round(perDay*APP_FEE_RATE);
+    var firstFree=nextOathCommissionFree();
+    var feeDay=firstFree?0:Math.round(perDay*APP_FEE_RATE);
     body.innerHTML='<h3>If you miss a day, where should the cut amount go?</h3>'
+      +(firstFree
+          ? '<div class="gift-confirm"><b>First oath free — 100% goes as gift, no commission.</b> '
+            +'From your second oath, a 5% app fee will apply.</div>'
+          : '')
       +'<p class="sub">It will not go to the app. One missed day cuts about '+fmt(perDay)+' demo coins: '
-      +fmt(perDay-feeDay)+' goes as a gift, '+fmt(feeDay)+' is the 5% app fee.</p>'
+      +fmt(perDay-feeDay)+' goes as a gift'
+      +(firstFree?', and the app takes nothing.':', '+fmt(feeDay)+' is the 5% app fee.')
+      +'</p>'
       +'<div class="gift-choice">'
       +'<button class="gift-card'+(draft.giftMode==="friend"?" sel":"")+'" data-giftmode="friend"><b>To my friend</b>'
       +'<p>Competition mode. Miss a day and your friend gets the gift. Keep going and you win.</p></button>'
